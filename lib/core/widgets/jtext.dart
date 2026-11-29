@@ -4,6 +4,7 @@ class JText extends StatelessWidget {
   final String text;
   final TextStyle? style;
   final bool selectable;
+  final bool softWrap;
   final int? maxLines;
   final bool overflow;
 
@@ -11,6 +12,7 @@ class JText extends StatelessWidget {
     this.text, {
     super.key,
     this.style,
+    this.softWrap = false,
     this.selectable = true,
     this.maxLines, // 값을 넘기지 않으면 자동으로 null
     this.overflow = false,

@@ -86,7 +86,7 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: JText(
               totalBalanceText,
               maxLines: 1,
               softWrap: false,
@@ -130,7 +130,7 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '평가손익(수익률)',
+                '평가손익',
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

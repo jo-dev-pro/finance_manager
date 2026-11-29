@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/utils/number_formatter.dart';
+import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/utils/toss_direct_api_service.dart';
 import '../../../../core/utils/upbit_api_service.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -11,6 +12,7 @@ import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/monthly_return_rate_chart_dialog.dart';
+import '../../../../core/widgets/section_title.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/dashboard/dashboard_provider.dart';
@@ -308,10 +310,11 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
     final quoteDate = _lastUpdatedAt ?? DateTime.now();
     final rateBaseDateStr = (_exchangeRateDate ?? quoteDate).toYmdDot();
     final prevMonthEndStr = _getPreviousYearMonth(quoteDate);
+    final isMobile = context.isMobile;
 
     return Scaffold(
       appBar: MainAppBar(
-        titleText: '실시간 자산 평가',
+        titleText: '실시간 주식현황',
         actions: [
           if (_lastUpdatedAt != null)
             Center(
@@ -333,7 +336,7 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                     : const Icon(Icons.refresh),
-            tooltip: '실시간 시세 새로고침',
+            tooltip: '새로고침',
           ),
         ],
       ),
@@ -493,26 +496,48 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                         (val) => setState(() => _selectedAccountId = val),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '수량 기준월: $baseMonth',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
+
+                  isMobile
+                      ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '수량 기준월: $baseMonth',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.indigo.shade600,
+                            ),
+                          ),
+                          Text(
+                            '환율: $formattedRate원(기준일:$rateBaseDateStr)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.indigo.shade700,
+                            ),
+                          ),
+                        ],
+                      )
+                      : Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '수량 기준월: $baseMonth',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                          Text(
+                            '환율: $formattedRate원(기준일:$rateBaseDateStr)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.indigo.shade700,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '환율: $formattedRate원(기준일:$rateBaseDateStr)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.indigo.shade700,
-                        ),
-                      ),
-                    ],
-                  ),
                   if (!hasAnyLiveQuote && filteredItems.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Row(
@@ -546,117 +571,111 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          '실시간 총 평가 자산',
-                          style: TextStyle(color: Colors.white70, fontSize: 14),
+                          '실시간 평가액',
+                          style: TextStyle(color: Colors.white70, fontSize: 15),
                         ),
                         const SizedBox(height: 4),
                         JText(
                           totalAssetDisplayText,
-                          style: const TextStyle(
+                          softWrap: false,
+                          style: TextStyle(
                             color: Colors.white,
-                            fontSize: 26,
+                            fontSize: isMobile ? 24 : 28,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 16),
+
                         const Divider(color: Colors.white24, height: 1),
                         const SizedBox(height: 16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            const Text(
+                              '총 투자 원금',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                            JText(
+                              totalPrincipal.round().toWon(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              '실시간 손익',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                const Text(
-                                  '총 투자 원금',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
+                                totalProfit.round().toSignedPriceText(
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                JText(
-                                  totalPrincipal.round().toWon(),
+                                const SizedBox(width: 4),
+                                totalReturnRate.toSignedPercentText(
+                                  withParentheses: true,
                                   style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const Text(
-                                  '실시간 총 손익 (수익률)',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Row(
-                                  children: [
-                                    totalProfit.round().toSignedPriceText(
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    totalReturnRate.toSignedPercentText(
-                                      withParentheses: true,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
                           ],
                         ),
+
                         const SizedBox(height: 16),
                         const Divider(color: Colors.white24, height: 1),
                         const SizedBox(height: 12),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                const Text(
-                                  '전일 대비: ',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                totalDailyDiff.round().toSignedPriceText(
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                            const Text(
+                              '전일대비: ',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
                             ),
-                            Row(
-                              children: [
-                                Text(
-                                  '전월($prevMonthEndStr) 대비: ',
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                monthlyDiff.round().toSignedPriceText(
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                            totalDailyDiff.round().toSignedPriceText(
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '전월(${baseMonth.split('-')[1]})대비: ',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                            monthlyDiff.round().toSignedPriceText(
+                              isDarkCard: true,
+                              style: const TextStyle(fontSize: 13),
                             ),
                           ],
                         ),
@@ -664,12 +683,8 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 20),
-                  const Text(
-                    '보유 종목 실시간 평가 내역',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
+                  SectionTitle('보유 종목 평가 내역'),
 
                   if (filteredItems.isEmpty)
                     Padding(
@@ -700,10 +715,7 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                         final stock = stockItemMap[item.stockItemId];
                         final stockName = stock?.itemName ?? '알 수 없는 종목';
                         final stockCode = stock?.stockCode.trim() ?? '';
-                        final displayName =
-                            stockCode.isNotEmpty
-                                ? '$stockName ($stockCode)'
-                                : stockName;
+                        final displayName = stockName;
 
                         final quote =
                             stockCode.isNotEmpty ? _quoteMap[stockCode] : null;
@@ -849,39 +861,21 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                     accountName: accountName,
                                   ),
                                   const Divider(height: 16),
+
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       JText(
-                                        '실시간 평가액: ${fmtMoney(liveBalance)}',
+                                        '평가액: ${fmtMoney(liveBalance)}',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13,
                                         ),
                                       ),
-                                      JText(
-                                        '원금: ${fmtMoney(item.principal)}',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.grey.shade700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        '현재가: ${fmtMoney(livePrice)}  |  수량: ${item.quantity.toCommaString()}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey.shade700,
-                                        ),
-                                      ),
                                       Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
                                         children: [
                                           Text(
                                             '총 손익: ',
@@ -917,15 +911,22 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                       ),
                                     ],
                                   ),
-                                  const Divider(
-                                    height: 16,
-                                    color: Colors.black12,
-                                  ),
+                                  const SizedBox(height: 6),
+
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
+                                      JText(
+                                        '원금: ${fmtMoney(item.principal)}',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                      ),
                                       Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
                                         children: [
                                           Text(
                                             '수익률: ',
@@ -942,6 +943,38 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                           ),
                                         ],
                                       ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        '현재가: ${fmtMoney(livePrice)}',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                      ),
+                                      Text(
+                                        '수량: ${item.quantity.toCommaString()}',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Divider(
+                                    height: 16,
+                                    color: Colors.black12,
+                                  ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
                                       Row(
                                         children: [
                                           Text(
@@ -955,7 +988,10 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                             dailyDiff,
                                             isForeign: isForeign,
                                           ),
-                                          const SizedBox(width: 8),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
                                           Text(
                                             '전월: ',
                                             style: TextStyle(

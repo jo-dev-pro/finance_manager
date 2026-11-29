@@ -127,7 +127,7 @@ class _MonthlyStockSummaryScreenState
     final availableMonthsAsync = ref.watch(availableYearMonthsProvider);
 
     return Scaffold(
-      appBar: const MainAppBar(titleText: '주식 월말평가'),
+      appBar: MainAppBar(titleText: '주식 월말평가'),
       body: availableMonthsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, stack) => Center(child: Text('데이터를 불러오지 못했습니다: $err')),
@@ -465,6 +465,15 @@ class _MonthlyStockSummaryScreenState
                         );
                         final lastBalance = lastItem?.balance ?? 0.0;
                         final diffFromLastMonth = item.balance - lastBalance;
+                        final itemProfit =
+                            (item.balance +
+                                item.totalPayout +
+                                item.totalWithdrawal) -
+                            item.principal;
+                        final itemReturnRate =
+                            item.principal > 0
+                                ? (itemProfit / item.principal) * 100
+                                : 0.0;
 
                         return Card(
                           shape: RoundedRectangleBorder(
@@ -544,7 +553,7 @@ class _MonthlyStockSummaryScreenState
                                       ),
                                       const SizedBox(width: 8),
                                       JText(
-                                        '${item.quantity.toCommaString()}주 · ${item.currentPrice.toCurrency(isForeign: isForeign)}',
+                                        '보유수량: ${item.quantity.toCommaString()}주 · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
@@ -570,6 +579,40 @@ class _MonthlyStockSummaryScreenState
                                           fontSize: 13,
                                           color: Colors.grey.shade700,
                                         ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        '손익 · 수익률',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade600,
+                                        ),
+                                      ),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          itemProfit.toSignedCurrencyText(
+                                            isForeign: isForeign,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          itemReturnRate.toSignedPercentText(
+                                            withParentheses: true,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),

@@ -79,7 +79,8 @@ class DashboardSummary {
   final double pensionDiffFromLastMonth;
 
   double get totalValuation =>
-      bankBalance + stockBalance + pensionBalance; // 연금 포함 여부에 맞게 조정
+      bankBalance + stockBalance; // 연금 포함 여부에 맞게 조정
+      // bankBalance + stockBalance + pensionBalance; // 연금 포함 여부에 맞게 조정
   double get profitOrLoss => totalValuation - totalInvested;
   double get returnRate =>
       totalInvested > 0 ? (profitOrLoss / totalInvested) * 100 : 0.0;
