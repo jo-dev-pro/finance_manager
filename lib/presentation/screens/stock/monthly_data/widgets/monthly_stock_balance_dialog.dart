@@ -55,6 +55,7 @@ class _MonthlyStockBalanceDialogState
     extends ConsumerState<MonthlyStockBalanceDialog> {
   late String _selectedYearMonth;
   String? _selectedAccountId;
+  String? _initializedContextKey;
 
   final Map<String, TextEditingController> _quantityControllers = {};
   final Map<String, TextEditingController> _priceControllers = {};
@@ -85,6 +86,14 @@ class _MonthlyStockBalanceDialogState
 
   @override
   void dispose() {
+    _disposeProductControllers();
+    _accountCashBalanceController.dispose();
+    _accountMonthlyWithdrawalController.dispose();
+    _exchangeRateController.dispose();
+    super.dispose();
+  }
+
+  void _disposeProductControllers() {
     for (var c in _quantityControllers.values) {
       c.dispose();
     }
@@ -100,10 +109,11 @@ class _MonthlyStockBalanceDialogState
     for (var c in _monthlyWithdrawalControllers.values) {
       c.dispose();
     }
-    _accountCashBalanceController.dispose();
-    _accountMonthlyWithdrawalController.dispose();
-    _exchangeRateController.dispose();
-    super.dispose();
+    _quantityControllers.clear();
+    _priceControllers.clear();
+    _monthlyPrincipalControllers.clear();
+    _monthlyPayoutControllers.clear();
+    _monthlyWithdrawalControllers.clear();
   }
 
   String _getPreviousYearMonth(String ym) {
@@ -116,6 +126,133 @@ class _MonthlyStockBalanceDialogState
     } catch (_) {
       return ym;
     }
+  }
+
+  String _formatNumberOrZero(double value, {int decimalDigits = 0}) {
+    if (value == 0) return '0';
+    if (decimalDigits > 0 && value % 1 != 0) {
+      final formatter = NumberFormat('#,##0.${'#' * decimalDigits}');
+      return formatter.format(value);
+    }
+    return value.round().toCommaString();
+  }
+
+  double _parseFormattedNumber(String? text) {
+    if (text == null) return 0.0;
+    final cleaned = text.replaceAll(',', '').trim();
+    if (cleaned.isEmpty) return 0.0;
+    return double.tryParse(cleaned) ?? 0.0;
+  }
+
+  void _syncControllersForAccount({
+    required String contextKey,
+    required MonthlyStockAccountBalance? currentAccData,
+    required MonthlyStockAccountBalance? prevAccData,
+    required List<_GroupedStockItem> groupedItems,
+    required Map<String, MonthlyStockBalance> currentBalanceMap,
+    required Map<String, MonthlyStockBalance> prevBalanceMap,
+  }) {
+    if (_initializedContextKey == contextKey) return;
+    _initializedContextKey = contextKey;
+
+    _disposeProductControllers();
+
+    final initialCash =
+        currentAccData?.cashBalance ?? prevAccData?.cashBalance ?? 0.0;
+    final initialRate =
+        currentAccData?.exchangeRate ?? prevAccData?.exchangeRate ?? 1.0;
+    final initialMonthlyWithdrawal =
+        _isEditing ? 0.0 : (currentAccData?.monthlyWithdrawal ?? 0.0);
+
+    _accountCashBalanceController.text = _formatNumberOrZero(initialCash);
+    _exchangeRateController.text =
+        initialRate > 1.0 ? initialRate.toStringAsFixed(2) : '0';
+    _accountMonthlyWithdrawalController.text =
+        _formatNumberOrZero(initialMonthlyWithdrawal);
+
+    for (final groupItem in groupedItems) {
+      final stockId = groupItem.stockItemId;
+      final key = '${_selectedAccountId}_$stockId';
+      final currentData = currentBalanceMap[key];
+      final prevData = prevBalanceMap[key];
+      final isTargetEdit = _isEditing && widget.editItem!.stockItemId == stockId;
+
+      final currentQty =
+          isTargetEdit
+              ? widget.editItem!.quantity
+              : (currentData?.quantity ?? prevData?.quantity ?? 0.0);
+      final currentPriceVal =
+          isTargetEdit
+              ? widget.editItem!.currentPrice
+              : (currentData?.currentPrice ?? prevData?.currentPrice ?? 0.0);
+      final monthlyPrinVal =
+          isTargetEdit
+              ? widget.editItem!.monthlyPrincipal
+              : (currentData?.monthlyPrincipal ?? 0.0);
+      final monthlyPayoutVal =
+          isTargetEdit
+              ? widget.editItem!.monthlyPayout
+              : (currentData?.monthlyPayout ?? 0.0);
+      final monthlyWithVal =
+          isTargetEdit
+              ? widget.editItem!.monthlyWithdrawal
+              : (currentData?.monthlyWithdrawal ?? 0.0);
+
+      _quantityControllers[key] = TextEditingController(
+        text: _formatNumberOrZero(currentQty, decimalDigits: 4),
+      );
+      _priceControllers[key] = TextEditingController(
+        text: _formatNumberOrZero(currentPriceVal, decimalDigits: 2),
+      );
+      _monthlyPrincipalControllers[key] = TextEditingController(
+        text: _formatNumberOrZero(monthlyPrinVal),
+      );
+      _monthlyPayoutControllers[key] = TextEditingController(
+        text: _formatNumberOrZero(monthlyPayoutVal),
+      );
+      _monthlyWithdrawalControllers[key] = TextEditingController(
+        text: _formatNumberOrZero(monthlyWithVal),
+      );
+    }
+  }
+
+  Widget _buildRightAlignedNumberField({
+    required TextEditingController controller,
+    required String labelText,
+    String hintText = '0',
+    String? suffixText,
+    Widget? suffixIcon,
+    bool allowDecimal = false,
+    bool useCommaFormatter = true,
+    Color? fillColor,
+    ValueChanged<String>? onChanged,
+  }) {
+    final formatters = <TextInputFormatter>[
+      if (!allowDecimal) FilteringTextInputFormatter.digitsOnly,
+      if (allowDecimal) FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+      if (useCommaFormatter) ThousandsSeparatorInputFormatter(),
+    ];
+
+    return TextFormField(
+      controller: controller,
+      textAlign: TextAlign.right,
+      keyboardType:
+          allowDecimal
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.number,
+      inputFormatters: formatters,
+      decoration: InputDecoration(
+        labelText: labelText,
+        hintText: hintText,
+        suffixText: suffixText,
+        suffixIcon: suffixIcon,
+        border: const OutlineInputBorder(),
+        isDense: true,
+        filled: fillColor != null,
+        fillColor: fillColor,
+      ),
+      onChanged: onChanged,
+    );
   }
 
   Future<void> _fetchExchangeRate() async {
@@ -158,7 +295,10 @@ class _MonthlyStockBalanceDialogState
       );
       if (price != null && _priceControllers.containsKey(key)) {
         setState(() {
-          _priceControllers[key]!.text = price.toCommaString();
+          _priceControllers[key]!.text = _formatNumberOrZero(
+            price,
+            decimalDigits: 2,
+          );
         });
         if (mounted) {
           AppSnackBar.showInfo(
@@ -204,7 +344,10 @@ class _MonthlyStockBalanceDialogState
 
             if (price != null && _priceControllers.containsKey(key)) {
               setState(() {
-                _priceControllers[key]!.text = price.toCommaString();
+                _priceControllers[key]!.text = _formatNumberOrZero(
+                  price,
+                  decimalDigits: 2,
+                );
               });
             }
           } catch (_) {}
@@ -292,6 +435,7 @@ class _MonthlyStockBalanceDialogState
                   if (_isEditing) return;
                   setState(() {
                     _selectedYearMonth = val.trim();
+                    _initializedContextKey = null;
                   });
                 },
                 validator:
@@ -350,649 +494,474 @@ class _MonthlyStockBalanceDialogState
                     (b) => b.accountId == _selectedAccountId,
                   );
 
-                  if (_accountCashBalanceController.text.isEmpty) {
-                    final defaultCash =
-                        (currentAccData != null &&
-                                currentAccData.cashBalance > 0)
-                            ? currentAccData.cashBalance
-                            : (prevAccData?.cashBalance ?? 0.0);
-                    if (defaultCash > 0) {
-                      _accountCashBalanceController.text =
-                          defaultCash.toCommaString();
-                    }
-                  }
-
-                  if (_exchangeRateController.text.isEmpty) {
-                    final defaultRate =
-                        currentAccData?.exchangeRate ??
-                        prevAccData?.exchangeRate ??
-                        1.0;
-                    if (defaultRate > 1.0) {
-                      _exchangeRateController.text = defaultRate
-                          .toStringAsFixed(2);
-                    }
-                  }
-
-                  if (_accountMonthlyWithdrawalController.text.isEmpty &&
-                      currentAccData != null &&
-                      currentAccData.monthlyWithdrawal > 0) {
-                    _accountMonthlyWithdrawalController.text =
-                        currentAccData.monthlyWithdrawal.toCommaString();
-                  }
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DropdownButtonFormField<String>(
-                        initialValue: _selectedAccountId,
-                        decoration: const InputDecoration(
-                          labelText: '계좌 선택',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 14,
-                          ),
+                  return holdingItemsAsync.when(
+                    loading:
+                        () => const Center(
+                          child: CircularProgressIndicator(),
                         ),
-                        items:
-                            stockAccounts.map((acc) {
-                              final institution = acc.financialInstitution;
-                              final nameObj = accountNameMap[acc.accountNameId];
-                              final nameDisplay = nameObj?.accountName ?? '계좌';
-                              return DropdownMenuItem(
-                                value: acc.id,
-                                child: Text('$institution - $nameDisplay'),
-                              );
-                            }).toList(),
-                        onChanged:
-                            _isEditing
-                                ? null
-                                : (val) {
-                                  setState(() {
-                                    _selectedAccountId = val;
-                                    _accountCashBalanceController.clear();
-                                    _accountMonthlyWithdrawalController.clear();
-                                    _exchangeRateController.clear();
-                                  });
-                                },
-                      ),
-                      const SizedBox(height: 16),
+                    error: (err, _) => Text('보유 종목 로딩 실패: $err'),
+                    data: (holdingItems) {
+                      final stockItems = stockItemsAsync.value ?? [];
+                      final stockMap = {
+                        for (var s in stockItems)
+                          s.id!: '${s.itemName} (${s.stockCode})',
+                      };
 
-                      Card(
-                        color: Colors.indigo.shade50,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.account_balance_wallet,
-                                    size: 18,
-                                    color: Colors.indigo.shade800,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    '계좌 공통 현금, 환율 및 자금 관리',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      color: Colors.indigo.shade900,
-                                    ),
-                                  ),
-                                ],
+                      final Map<String, _GroupedStockItem> groupedMap = {};
+                      final currentBalances =
+                          existingCurrentBalancesAsync.value ?? [];
+                      final prevBalances =
+                          existingPrevBalancesAsync.value ?? [];
+
+                      final prevBalanceMap = {
+                        for (var b in prevBalances)
+                          '${b.accountId}_${b.stockItemId}': b,
+                      };
+
+                      final matchedHoldings =
+                          holdingItems.where((hi) {
+                            final matchesAccount =
+                                hi.accountId == _selectedAccountId &&
+                                hi.isActive;
+                            if (_isEditing) {
+                              return matchesAccount &&
+                                  hi.stockItemId ==
+                                      widget.editItem!.stockItemId;
+                            }
+                            return matchesAccount;
+                          }).toList();
+
+                      for (var hi in matchedHoldings) {
+                        final stockId = hi.stockItemId;
+                        final prevData =
+                            prevBalanceMap['${hi.accountId}_$stockId'];
+                        groupedMap[stockId] = _GroupedStockItem(
+                          accountId: hi.accountId,
+                          stockItemId: stockId,
+                          principal: prevData?.principal ?? 0.0,
+                          totalPayout: prevData?.totalPayout ?? 0.0,
+                          totalWithdrawal: prevData?.totalWithdrawal ?? 0.0,
+                          purchaseDate: hi.initialPurchaseDate,
+                        );
+                      }
+
+                      final groupedItems = groupedMap.values.toList();
+                      final currentBalanceMap = {
+                        for (var b in currentBalances)
+                          '${b.accountId}_${b.stockItemId}': b,
+                      };
+
+                      final contextKey =
+                          '$_selectedYearMonth|$_selectedAccountId|${groupedItems.length}|${currentBalances.length}|${prevBalances.length}|${currentAccBalances.length}|${prevAccBalances.length}';
+
+                      _syncControllersForAccount(
+                        contextKey: contextKey,
+                        currentAccData: currentAccData,
+                        prevAccData: prevAccData,
+                        groupedItems: groupedItems,
+                        currentBalanceMap: currentBalanceMap,
+                        prevBalanceMap: prevBalanceMap,
+                      );
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DropdownButtonFormField<String>(
+                            initialValue: _selectedAccountId,
+                            decoration: const InputDecoration(
+                              labelText: '계좌 선택',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 14,
                               ),
-                              const SizedBox(height: 10),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: TextFormField(
-                                      controller: _accountCashBalanceController,
-                                      keyboardType: TextInputType.number,
-                                      inputFormatters: [
-                                        FilteringTextInputFormatter.digitsOnly,
-                                        ThousandsSeparatorInputFormatter(),
-                                      ],
-                                      decoration: const InputDecoration(
-                                        labelText: '계좌 현금성 잔액(예수금)',
-                                        hintText: '0',
-                                        suffixText: '원/\$',
-                                        border: OutlineInputBorder(),
-                                        isDense: true,
-                                        fillColor: Colors.white,
-                                        filled: true,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: TextFormField(
-                                      controller: _exchangeRateController,
-                                      keyboardType:
-                                          const TextInputType.numberWithOptions(
-                                            decimal: true,
-                                          ),
-                                      decoration: InputDecoration(
-                                        labelText: '월말 환율',
-                                        hintText: '1350.0',
-                                        suffixIcon: IconButton(
-                                          icon:
-                                              _isExchangeRateLoading
-                                                  ? const SizedBox(
-                                                    width: 16,
-                                                    height: 16,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                        ),
-                                                  )
-                                                  : const Icon(
-                                                    Icons.cloud_download,
-                                                    size: 18,
-                                                  ),
-                                          onPressed:
-                                              _isExchangeRateLoading
-                                                  ? null
-                                                  : _fetchExchangeRate,
-                                        ),
-                                        border: const OutlineInputBorder(),
-                                        isDense: true,
-                                        fillColor: Colors.white,
-                                        filled: true,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      holdingItemsAsync.when(
-                        loading:
-                            () => const Center(
-                              child: CircularProgressIndicator(),
                             ),
-                        error: (err, _) => Text('보유 종목 로딩 실패: $err'),
-                        data: (holdingItems) {
-                          final stockItems = stockItemsAsync.value ?? [];
-                          final stockMap = {
-                            for (var s in stockItems)
-                              s.id!: '${s.itemName} (${s.stockCode})',
-                          };
+                            items:
+                                stockAccounts.map((acc) {
+                                  final institution = acc.financialInstitution;
+                                  final nameObj =
+                                      accountNameMap[acc.accountNameId];
+                                  final nameDisplay =
+                                      nameObj?.accountName ?? '계좌';
+                                  return DropdownMenuItem(
+                                    value: acc.id,
+                                    child: Text('$institution - $nameDisplay'),
+                                  );
+                                }).toList(),
+                            onChanged:
+                                _isEditing
+                                    ? null
+                                    : (val) {
+                                      setState(() {
+                                        _selectedAccountId = val;
+                                        _initializedContextKey = null;
+                                      });
+                                    },
+                          ),
+                          const SizedBox(height: 16),
 
-                          final Map<String, _GroupedStockItem> groupedMap = {};
-                          final currentBalances =
-                              existingCurrentBalancesAsync.value ?? [];
-                          final prevBalances =
-                              existingPrevBalancesAsync.value ?? [];
+                          Card(
+                            color: Colors.indigo.shade50,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.account_balance_wallet,
+                                        size: 18,
+                                        color: Colors.indigo.shade800,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '계좌 공통 현금, 환율 및 자금 관리',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                          color: Colors.indigo.shade900,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _buildRightAlignedNumberField(
+                                          controller:
+                                              _accountCashBalanceController,
+                                          labelText: '계좌 현금성 잔액(예수금)',
+                                          suffixText: '원/\$',
+                                          allowDecimal: true,
+                                          fillColor: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildRightAlignedNumberField(
+                                          controller: _exchangeRateController,
+                                          labelText: '월말 환율',
+                                          hintText: '1350.0',
+                                          allowDecimal: true,
+                                          useCommaFormatter: false,
+                                          fillColor: Colors.white,
+                                          suffixIcon: IconButton(
+                                            icon:
+                                                _isExchangeRateLoading
+                                                    ? const SizedBox(
+                                                      width: 16,
+                                                      height: 16,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                          ),
+                                                    )
+                                                    : const Icon(
+                                                      Icons.cloud_download,
+                                                      size: 18,
+                                                    ),
+                                            onPressed:
+                                                _isExchangeRateLoading
+                                                    ? null
+                                                    : _fetchExchangeRate,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
 
-                          final prevBalanceMap = {
-                            for (var b in prevBalances)
-                              '${b.accountId}_${b.stockItemId}': b,
-                          };
-
-                          final matchedHoldings =
-                              holdingItems.where((hi) {
-                                final matchesAccount =
-                                    hi.accountId == _selectedAccountId &&
-                                    hi.isActive;
-                                if (_isEditing) {
-                                  return matchesAccount &&
-                                      hi.stockItemId ==
-                                          widget.editItem!.stockItemId;
-                                }
-                                return matchesAccount;
-                              }).toList();
-
-                          for (var hi in matchedHoldings) {
-                            final stockId = hi.stockItemId;
-                            final prevData =
-                                prevBalanceMap['${hi.accountId}_$stockId'];
-                            groupedMap[stockId] = _GroupedStockItem(
-                              accountId: hi.accountId,
-                              stockItemId: stockId,
-                              principal: prevData?.principal ?? 0.0,
-                              totalPayout: prevData?.totalPayout ?? 0.0,
-                              totalWithdrawal: prevData?.totalWithdrawal ?? 0.0,
-                              purchaseDate: hi.initialPurchaseDate,
-                            );
-                          }
-
-                          final groupedItems = groupedMap.values.toList();
-                          final currentBalanceMap = {
-                            for (var b in currentBalances)
-                              '${b.accountId}_${b.stockItemId}': b,
-                          };
-
-                          if (groupedItems.isEmpty) {
-                            return const Padding(
+                          if (groupedItems.isEmpty)
+                            const Padding(
                               padding: EdgeInsets.symmetric(vertical: 20),
                               child: Text('해당 계좌에 등록된 보유 종목이 없습니다.'),
-                            );
-                          }
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (!_isEditing) ...[
-                                ElevatedButton.icon(
-                                  onPressed:
-                                      _isAllLoading
-                                          ? null
-                                          : () => _fetchAllPrices(
-                                            groupedItems,
-                                            stockItems,
-                                          ),
-                                  icon:
-                                      _isAllLoading
-                                          ? const SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white,
+                            )
+                          else
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (!_isEditing) ...[
+                                  ElevatedButton.icon(
+                                    onPressed:
+                                        _isAllLoading
+                                            ? null
+                                            : () => _fetchAllPrices(
+                                              groupedItems,
+                                              stockItems,
                                             ),
-                                          )
-                                          : const Icon(
-                                            Icons.flash_on,
-                                            size: 16,
-                                          ),
-                                  label: Text(
-                                    _isAllLoading
-                                        ? '전체 조회 중...'
-                                        : '전체 종목 시세 및 환율 일괄 조회',
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.indigo.shade600,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 10,
+                                    icon:
+                                        _isAllLoading
+                                            ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                            : const Icon(
+                                              Icons.flash_on,
+                                              size: 16,
+                                            ),
+                                    label: Text(
+                                      _isAllLoading
+                                          ? '전체 조회 중...'
+                                          : '전체 종목 시세 및 환율 일괄 조회',
                                     ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                              ],
-
-                              ListView.separated(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: groupedItems.length,
-                                separatorBuilder:
-                                    (_, __) => const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final groupItem = groupedItems[index];
-                                  final stockId = groupItem.stockItemId;
-                                  final stockName =
-                                      stockMap[stockId] ?? '알 수 없는 종목';
-
-                                  final key = '${_selectedAccountId}_$stockId';
-                                  final currentData = currentBalanceMap[key];
-
-                                  if (!_quantityControllers.containsKey(key)) {
-                                    final isTargetEdit =
-                                        _isEditing &&
-                                        widget.editItem!.stockItemId == stockId;
-
-                                    final currentQty =
-                                        isTargetEdit
-                                            ? widget.editItem!.quantity
-                                            : (currentData != null &&
-                                                currentData.quantity > 0)
-                                            ? currentData.quantity
-                                            : (prevBalanceMap[key]?.quantity ??
-                                                0.0);
-
-                                    final currentPriceVal =
-                                        isTargetEdit
-                                            ? widget.editItem!.currentPrice
-                                            : (currentData != null &&
-                                                currentData.currentPrice > 0)
-                                            ? currentData.currentPrice
-                                            : (prevBalanceMap[key]
-                                                    ?.currentPrice ??
-                                                0.0);
-
-                                    final monthlyPrinVal =
-                                        isTargetEdit
-                                            ? widget.editItem!.monthlyPrincipal
-                                            : (currentData?.monthlyPrincipal ??
-                                                0.0);
-
-                                    final monthlyPayoutVal =
-                                        isTargetEdit
-                                            ? widget.editItem!.monthlyPayout
-                                            : (currentData?.monthlyPayout ??
-                                                0.0);
-
-                                    final monthlyWithVal =
-                                        isTargetEdit
-                                            ? widget.editItem!.monthlyWithdrawal
-                                            : (currentData?.monthlyWithdrawal ??
-                                                0.0);
-
-                                    _quantityControllers[key] =
-                                        TextEditingController(
-                                          text:
-                                              currentQty > 0
-                                                  ? currentQty.toString()
-                                                  : '',
-                                        );
-                                    _priceControllers[key] =
-                                        TextEditingController(
-                                          text:
-                                              currentPriceVal > 0
-                                                  ? currentPriceVal
-                                                      .toCommaString()
-                                                  : '',
-                                        );
-                                    _monthlyPrincipalControllers[key] =
-                                        TextEditingController(
-                                          text:
-                                              monthlyPrinVal > 0
-                                                  ? monthlyPrinVal
-                                                      .toCommaString()
-                                                  : '',
-                                        );
-                                    _monthlyPayoutControllers[key] =
-                                        TextEditingController(
-                                          text:
-                                              monthlyPayoutVal > 0
-                                                  ? monthlyPayoutVal
-                                                      .toCommaString()
-                                                  : '',
-                                        );
-                                    _monthlyWithdrawalControllers[key] =
-                                        TextEditingController(
-                                          text:
-                                              monthlyWithVal > 0
-                                                  ? monthlyWithVal
-                                                      .toCommaString()
-                                                  : '',
-                                        );
-                                  }
-
-                                  final isLoading =
-                                      _isLoadingPriceMap[key] ?? false;
-
-                                  final qty =
-                                      double.tryParse(
-                                        _quantityControllers[key]!.text
-                                            .replaceAll(',', '')
-                                            .trim(),
-                                      ) ??
-                                      0.0;
-                                  final price =
-                                      double.tryParse(
-                                        _priceControllers[key]!.text
-                                            .replaceAll(',', '')
-                                            .trim(),
-                                      ) ??
-                                      0.0;
-                                  final calcBalance = qty * price;
-
-                                  return Card(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      side: BorderSide(
-                                        color: Colors.grey.shade300,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.indigo.shade600,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 10,
                                       ),
                                     ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12.0),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                  stockName,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 15,
-                                                  ),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                              OutlinedButton.icon(
-                                                onPressed:
-                                                    isLoading
-                                                        ? null
-                                                        : () =>
-                                                            _fetchPriceForStock(
-                                                              key,
-                                                              stockId,
-                                                              stockItems,
-                                                            ),
-                                                icon:
-                                                    isLoading
-                                                        ? const SizedBox(
-                                                          width: 12,
-                                                          height: 12,
-                                                          child:
-                                                              CircularProgressIndicator(
-                                                                strokeWidth: 2,
-                                                              ),
-                                                        )
-                                                        : const Icon(
-                                                          Icons.cloud_download,
-                                                          size: 14,
-                                                        ),
-                                                label: const Text(
-                                                  '시세조회',
-                                                  style: TextStyle(
-                                                    fontSize: 11,
-                                                  ),
-                                                ),
-                                                style: OutlinedButton.styleFrom(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 2,
-                                                      ),
-                                                  minimumSize: Size.zero,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 6),
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
 
-                                          Container(
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: BoxDecoration(
-                                              color: Colors.grey.shade100,
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
+                                ListView.separated(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: groupedItems.length,
+                                  separatorBuilder:
+                                      (_, __) => const SizedBox(height: 12),
+                                  itemBuilder: (context, index) {
+                                    final groupItem = groupedItems[index];
+                                    final stockId = groupItem.stockItemId;
+                                    final stockName =
+                                        stockMap[stockId] ?? '알 수 없는 종목';
+
+                                    final key = '${_selectedAccountId}_$stockId';
+                                    final isLoading =
+                                        _isLoadingPriceMap[key] ?? false;
+
+                                    final qty = _parseFormattedNumber(
+                                      _quantityControllers[key]?.text,
+                                    );
+                                    final price = _parseFormattedNumber(
+                                      _priceControllers[key]?.text,
+                                    );
+                                    final calcBalance = qty * price;
+
+                                    return Card(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        side: BorderSide(
+                                          color: Colors.grey.shade300,
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(12.0),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
-                                                Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    Text(
-                                                      '누적투자금: ${groupItem.principal.toWon()}',
-                                                      style: const TextStyle(
-                                                        fontSize: 11,
-                                                        color: Colors.grey,
-                                                      ),
+                                                Expanded(
+                                                  child: Text(
+                                                    stockName,
+                                                    style: const TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      fontSize: 15,
                                                     ),
-                                                    Text(
-                                                      '누적배당금: ${groupItem.totalPayout.toWon()}',
-                                                      style: const TextStyle(
-                                                        fontSize: 11,
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                  ],
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
                                                 ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  '누적매도액: ${groupItem.totalWithdrawal.toWon()}',
-                                                  style: const TextStyle(
-                                                    fontSize: 11,
-                                                    color: Colors.grey,
+                                                OutlinedButton.icon(
+                                                  onPressed:
+                                                      isLoading
+                                                          ? null
+                                                          : () =>
+                                                              _fetchPriceForStock(
+                                                                key,
+                                                                stockId,
+                                                                stockItems,
+                                                              ),
+                                                  icon:
+                                                      isLoading
+                                                          ? const SizedBox(
+                                                            width: 12,
+                                                            height: 12,
+                                                            child:
+                                                                CircularProgressIndicator(
+                                                                  strokeWidth:
+                                                                      2,
+                                                                ),
+                                                          )
+                                                          : const Icon(
+                                                            Icons
+                                                                .cloud_download,
+                                                            size: 14,
+                                                          ),
+                                                  label: const Text(
+                                                    '시세조회',
+                                                    style: TextStyle(
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                  style: OutlinedButton.styleFrom(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 8,
+                                                          vertical: 2,
+                                                        ),
+                                                    minimumSize: Size.zero,
                                                   ),
                                                 ),
                                               ],
                                             ),
-                                          ),
-                                          const Divider(height: 16),
+                                            const SizedBox(height: 6),
 
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: TextFormField(
-                                                  controller:
-                                                      _quantityControllers[key],
-                                                  keyboardType:
-                                                      const TextInputType.numberWithOptions(
-                                                        decimal: true,
+                                            Container(
+                                              padding: const EdgeInsets.all(8),
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey.shade100,
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Text(
+                                                        '누적투자금: ${groupItem.principal.toWon()}',
+                                                        style: const TextStyle(
+                                                          fontSize: 11,
+                                                          color: Colors.grey,
+                                                        ),
                                                       ),
-                                                  decoration:
-                                                      const InputDecoration(
+                                                      Text(
+                                                        '누적배당금: ${groupItem.totalPayout.toWon()}',
+                                                        style: const TextStyle(
+                                                          fontSize: 11,
+                                                          color: Colors.grey,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    '누적매도액: ${groupItem.totalWithdrawal.toWon()}',
+                                                    style: const TextStyle(
+                                                      fontSize: 11,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const Divider(height: 16),
+
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child:
+                                                      _buildRightAlignedNumberField(
+                                                        controller:
+                                                            _quantityControllers[key]!,
                                                         labelText: '수량',
                                                         suffixText: '주',
-                                                        border:
-                                                            OutlineInputBorder(),
-                                                        isDense: true,
+                                                        allowDecimal: true,
+                                                        onChanged:
+                                                            (_) =>
+                                                                setState(() {}),
                                                       ),
-                                                  onChanged:
-                                                      (_) => setState(() {}),
                                                 ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                flex: 2,
-                                                child: TextFormField(
-                                                  controller:
-                                                      _priceControllers[key],
-                                                  keyboardType:
-                                                      TextInputType.number,
-                                                  inputFormatters: [
-                                                    FilteringTextInputFormatter
-                                                        .digitsOnly,
-                                                    ThousandsSeparatorInputFormatter(),
-                                                  ],
-                                                  decoration:
-                                                      const InputDecoration(
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  flex: 2,
+                                                  child:
+                                                      _buildRightAlignedNumberField(
+                                                        controller:
+                                                            _priceControllers[key]!,
                                                         labelText: '주당 현재가',
                                                         suffixText: '원/\$',
-                                                        border:
-                                                            OutlineInputBorder(),
-                                                        isDense: true,
+                                                        allowDecimal: true,
+                                                        onChanged:
+                                                            (_) =>
+                                                                setState(() {}),
                                                       ),
-                                                  onChanged:
-                                                      (_) => setState(() {}),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 10),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 10),
 
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: TextFormField(
-                                                  controller:
-                                                      _monthlyPrincipalControllers[key],
-                                                  keyboardType:
-                                                      TextInputType.number,
-                                                  inputFormatters: [
-                                                    FilteringTextInputFormatter
-                                                        .digitsOnly,
-                                                    ThousandsSeparatorInputFormatter(),
-                                                  ],
-                                                  decoration:
-                                                      const InputDecoration(
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child:
+                                                      _buildRightAlignedNumberField(
+                                                        controller:
+                                                            _monthlyPrincipalControllers[key]!,
                                                         labelText: '당월투자금',
-                                                        hintText: '0',
-                                                        border:
-                                                            OutlineInputBorder(),
-                                                        isDense: true,
+                                                        suffixText: '원',
                                                       ),
                                                 ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                child: TextFormField(
-                                                  controller:
-                                                      _monthlyPayoutControllers[key],
-                                                  keyboardType:
-                                                      TextInputType.number,
-                                                  inputFormatters: [
-                                                    FilteringTextInputFormatter
-                                                        .digitsOnly,
-                                                    ThousandsSeparatorInputFormatter(),
-                                                  ],
-                                                  decoration:
-                                                      const InputDecoration(
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child:
+                                                      _buildRightAlignedNumberField(
+                                                        controller:
+                                                            _monthlyPayoutControllers[key]!,
                                                         labelText: '당월배당금',
-                                                        hintText: '0',
-                                                        border:
-                                                            OutlineInputBorder(),
-                                                        isDense: true,
+                                                        suffixText: '원',
                                                       ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 10),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 10),
 
-                                          TextFormField(
-                                            controller:
-                                                _monthlyWithdrawalControllers[key],
-                                            keyboardType: TextInputType.number,
-                                            inputFormatters: [
-                                              FilteringTextInputFormatter
-                                                  .digitsOnly,
-                                              ThousandsSeparatorInputFormatter(),
-                                            ],
-                                            decoration: const InputDecoration(
+                                            _buildRightAlignedNumberField(
+                                              controller:
+                                                  _monthlyWithdrawalControllers[key]!,
                                               labelText: '당월매도액',
-                                              hintText: '0',
-                                              border: OutlineInputBorder(),
-                                              isDense: true,
+                                              suffixText: '원',
                                             ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Align(
-                                            alignment: Alignment.centerRight,
-                                            child: Text(
-                                              '산출 평가액: ${calcBalance.toCommaString()}',
-                                              style: TextStyle(
-                                                fontSize: 13,
-                                                color: Colors.indigo.shade700,
-                                                fontWeight: FontWeight.bold,
+                                            const SizedBox(height: 8),
+                                            Align(
+                                              alignment: Alignment.centerRight,
+                                              child: Text(
+                                                '산출 평가액: ${calcBalance.toCommaString()}',
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  color: Colors.indigo.shade700,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                        ],
+                      );
+                    },
                   );
                 },
               ),
@@ -1045,24 +1014,14 @@ class _MonthlyStockBalanceDialogState
       );
       final prevTotalWithdrawal = prevAccountBalance?.totalWithdrawal ?? 0.0;
 
-      final accountCashBalance =
-          double.tryParse(
-            _accountCashBalanceController.text.replaceAll(
-              RegExp(r'[^0-9.]'),
-              '',
-            ),
-          ) ??
-          0.0;
-      final exchangeRateVal =
-          double.tryParse(_exchangeRateController.text.trim()) ?? 1.0;
-      final currentMonthlyWithdrawal =
-          double.tryParse(
-            _accountMonthlyWithdrawalController.text.replaceAll(
-              RegExp(r'[^0-9]'),
-              '',
-            ),
-          ) ??
-          0.0;
+      final accountCashBalance = _parseFormattedNumber(
+        _accountCashBalanceController.text,
+      );
+      final rawRate = _parseFormattedNumber(_exchangeRateController.text);
+      final exchangeRateVal = rawRate > 0 ? rawRate : 1.0;
+      final currentMonthlyWithdrawal = _parseFormattedNumber(
+        _accountMonthlyWithdrawalController.text,
+      );
 
       final finalTotalWithdrawal =
           prevTotalWithdrawal + currentMonthlyWithdrawal;
@@ -1125,33 +1084,14 @@ class _MonthlyStockBalanceDialogState
         final monthlyPayoutCtrl = _monthlyPayoutControllers[key];
         final monthlyWithCtrl = _monthlyWithdrawalControllers[key];
 
-        if (qtyCtrl != null &&
-            qtyCtrl.text.isNotEmpty &&
-            priceCtrl != null &&
-            priceCtrl.text.isNotEmpty) {
-          final qtyVal =
-              double.tryParse(qtyCtrl.text.replaceAll(',', '').trim()) ?? 0.0;
-          final priceVal =
-              double.tryParse(priceCtrl.text.replaceAll(',', '').trim()) ?? 0.0;
+        if (qtyCtrl != null && priceCtrl != null) {
+          final qtyVal = _parseFormattedNumber(qtyCtrl.text);
+          final priceVal = _parseFormattedNumber(priceCtrl.text);
           final balanceVal = qtyVal * priceVal;
 
-          final monthlyPrinVal =
-              double.tryParse(
-                monthlyPrinCtrl?.text.replaceAll(RegExp(r'[^0-9]'), '') ?? '',
-              ) ??
-              0.0;
-
-          final monthlyPayoutVal =
-              double.tryParse(
-                monthlyPayoutCtrl?.text.replaceAll(RegExp(r'[^0-9]'), '') ?? '',
-              ) ??
-              0.0;
-
-          final monthlyWithVal =
-              double.tryParse(
-                monthlyWithCtrl?.text.replaceAll(RegExp(r'[^0-9]'), '') ?? '',
-              ) ??
-              0.0;
+          final monthlyPrinVal = _parseFormattedNumber(monthlyPrinCtrl?.text);
+          final monthlyPayoutVal = _parseFormattedNumber(monthlyPayoutCtrl?.text);
+          final monthlyWithVal = _parseFormattedNumber(monthlyWithCtrl?.text);
 
           final basePrincipal =
               isTargetEdit
@@ -1173,28 +1113,35 @@ class _MonthlyStockBalanceDialogState
           final finalTotalPayout = baseTotalPayout + monthlyPayoutVal;
           final finalTotalWithdrawal = baseTotalWithdrawal + monthlyWithVal;
 
-          itemsToSave.add(
-            MonthlyStockBalance(
-              id: isTargetEdit ? widget.editItem!.id : null,
-              yearMonth: _selectedYearMonth,
-              accountId: _selectedAccountId!,
-              stockItemId: stockId,
-              quantity: qtyVal,
-              currentPrice: priceVal,
-              balance: balanceVal,
-              principal: finalPrincipal,
-              monthlyPrincipal: monthlyPrinVal,
-              totalPayout: finalTotalPayout,
-              monthlyPayout: monthlyPayoutVal,
-              totalWithdrawal: finalTotalWithdrawal,
-              monthlyWithdrawal: monthlyWithVal,
-              purchaseDate:
-                  isTargetEdit
-                      ? (widget.editItem!.purchaseDate ??
-                          groupItem.purchaseDate)
-                      : groupItem.purchaseDate,
-            ),
-          );
+          if (qtyVal > 0 ||
+              priceVal > 0 ||
+              monthlyPrinVal > 0 ||
+              monthlyPayoutVal > 0 ||
+              monthlyWithVal > 0 ||
+              finalPrincipal > 0) {
+            itemsToSave.add(
+              MonthlyStockBalance(
+                id: isTargetEdit ? widget.editItem!.id : null,
+                yearMonth: _selectedYearMonth,
+                accountId: _selectedAccountId!,
+                stockItemId: stockId,
+                quantity: qtyVal,
+                currentPrice: priceVal,
+                balance: balanceVal,
+                principal: finalPrincipal,
+                monthlyPrincipal: monthlyPrinVal,
+                totalPayout: finalTotalPayout,
+                monthlyPayout: monthlyPayoutVal,
+                totalWithdrawal: finalTotalWithdrawal,
+                monthlyWithdrawal: monthlyWithVal,
+                purchaseDate:
+                    isTargetEdit
+                        ? (widget.editItem!.purchaseDate ??
+                            groupItem.purchaseDate)
+                        : groupItem.purchaseDate,
+              ),
+            );
+          }
         }
       }
 
