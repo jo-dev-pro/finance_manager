@@ -42,6 +42,7 @@ class _MonthlyPensionBalanceDialogState
   final Map<String, TextEditingController> _basePriceControllers = {};
   final Map<String, TextEditingController> _monthlyPrincipalControllers = {};
   final Map<String, TextEditingController> _monthlySaleControllers = {};
+  final Map<String, bool> _terminateCheckedMap = {};
 
   final TextEditingController _accountCashBalanceController =
       TextEditingController();
@@ -91,6 +92,7 @@ class _MonthlyPensionBalanceDialogState
     _basePriceControllers.clear();
     _monthlyPrincipalControllers.clear();
     _monthlySaleControllers.clear();
+    _terminateCheckedMap.clear();
   }
 
   String _getPreviousYearMonth(String ym) {
@@ -180,6 +182,7 @@ class _MonthlyPensionBalanceDialogState
       _monthlySaleControllers[key] = TextEditingController(
         text: _formatNumberOrZero(initialMonthlySale),
       );
+      _terminateCheckedMap[key] = false;
     }
   }
 
@@ -569,6 +572,24 @@ class _MonthlyPensionBalanceDialogState
                                 final hasRedemptionCalc =
                                     calculatedSaleAmount > 0;
 
+                                final currentBalanceVal =
+                                    _parseFormattedNumber(balCtrl.text);
+                                final effectiveMonthlySale =
+                                    hasRedemptionCalc
+                                        ? calculatedSaleAmount
+                                        : _parseFormattedNumber(
+                                          monthlySaleCtrl.text,
+                                        );
+
+                                final hadPreviousPosition =
+                                    (prevData?.balance ?? 0.0) > 0 ||
+                                    (isTargetEdit &&
+                                        widget.editItem!.balance > 0);
+                                final isZeroWithoutSale =
+                                    hadPreviousPosition &&
+                                    currentBalanceVal == 0 &&
+                                    effectiveMonthlySale == 0;
+
                                 final cumulativePrincipal =
                                     isTargetEdit
                                         ? widget.editItem!.principal
@@ -674,6 +695,8 @@ class _MonthlyPensionBalanceDialogState
                                                 labelText: '당월 평가액 (직접입력)',
                                                 hintText: '0',
                                                 suffixText: '원',
+                                                onChanged:
+                                                    (_) => setState(() {}),
                                               ),
                                             ),
                                             const SizedBox(width: 8),
@@ -703,6 +726,28 @@ class _MonthlyPensionBalanceDialogState
                                             ),
                                           ],
                                         ),
+                                        if (isZeroWithoutSale) ...[
+                                          const SizedBox(height: 6),
+                                          CheckboxListTile(
+                                            dense: true,
+                                            contentPadding: EdgeInsets.zero,
+                                            controlAffinity:
+                                                ListTileControlAffinity.leading,
+                                            title: const Text(
+                                              '해지 처리 (다음 달부터 입력 목록에서 제외)',
+                                              style: TextStyle(fontSize: 12),
+                                            ),
+                                            value:
+                                                _terminateCheckedMap[key] ??
+                                                false,
+                                            onChanged: (checked) {
+                                              setState(() {
+                                                _terminateCheckedMap[key] =
+                                                    checked ?? false;
+                                              });
+                                            },
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   ),
@@ -751,6 +796,9 @@ class _MonthlyPensionBalanceDialogState
     );
     final accountBalanceNotifier = ref.read(
       monthlyPensionAccountBalanceProvider(_selectedYearMonth).notifier,
+    );
+    final holdingProductNotifier = ref.read(
+      pensionHoldingProductProvider.notifier,
     );
 
     try {
@@ -854,10 +902,22 @@ class _MonthlyPensionBalanceDialogState
         final finalPrincipal = basePrincipal + monthlyPrinVal;
         final finalTotalSale = baseTotalSale + monthlySaleVal;
 
+        final hadPreviousPosition =
+            (prevData?.balance ?? 0.0) > 0 ||
+            (isTargetEdit && widget.editItem!.balance > 0);
+        final isTerminatedByFullSale =
+            hadPreviousPosition && finalBalance == 0 && monthlySaleVal > 0;
+        final isTerminatedByCheck =
+            hadPreviousPosition &&
+            finalBalance == 0 &&
+            monthlySaleVal == 0 &&
+            (_terminateCheckedMap[key] ?? false);
+
         if (finalBalance > 0 ||
             monthlySaleVal > 0 ||
             monthlyPrinVal > 0 ||
-            finalPrincipal > 0) {
+            finalPrincipal > 0 ||
+            isTerminatedByCheck) {
           itemsToSave.add(
             MonthlyPensionBalance(
               id: isTargetEdit ? widget.editItem!.id : null,
@@ -870,6 +930,12 @@ class _MonthlyPensionBalanceDialogState
               totalSale: finalTotalSale,
               monthlySale: monthlySaleVal,
             ),
+          );
+        }
+
+        if (isTerminatedByFullSale || isTerminatedByCheck) {
+          await holdingProductNotifier.updatePensionHoldingProduct(
+            hp.copyWith(isActive: false),
           );
         }
       }

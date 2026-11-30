@@ -62,6 +62,7 @@ class _MonthlyStockBalanceDialogState
   final Map<String, TextEditingController> _monthlyPrincipalControllers = {};
   final Map<String, TextEditingController> _monthlyPayoutControllers = {};
   final Map<String, TextEditingController> _monthlyWithdrawalControllers = {};
+  final Map<String, bool> _terminateCheckedMap = {};
 
   final TextEditingController _accountCashBalanceController =
       TextEditingController();
@@ -114,6 +115,7 @@ class _MonthlyStockBalanceDialogState
     _monthlyPrincipalControllers.clear();
     _monthlyPayoutControllers.clear();
     _monthlyWithdrawalControllers.clear();
+    _terminateCheckedMap.clear();
   }
 
   String _getPreviousYearMonth(String ym) {
@@ -213,6 +215,7 @@ class _MonthlyStockBalanceDialogState
       _monthlyWithdrawalControllers[key] = TextEditingController(
         text: _formatNumberOrZero(monthlyWithVal),
       );
+      _terminateCheckedMap[key] = false;
     }
   }
 
@@ -742,6 +745,10 @@ class _MonthlyStockBalanceDialogState
                                         stockMap[stockId] ?? '알 수 없는 종목';
 
                                     final key = '${_selectedAccountId}_$stockId';
+                                    final prevData = prevBalanceMap[key];
+                                    final isTargetEdit =
+                                        _isEditing &&
+                                        widget.editItem!.stockItemId == stockId;
                                     final isLoading =
                                         _isLoadingPriceMap[key] ?? false;
 
@@ -752,6 +759,21 @@ class _MonthlyStockBalanceDialogState
                                       _priceControllers[key]?.text,
                                     );
                                     final calcBalance = qty * price;
+                                    final monthlyWithVal = _parseFormattedNumber(
+                                      _monthlyWithdrawalControllers[key]?.text,
+                                    );
+
+                                    final hadPreviousPosition =
+                                        (prevData?.quantity ?? 0.0) > 0 ||
+                                        (prevData?.balance ?? 0.0) > 0 ||
+                                        (isTargetEdit &&
+                                            ((widget.editItem!.quantity > 0) ||
+                                                (widget.editItem!.balance >
+                                                    0)));
+                                    final isZeroWithoutSale =
+                                        hadPreviousPosition &&
+                                        calcBalance == 0 &&
+                                        monthlyWithVal == 0;
 
                                     return Card(
                                       shape: RoundedRectangleBorder(
@@ -938,6 +960,7 @@ class _MonthlyStockBalanceDialogState
                                                   _monthlyWithdrawalControllers[key]!,
                                               labelText: '당월매도액',
                                               suffixText: '원',
+                                              onChanged: (_) => setState(() {}),
                                             ),
                                             const SizedBox(height: 8),
                                             Align(
@@ -951,6 +974,29 @@ class _MonthlyStockBalanceDialogState
                                                 ),
                                               ),
                                             ),
+                                            if (isZeroWithoutSale) ...[
+                                              const SizedBox(height: 6),
+                                              CheckboxListTile(
+                                                dense: true,
+                                                contentPadding: EdgeInsets.zero,
+                                                controlAffinity:
+                                                    ListTileControlAffinity
+                                                        .leading,
+                                                title: const Text(
+                                                  '해지 처리 (다음 달부터 입력 목록에서 제외)',
+                                                  style: TextStyle(fontSize: 12),
+                                                ),
+                                                value:
+                                                    _terminateCheckedMap[key] ??
+                                                    false,
+                                                onChanged: (checked) {
+                                                  setState(() {
+                                                    _terminateCheckedMap[key] =
+                                                        checked ?? false;
+                                                  });
+                                                },
+                                              ),
+                                            ],
                                           ],
                                         ),
                                       ),
@@ -1002,6 +1048,7 @@ class _MonthlyStockBalanceDialogState
     final accountBalanceNotifier = ref.read(
       monthlyStockAccountBalanceProvider(_selectedYearMonth).notifier,
     );
+    final holdingItemNotifier = ref.read(stockHoldingItemProvider.notifier);
 
     try {
       final prevYearMonth = _getPreviousYearMonth(_selectedYearMonth);
@@ -1069,12 +1116,17 @@ class _MonthlyStockBalanceDialogState
         );
       }
 
+      final holdingByStockId = {
+        for (var hi in matchedHoldings) hi.stockItemId: hi,
+      };
+
       final List<MonthlyStockBalance> itemsToSave = [];
 
       for (var entry in groupedMap.entries) {
         final stockId = entry.key;
         final groupItem = entry.value;
         final key = '${_selectedAccountId}_$stockId';
+        final prevData = prevBalanceMap[key];
         final isTargetEdit =
             _isEditing && widget.editItem!.stockItemId == stockId;
 
@@ -1113,12 +1165,27 @@ class _MonthlyStockBalanceDialogState
           final finalTotalPayout = baseTotalPayout + monthlyPayoutVal;
           final finalTotalWithdrawal = baseTotalWithdrawal + monthlyWithVal;
 
+          final hadPreviousPosition =
+              (prevData?.quantity ?? 0.0) > 0 ||
+              (prevData?.balance ?? 0.0) > 0 ||
+              (isTargetEdit &&
+                  ((widget.editItem!.quantity > 0) ||
+                      (widget.editItem!.balance > 0)));
+          final isTerminatedByFullSale =
+              hadPreviousPosition && balanceVal == 0 && monthlyWithVal > 0;
+          final isTerminatedByCheck =
+              hadPreviousPosition &&
+              balanceVal == 0 &&
+              monthlyWithVal == 0 &&
+              (_terminateCheckedMap[key] ?? false);
+
           if (qtyVal > 0 ||
               priceVal > 0 ||
               monthlyPrinVal > 0 ||
               monthlyPayoutVal > 0 ||
               monthlyWithVal > 0 ||
-              finalPrincipal > 0) {
+              finalPrincipal > 0 ||
+              isTerminatedByCheck) {
             itemsToSave.add(
               MonthlyStockBalance(
                 id: isTargetEdit ? widget.editItem!.id : null,
@@ -1140,6 +1207,14 @@ class _MonthlyStockBalanceDialogState
                             groupItem.purchaseDate)
                         : groupItem.purchaseDate,
               ),
+            );
+          }
+
+          final matchedHolding = holdingByStockId[stockId];
+          if (matchedHolding != null &&
+              (isTerminatedByFullSale || isTerminatedByCheck)) {
+            await holdingItemNotifier.updateStockHoldingItem(
+              matchedHolding.copyWith(isActive: false),
             );
           }
         }

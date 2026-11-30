@@ -93,27 +93,38 @@ class _StockScreenState extends ConsumerState<StockScreen> {
               icon: const Icon(Icons.candlestick_chart),
               color: Colors.red,
             ),
-            context.isMobile
-              ? IconButton(
+            
+            TextButton.icon(
               onPressed: () {
-                context.push(
-                  AppRoutePath.monthlyStockBalance,
-                  extra: selectedMonth,
+                context.go(
+                  '${AppRoutePath.stock}/${AppRoutePath.terminatedStockItems}',
                 );
               },
-              icon: const Icon(Icons.calendar_month_outlined),
-              color: context.primaryColor,
-            )
-            : ElevatedButton.icon(
-              onPressed: () {
-                context.push(
-                  AppRoutePath.monthlyStockBalance,
-                  extra: selectedMonth,
-                );
-              },
-              icon: const Icon(Icons.calendar_month_outlined),
-              label: const Text('월말주식'),
+              icon: const Icon(Icons.history, size: 18),
+              label: const Text('해지 종목'),
             ),
+
+            context.isMobile
+                ? IconButton(
+                  onPressed: () {
+                    context.push(
+                      AppRoutePath.monthlyStockBalance,
+                      extra: selectedMonth,
+                    );
+                  },
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  color: context.primaryColor,
+                )
+                : ElevatedButton.icon(
+                  onPressed: () {
+                    context.push(
+                      AppRoutePath.monthlyStockBalance,
+                      extra: selectedMonth,
+                    );
+                  },
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: const Text('월말주식'),
+                ),
           ],
         ),
         body: availableMonthsAsync.when(

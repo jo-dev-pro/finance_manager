@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../../presentation/screens/stock/monthly_data/terminated_stock_item_screen.dart';
 import '../../../presentation/screens/stock/realtime/realtime_stock_screen.dart';
 import '../../../presentation/screens/stock/stock_screen.dart';
 import '../../../presentation/screens/stock/monthly_data/monthly_stock_balance_screen.dart';
@@ -28,6 +29,10 @@ StatefulShellBranch buildStockBranch() {
           GoRoute(
             path: AppRoutePath.sub(AppRoutePath.realtimeStock),
             builder: (context, state) => RealtimeStockScreen(),
+          ),
+          GoRoute(
+            path: AppRoutePath.sub(AppRoutePath.terminatedStockItems),
+            builder: (context, state) => const TerminatedStockItemsScreen(),
           ),
         ],
       ),

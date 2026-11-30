@@ -100,6 +100,17 @@ class AllMenuScreen extends ConsumerWidget {
                       subtitle: '계좌에 편입된 보유 종목 설정',
                       onTap: () => context.push(AppRoutePath.stockHoldingItem),
                     ),
+                    _MenuItemData(
+                      icon: Icons.account_balance_wallet_outlined,
+                      iconColor: Colors.green.shade700,
+                      title: '해지 주식 종목 내역',
+                      subtitle: '전량 매도 및 해지된 주식 종목 손익 조회',
+                      onTap: () {
+                        context.go(
+                          '${AppRoutePath.stock}/${AppRoutePath.terminatedStockItems}',
+                        );
+                      },
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -119,8 +130,20 @@ class AllMenuScreen extends ConsumerWidget {
                       iconColor: Colors.green.shade700,
                       title: '연금 계좌별 보유상품 관리',
                       subtitle: '연금 계좌에 보유 중인 상품 설정',
-                      onTap: () =>
-                          context.push(AppRoutePath.pensionAccountProduct),
+                      onTap:
+                          () =>
+                              context.push(AppRoutePath.pensionAccountProduct),
+                    ),
+                    _MenuItemData(
+                      icon: Icons.account_balance_wallet_outlined,
+                      iconColor: Colors.green.shade700,
+                      title: '해지 연금 상품 내역',
+                      subtitle: '전액 환매 및 해지된 연금 상품 손익 조회',
+                      onTap: () {
+                        context.go(
+                          '${AppRoutePath.pension}/${AppRoutePath.terminatedPensionProducts}',
+                        );
+                      },
                     ),
                   ],
                 ),
