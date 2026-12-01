@@ -20,10 +20,20 @@ import '../../../../providers/pension/pension_product_provider.dart';
 import '../../../../providers/pension/pension_provider.dart';
 import 'widgets/monthly_pension_account_summary_list.dart';
 
-class MonthlyPensionSummaryScreen extends ConsumerWidget {
+class MonthlyPensionSummaryScreen extends ConsumerStatefulWidget {
   final Object? extra;
 
   const MonthlyPensionSummaryScreen({super.key, this.extra});
+
+  @override
+  ConsumerState<MonthlyPensionSummaryScreen> createState() =>
+      _MonthlyPensionSummaryScreenState();
+}
+
+class _MonthlyPensionSummaryScreenState
+    extends ConsumerState<MonthlyPensionSummaryScreen> {
+  bool _initializedFromExtra = false;
+  String? _initialMonth;
 
   String _getLastYearMonth(String currentYearMonth) {
     try {
@@ -80,23 +90,33 @@ class MonthlyPensionSummaryScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    String? initialAccountId;
+  void initState() {
+    super.initState();
 
-    if (extra is Map<String, dynamic>) {
-      initialAccountId =
-          (extra as Map<String, dynamic>)['accountId'] as String?;
+    String? initialAccountId;
+    if (widget.extra is Map<String, dynamic>) {
+      final map = widget.extra as Map<String, dynamic>;
+      _initialMonth = map['yearMonth'] as String?;
+      initialAccountId = map['accountId'] as String?;
+    } else if (widget.extra is String) {
+      _initialMonth = widget.extra as String;
     }
 
     if (initialAccountId != null) {
-      final currentFilter = ref.read(selectedPensionAccountFilterProvider);
-      if (currentFilter == null) {
-        Future.microtask(() {
-          ref.read(selectedPensionAccountFilterProvider.notifier).setFilter(initialAccountId);
-        });
-      }
+      Future.microtask(() {
+        if (!mounted || _initializedFromExtra) return;
+        _initializedFromExtra = true;
+        ref
+            .read(selectedPensionAccountFilterProvider.notifier)
+            .setFilter(initialAccountId);
+      });
+    } else {
+      _initializedFromExtra = true;
     }
+  }
 
+  @override
+  Widget build(BuildContext context) {
     final selectedMonth = ref.watch(selectedYearMonthProvider);
     final selectedAccountId = ref.watch(selectedPensionAccountFilterProvider);
 
@@ -118,10 +138,13 @@ class MonthlyPensionSummaryScreen extends ConsumerWidget {
           final activeCurrentMonth =
               (selectedMonth != null && months.contains(selectedMonth))
                   ? selectedMonth
+                  : (_initialMonth != null && months.contains(_initialMonth))
+                  ? _initialMonth!
                   : months.first;
 
           if (selectedMonth == null || !months.contains(selectedMonth)) {
             Future.microtask(() {
+              if (!mounted) return;
               ref
                   .read(selectedYearMonthProvider.notifier)
                   .select(activeCurrentMonth);

@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
+import '../../../../core/widgets/month_account_selector_header.dart';
 import '../../../../core/widgets/monthly_return_rate_chart_dialog.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../providers/account/account_name_provider.dart';
@@ -214,73 +215,6 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
     );
   }
 
-  Widget _buildStockAccountDropdown({
-    required String? currentValue,
-    required List<dynamic> stockAccounts,
-    required Map<String?, dynamic> accountNameMap,
-    required ValueChanged<String?> onChanged,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String?>(
-          value: currentValue,
-          isExpanded: true,
-          icon: Icon(Icons.arrow_drop_down, color: Colors.grey.shade700),
-          onChanged: onChanged,
-          items: [
-            DropdownMenuItem<String?>(
-              value: null,
-              child: Row(
-                children: [
-                  _buildAccountLogo(logoUrl: null, size: 22),
-                  const SizedBox(width: 10),
-                  const Text(
-                    '전체 계좌',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-            ),
-            ...stockAccounts.map((acc) {
-              final accId = acc.id as String?;
-              final accName =
-                  accountNameMap[acc.accountNameId]?.accountName ?? '계좌';
-              return DropdownMenuItem<String?>(
-                value: accId,
-                child: Row(
-                  children: [
-                    _buildAccountLogo(
-                      logoUrl: acc.logoUrl as String?,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        accName,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final availableMonthsAsync = ref.watch(availableYearMonthsProvider);
@@ -301,6 +235,17 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
         _selectedAccountId == null ||
         stockAccounts.any((acc) => acc.id == _selectedAccountId);
     final currentAccountValue = isValidAccountId ? _selectedAccountId : null;
+
+    final accountFilterItems =
+        stockAccounts.map((acc) {
+          final accId = acc.id ?? '';
+          final accName = accountNameMap[acc.accountNameId]?.accountName ?? '계좌';
+          return MonthAccountSelectorItem(
+            value: accId,
+            label: accName,
+            logoUrl: acc.logoUrl,
+          );
+        }).toList();
 
     final selectedAcc =
         currentAccountValue != null ? accountMap[currentAccountValue] : null;
@@ -488,11 +433,13 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildStockAccountDropdown(
-                    currentValue: currentAccountValue,
-                    stockAccounts: stockAccounts,
-                    accountNameMap: accountNameMap,
-                    onChanged:
+                  MonthAccountSelectorHeader(
+                    months: const [],
+                    currentMonth: '',
+                    onMonthChanged: (_) {},
+                    selectedAccountValue: currentAccountValue,
+                    accountItems: accountFilterItems,
+                    onAccountChanged:
                         (val) => setState(() => _selectedAccountId = val),
                   ),
                   const SizedBox(height: 8),

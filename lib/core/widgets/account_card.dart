@@ -152,7 +152,7 @@ class AccountCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              '평가손익(수익률)',
+                              '평가손익',
                               style: TextStyle(
                                 color: Colors.grey.shade600,
                                 fontSize: 11,

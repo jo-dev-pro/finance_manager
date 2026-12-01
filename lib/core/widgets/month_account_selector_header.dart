@@ -109,56 +109,70 @@ class MonthAccountSelectorHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final safeMonthValue =
-        months.contains(currentMonth) ? currentMonth : months.first;
+    final String? safeMonthValue =
+        months.isEmpty
+            ? null
+            : (months.contains(currentMonth) ? currentMonth : months.first);
+
+    final normalizedSelectedAccount =
+        (selectedAccountValue == null || selectedAccountValue!.isEmpty)
+            ? null
+            : selectedAccountValue;
+
+    final validAccountItems =
+        accountItems
+            .where((item) => item.value != null && item.value!.isNotEmpty)
+            .toList();
 
     final isValidAccount =
-        selectedAccountValue == null ||
-        accountItems.any((item) => item.value == selectedAccountValue);
-    final safeAccountValue = isValidAccount ? selectedAccountValue : null;
+        normalizedSelectedAccount == null ||
+        validAccountItems.any((item) => item.value == normalizedSelectedAccount);
+    final safeAccountValue = isValidAccount ? normalizedSelectedAccount : null;
 
     return Row(
       children: [
-        Expanded(
-          flex: 2,
-          child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade400),
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.white,
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: safeMonthValue,
-                isExpanded: true,
-                items:
-                    months
-                        .map(
-                          (ym) => DropdownMenuItem<String>(
-                            value: ym,
-                            child: Text(
-                              ym,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+        if (safeMonthValue != null) ...[
+          Expanded(
+            flex: 2,
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade400),
+                borderRadius: BorderRadius.circular(8),
+                color: Colors.white,
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: safeMonthValue,
+                  isExpanded: true,
+                  items:
+                      months
+                          .map(
+                            (ym) => DropdownMenuItem<String>(
+                              value: ym,
+                              child: Text(
+                                ym,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
-                          ),
-                        )
-                        .toList(),
-                onChanged: (val) {
-                  if (val != null) onMonthChanged(val);
-                },
+                          )
+                          .toList(),
+                  onChanged: (val) {
+                    if (val != null) onMonthChanged(val);
+                  },
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 12),
+          const SizedBox(width: 12),
+        ],
         Expanded(
           flex: 3,
           child: Container(
@@ -189,7 +203,7 @@ class MonthAccountSelectorHeader extends StatelessWidget {
                       isAllAccounts: true,
                     ),
                   ),
-                  ...accountItems.map(
+                  ...validAccountItems.map(
                     (item) => DropdownMenuItem<String?>(
                       value: item.value,
                       child: _buildAccountRow(
@@ -201,7 +215,11 @@ class MonthAccountSelectorHeader extends StatelessWidget {
                     ),
                   ),
                 ],
-                onChanged: onAccountChanged,
+                onChanged: (val) {
+                  onAccountChanged(
+                    (val == null || val.isEmpty) ? null : val,
+                  );
+                },
               ),
             ),
           ),

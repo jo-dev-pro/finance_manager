@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/main_appbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
+import '../../../../core/widgets/month_account_selector_header.dart';
 import '../../../../models/monthly_data/monthly_stock_balance.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
@@ -47,6 +48,21 @@ class _TerminatedStockItemsScreenState
         if (an.id != null) an.id!: an.accountName,
     };
 
+    final accountFilterItems =
+        stockAccounts.map((acc) {
+          final accId = acc.id ?? '';
+          final accName = accountNameMap[acc.accountNameId] ?? '계좌';
+          final label =
+              acc.financialInstitution.isNotEmpty
+                  ? '${acc.financialInstitution} - $accName'
+                  : accName;
+          return MonthAccountSelectorItem(
+            value: accId,
+            label: label,
+            logoUrl: acc.logoUrl,
+          );
+        }).toList();
+
     final terminatedHoldings =
         holdings.where((hi) {
           if (hi.isActive) return false;
@@ -81,63 +97,14 @@ class _TerminatedStockItemsScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 12, 22, 8),
-              child: DropdownButtonFormField<String?>(
-                initialValue: currentAccountValue,
-                decoration: const InputDecoration(
-                  labelText: '계좌 선택',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
-                ),
-                items: [
-                  const DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('전체 계좌'),
-                  ),
-                  ...stockAccounts.map((acc) {
-                    final accId = acc.id ?? '';
-                    final accName = accountNameMap[acc.accountNameId] ?? '계좌';
-                    final label =
-                        acc.financialInstitution.isNotEmpty
-                            ? '${acc.financialInstitution} - $accName'
-                            : accName;
-
-                    return DropdownMenuItem<String?>(
-                      value: accId,
-                      child: Row(
-                        children: [
-                          if (acc.logoUrl != null &&
-                              acc.logoUrl!.isNotEmpty) ...[
-                            ClipOval(
-                              child: Image.network(
-                                acc.logoUrl!,
-                                width: 20,
-                                height: 20,
-                                fit: BoxFit.cover,
-                                errorBuilder:
-                                    (_, __, ___) => const Icon(
-                                      Icons.account_balance,
-                                      size: 16,
-                                    ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                          ],
-                          Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ],
-                onChanged: (val) {
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: MonthAccountSelectorHeader(
+                months: const [],
+                currentMonth: '',
+                onMonthChanged: (_) {},
+                selectedAccountValue: currentAccountValue,
+                accountItems: accountFilterItems,
+                onAccountChanged: (val) {
                   setState(() {
                     _selectedAccountId = val;
                   });

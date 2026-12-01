@@ -88,7 +88,7 @@ class SummaryCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        '평가손익(수익률)',
+                        '평가손익',
                         style: TextStyle(color: Colors.white70, fontSize: 12),
                       ),
                       const SizedBox(width: 4),

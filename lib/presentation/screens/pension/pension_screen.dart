@@ -295,6 +295,12 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
                             currentMonth: activeCurrentMonth,
                             lastMonth: lastMonth,
                             onAccountTap: (accountId) {
+                              ref
+                                  .read(
+                                    selectedPensionAccountFilterProvider
+                                        .notifier,
+                                  )
+                                  .setFilter(accountId);
                               context.push(
                                 AppRoutePath.monthlyPensionSummary,
                                 extra: {

@@ -20,7 +20,7 @@ import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
 import '../../../../providers/stock/stock_item_provider.dart';
 import '../../../../providers/stock/stock_provider.dart';
 import 'widgets/monthly_stock_account_summary_list.dart';
-
+ 
 class MonthlyStockSummaryScreen extends ConsumerStatefulWidget {
   final Object? extra;
 
@@ -28,7 +28,7 @@ class MonthlyStockSummaryScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<MonthlyStockSummaryScreen> createState() =>
-      _MonthlyStockSummaryScreenState();
+      _MonthlyStockSummaryScreenState(); 
 }
 
 class _MonthlyStockSummaryScreenState
@@ -588,7 +588,7 @@ class _MonthlyStockSummaryScreenState
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        '손익 · 수익률',
+                                        '손익',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade600,
