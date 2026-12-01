@@ -16,6 +16,66 @@ import '../../../../../providers/monthly_data/monthly_pension_balance_provider.d
 import '../../../../../providers/pension/pension_holding_product_provider.dart';
 import '../../../../../providers/pension/pension_product_provider.dart';
 
+class _DecimalCommaFormatter extends TextInputFormatter {
+  final int decimalRange;
+
+  _DecimalCommaFormatter({required this.decimalRange});
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final raw = newValue.text.replaceAll(',', '');
+    if (raw.isEmpty) {
+      return const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+      );
+    }
+
+    // 숫자와 소수점(.)만 허용
+    if (!RegExp(r'^[0-9]*\.?[0-9]*$').hasMatch(raw)) {
+      return oldValue;
+    }
+
+    String intPart = raw;
+    String? fracPart;
+    final hasDot = raw.contains('.');
+
+    if (hasDot) {
+      final parts = raw.split('.');
+      intPart = parts[0];
+      fracPart = parts.length > 1 ? parts[1] : '';
+      if (fracPart.length > decimalRange) {
+        fracPart = fracPart.substring(0, decimalRange);
+      }
+    }
+
+    // 정수부 선행 0 정리 (단, "0" 또는 "0." 형태는 유지)
+    if (intPart.length > 1 && intPart.startsWith('0')) {
+      intPart = intPart.replaceFirst(RegExp(r'^0+'), '');
+      if (intPart.isEmpty) intPart = '0';
+    }
+    if (intPart.isEmpty && hasDot) {
+      intPart = '0';
+    }
+
+    final formattedInt =
+        intPart.isEmpty
+            ? ''
+            : NumberFormat('#,###').format(int.tryParse(intPart) ?? 0);
+
+    final formattedText =
+        hasDot ? '$formattedInt.${fracPart ?? ''}' : formattedInt;
+
+    return TextEditingValue(
+      text: formattedText,
+      selection: TextSelection.collapsed(offset: formattedText.length),
+    );
+  }
+}
+
 class MonthlyPensionBalanceDialog extends ConsumerStatefulWidget {
   final String yearMonth;
   final MonthlyPensionBalance? editItem;
@@ -193,13 +253,16 @@ class _MonthlyPensionBalanceDialogState
     String? suffixText,
     bool enabled = true,
     bool allowDecimal = false,
+    int decimalPlaces = 2,
     Color? fillColor,
     ValueChanged<String>? onChanged,
   }) {
     final formatters = <TextInputFormatter>[
-      if (!allowDecimal) FilteringTextInputFormatter.digitsOnly,
-      if (allowDecimal) FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-      ThousandsSeparatorInputFormatter(),
+      if (!allowDecimal) ...[
+        FilteringTextInputFormatter.digitsOnly,
+        ThousandsSeparatorInputFormatter(),
+      ] else
+        _DecimalCommaFormatter(decimalRange: decimalPlaces),
     ];
 
     return TextFormField(
@@ -666,6 +729,7 @@ class _MonthlyPensionBalanceDialogState
                                                 labelText: '환매기준가',
                                                 hintText: '0',
                                                 allowDecimal: true,
+                                                decimalPlaces: 2,
                                                 onChanged:
                                                     (_) => setState(() {}),
                                               ),
