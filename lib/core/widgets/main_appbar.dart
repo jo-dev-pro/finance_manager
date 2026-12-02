@@ -34,7 +34,13 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: context.desktopWidthSize),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                     padding: EdgeInsets.only(
+                top: context.isWindowsExe ? 32.0 : context.isMobile ? 0 : 32.0,
+                left: 12,
+                right: 12,
+                
+              ),
+            
             child: Row(
               children: [
                 if (canPop) ...[
