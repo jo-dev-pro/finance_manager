@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 extension ResponsiveExtension on BuildContext {
@@ -13,6 +14,10 @@ extension ResponsiveExtension on BuildContext {
   bool get isTablet => screenWidth >= 600 && screenWidth < 1000;
   bool get isDesktop => screenWidth >= 1000;
   
+  // 💡 윈도우 데스크톱(EXE) 여부 판별
+  bool get isWindowsExe =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+      
   // 💡 키보드 및 시스템 하단 인셋 관련 편의 기능 추가
   double get bottomInset => MediaQuery.of(this).viewInsets.bottom;
   bool get isKeyboardOpen => bottomInset > 0;

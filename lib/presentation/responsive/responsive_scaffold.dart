@@ -116,17 +116,22 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
             selectedIndex: widget.navigationShell.currentIndex,
             onDestinationSelected: _onDestinationSelected,
             indicatorColor: indicatorBgColor,
-            leading: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                width: 120,
-                height: 120,
-                color: context.backgroundColor,
-                child: Image.asset(
-                  'assets/logos/finance.png',
+            leading: Padding(
+              padding: EdgeInsets.only(
+                top: context.isWindowsExe ? 16.0 : 0.0,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
                   width: 120,
                   height: 120,
-                  fit: BoxFit.cover,
+                  color: context.backgroundColor,
+                  child: Image.asset(
+                    'assets/logos/finance.png',
+                    width: 120,
+                    height: 120,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ),
