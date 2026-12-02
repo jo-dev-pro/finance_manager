@@ -49,17 +49,15 @@ class AssetGridCard extends StatelessWidget {
                         child: Icon(icon, color: iconColor, size: 16),
                       ),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: JText(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
-                          maxLines: 1,
-                          overflow: true,
+                      JText(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
                         ),
+                        maxLines: 1,
+                        overflow: true,
                       ),
                     ],
                   ),

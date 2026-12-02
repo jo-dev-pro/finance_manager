@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/number_formatter.dart';
+import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/month_account_selector_header.dart';
@@ -270,25 +271,25 @@ class _TerminatedStockItemsScreenState
                                       ),
                                     ],
                                   ),
-                                  const Divider(height: 16),
+                                  const Divider(height: 16), 
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        '누적투자금: ${formatAmt(principal)}',
-                                        style: const TextStyle(fontSize: 13),
+                                      JText(
+                                        '투자금: ${formatAmt(principal)}',
+                                        style: const TextStyle(fontSize: 12),
                                       ),
-                                      Text(
-                                        '누적매도액: ${formatAmt(totalWithdrawal)}',
-                                        style: const TextStyle(fontSize: 13),
+                                      JText(
+                                        '매도액: ${formatAmt(totalWithdrawal)}',
+                                        style: const TextStyle(fontSize: 12),
                                       ),
                                     ],
                                   ),
                                   if (totalPayout > 0) ...[
                                     const SizedBox(height: 4),
-                                    Text(
-                                      '누적배당금: ${formatAmt(totalPayout)}',
+                                    JText(
+                                      '배당금: ${formatAmt(totalPayout)}',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.teal.shade700,
@@ -301,7 +302,7 @@ class _TerminatedStockItemsScreenState
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        '해지 시점 손익',
+                                        '손익',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,

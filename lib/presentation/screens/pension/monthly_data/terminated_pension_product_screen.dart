@@ -288,12 +288,12 @@ class _TerminatedPensionProductsScreenState
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        '누적원금: ${principal.toWon()}',
-                                        style: const TextStyle(fontSize: 13),
+                                        '원금: ${principal.toWon()}',
+                                        style: const TextStyle(fontSize: 12),
                                       ),
                                       Text(
-                                        '누적매도액: ${totalSale.toWon()}',
-                                        style: const TextStyle(fontSize: 13),
+                                        '매도액: ${totalSale.toWon()}',
+                                        style: const TextStyle(fontSize: 12),
                                       ),
                                     ],
                                   ),
@@ -303,7 +303,7 @@ class _TerminatedPensionProductsScreenState
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        '해지 시점 손익',
+                                        '손익',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,

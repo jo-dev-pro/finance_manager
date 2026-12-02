@@ -53,7 +53,7 @@ class AssetManagementGuideScreen extends StatelessWidget {
             ),
           ),
         ),
-        
+
         body: MainConstrainedBox(
           child: const TabBarView(
             children: [
@@ -89,7 +89,7 @@ class _OverviewGuideTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _buildSectionCard(
-          title: '🗂️ Firestore DB 컬렉션 및 문서 ID 규칙',
+          title: '🗂️ Firestore DB 컬렉션 및 ID 규칙',
           color: Colors.indigo,
           child: Column(
             children: const [
@@ -382,12 +382,14 @@ class _RuleItem extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 8),
 
           Row(
-            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('컬렉션 ID : '),
+              Text(
+                '• 컬렉션 ID : ',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -408,13 +410,14 @@ class _RuleItem extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 2),
 
           Text(
             '• 컬렉션: $collection',
             style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
           ),
           const SizedBox(height: 2),
+
           Text(
             '• 설명: $desc',
             style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
