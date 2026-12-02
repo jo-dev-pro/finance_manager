@@ -14,22 +14,46 @@ class AssetManagementGuideScreen extends StatelessWidget {
       child: Scaffold(
         appBar: MainAppBar(
           titleText: '자산 관리 앱 사용 가이드',
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            dividerColor: Colors.transparent,
-            indicatorColor: context.primaryColor,
-            labelColor: context.primaryColor,
-            unselectedLabelColor: Colors.grey,
-            labelPadding: EdgeInsets.symmetric(horizontal: 28),
-            tabs: [
-              Tab(icon: Icon(Icons.info_outline), text: 'DB규칙'),
-              Tab(icon: Icon(Icons.account_balance), text: '은행'),
-              Tab(icon: Icon(Icons.show_chart), text: '증권'),
-              Tab(icon: Icon(Icons.savings), text: '연금'),
-            ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(52),
+            child: TabBar(
+              isScrollable: false,
+              dividerColor: Colors.transparent,
+              indicatorColor: context.primaryColor,
+              labelColor: context.primaryColor,
+              unselectedLabelColor: Colors.grey,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+              labelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+              unselectedLabelStyle: const TextStyle(fontSize: 12),
+              tabs: const [
+                Tab(
+                  iconMargin: EdgeInsets.only(bottom: 2),
+                  icon: Icon(Icons.info_outline, size: 18),
+                  text: 'DB규칙',
+                ),
+                Tab(
+                  iconMargin: EdgeInsets.only(bottom: 2),
+                  icon: Icon(Icons.account_balance, size: 18),
+                  text: '은행',
+                ),
+                Tab(
+                  iconMargin: EdgeInsets.only(bottom: 2),
+                  icon: Icon(Icons.show_chart, size: 18),
+                  text: '증권',
+                ),
+                Tab(
+                  iconMargin: EdgeInsets.only(bottom: 2),
+                  icon: Icon(Icons.savings, size: 18),
+                  text: '연금',
+                ),
+              ],
+            ),
           ),
         ),
+        
         body: MainConstrainedBox(
           child: const TabBarView(
             children: [
@@ -126,7 +150,7 @@ class _BankGuideTab extends StatelessWidget {
 
     return ListView(
       children: [
-              SizedBox(height: 16),
+        SizedBox(height: 16),
         _buildSectionCard(
           title: '🏦 은행 계좌 관리 가이드',
           color: accent,
@@ -170,7 +194,7 @@ class _PensionGuideTab extends StatelessWidget {
 
     return ListView(
       children: [
-              SizedBox(height: 16),
+        SizedBox(height: 16),
         _buildSectionCard(
           title: '🛡️ 연금 계좌 관리 가이드',
           color: accent,
@@ -178,17 +202,35 @@ class _PensionGuideTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _GuideStepItem(
+                step: '*',
+                title: '월말자료 입력시 조회방법',
+                content:
+                    '- 연금지급 : 연금수령신청/조회 - 연금지급내역조회\n'
+                    '- 환매조회 : 연금거래조회/취소 - 거래내역(거래구분 : 지급)\n'
+                    '- 평가액조회 : 계좌관리 - 운용현황보고서(기준일 : 조회월말)\n'
+                    '- 연금저축 : 평가액 : 펀드메인 - 내펀드수익률조회 - 펀드실질투자수익률\n   보고서(전월말만 조회가능) / 과거는 카톡 참조\n'
+                    '   연금지급 : 계좌거래내역조회(연금저축 선택)',
+                accentColor: accent,
+              ),
+              _GuideStepItem(
+                step: '*',
+                title: '월말자료 입력',
+                content:
+                    '연금의 월말자료 입력시 모든 입력필드에는 전월말의 데이터가 자동으로 불러와집니다. 따라서 전월말 자료를 기준으로 당월말 자료를 수정·입력하면 됩니다.',
+                accentColor: accent,
+              ),
+              _GuideStepItem(
                 step: '1',
                 title: '계좌 공통 현금성 자산 (예수금) 입력',
                 content:
-                    'IRP, 연금저축 계좌 상단의 현금성 자산 영역에서 계좌 내 예수금(현금성 잔액)과 당월 입금·인출액을 입력합니다.',
+                    'IRP, 연금저축 계좌 상단의 현금성 자산 영역에서 계좌 내 예수금(현금성 잔액)과 당월 입금·인출액을 입력합니다. 입금.인출은 누적관리됩니다.',
                 accentColor: accent,
               ),
               _GuideStepItem(
                 step: '2',
                 title: '개별 투자 상품 평가액 입력',
                 content:
-                    '보유 중인 펀드·ETF 상품별로 당월 평가액(또는 보유 좌수/기준가), 당월 입금액·매도액을 입력합니다.',
+                    '보유 중인 펀드·ETF 상품별로 당월 평가액(또는 보유 좌수/기준가), 당월 매수액·매도액을 입력합니다. 매수.매도는 누적관리됩니다.',
                 accentColor: accent,
               ),
               _GuideStepItem(
@@ -196,6 +238,20 @@ class _PensionGuideTab extends StatelessWidget {
                 title: '현금성 자산 분리 관리',
                 content:
                     '중복 집계를 막기 위해 계좌 공통 예수금은 계좌 요약 영역에서 관리하고, 개별 투자 상품 평가액과 합산해 총 연금 자산을 계산합니다.',
+                accentColor: accent,
+              ),
+              _GuideStepItem(
+                step: '4',
+                title: '월별 추이 및 평가 분석',
+                content:
+                    'YYYY-MM_계정ID_종목ID 기준으로 저장된 스냅샷을 통해 전월 대비 변동, 계좌별 비중, 월말 수익률 추이를 확인할 수 있습니다.',
+                accentColor: accent,
+              ),
+              _GuideStepItem(
+                step: '5',
+                title: 'IRP 연금지급 입력 방법',
+                content:
+                    'IRP 연금지급은 당월 매도 좌수,기준가는 거래내역상 전월분을 넣어야 합니다.(전월 환매신청 - 당월입금 - 연금지급)',
                 accentColor: accent,
               ),
             ],
@@ -216,13 +272,20 @@ class _StockGuideTab extends StatelessWidget {
 
     return ListView(
       children: [
-              SizedBox(height: 16),
+        SizedBox(height: 16),
         _buildSectionCard(
           title: '📈 주식 계좌 관리 가이드',
           color: accent,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _GuideStepItem(
+                step: '*',
+                title: '월말자료 입력',
+                content:
+                    '주식의 월말자료 입력시 모든 입력필드에는 전월말의 데이터가 자동으로 불러와집니다. 따라서 전월말 자료를 기준으로 당월말 자료를 수정·입력하면 됩니다.',
+                accentColor: accent,
+              ),
               _GuideStepItem(
                 step: '1',
                 title: '주식 계좌 요약 관리',
@@ -242,6 +305,13 @@ class _StockGuideTab extends StatelessWidget {
                 title: '월별 추이 및 평가 분석',
                 content:
                     'YYYY-MM_계정ID_종목ID 기준으로 저장된 스냅샷을 통해 전월 대비 변동, 계좌별 비중, 월말 수익률 추이를 확인할 수 있습니다.',
+                accentColor: accent,
+              ),
+              _GuideStepItem(
+                step: '4',
+                title: '월말 자료 입력 및 실시간 시세',
+                content:
+                    '월말 자료를 입력시 종목별 종가는 토스API를 통해 가져오며, 정규장이 아닌 오픈마켓의 종가를 반영합니다. 실시간 시세는 현 시점의 현재가를 반영합니다.',
                 accentColor: accent,
               ),
             ],
@@ -306,21 +376,18 @@ class _RuleItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            domain,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Flexible(
-                child: Text(
-                  domain,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
+              Text('컬렉션 ID : '),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -341,7 +408,8 @@ class _RuleItem extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
+
           Text(
             '• 컬렉션: $collection',
             style: TextStyle(fontSize: 12, color: Colors.grey.shade700),

@@ -80,15 +80,6 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
         appBar: MainAppBar(
           titleText: '연금 자산 현황',
           actions: [
-            TextButton.icon(
-              onPressed: () {
-                context.go(
-                  '${AppRoutePath.pension}/${AppRoutePath.terminatedPensionProducts}',
-                );
-              },
-              icon: const Icon(Icons.history, size: 18),
-              label: const Text('해지 상품'),
-            ),
             context.isMobile
                 ? IconButton(
                   onPressed: () {

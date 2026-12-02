@@ -14,21 +14,23 @@ class BuildDashboardData extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final num totalValuation = (summary.totalValuation as num);
-    final num totalInvested = (summary.totalInvested as num);
-    final num profitOrLoss = (summary.profitOrLoss as num);
-    final num returnRate = (summary.returnRate as num);
+    final double totalValuation = (summary.totalValuation as num).toDouble();
+    final double totalInvested = (summary.totalInvested as num).toDouble();
+    final double profitOrLoss = (summary.profitOrLoss as num).toDouble();
+    final double returnRate = (summary.returnRate as num).toDouble();
 
-    final num bankBalance = (summary.bankBalance as num);
-    final num stockBalance = (summary.stockBalance as num);
-    final num pensionBalance = (summary.pensionBalance as num);
+    final double bankBalance = (summary.bankBalance as num).toDouble();
+    final double stockBalance = (summary.stockBalance as num).toDouble();
+    final double pensionBalance = (summary.pensionBalance as num).toDouble();
     final double diffFromLastMonth =
         (summary.diffFromLastMonth as num).toDouble();
 
-    // 💡 각 자산별 전월 대비 증감액을 명시적 num 타입으로 가져오기
-    final num bankDiff = ((summary.bankDiffFromLastMonth ?? 0) as num);
-    final num stockDiff = ((summary.stockDiffFromLastMonth ?? 0) as num);
-    final num pensionDiff = ((summary.pensionDiffFromLastMonth ?? 0) as num);
+    final double bankDiff =
+        ((summary.bankDiffFromLastMonth ?? 0) as num).toDouble();
+    final double stockDiff =
+        ((summary.stockDiffFromLastMonth ?? 0) as num).toDouble();
+    final double pensionDiff =
+        ((summary.pensionDiffFromLastMonth ?? 0) as num).toDouble();
 
     return SingleChildScrollView(
       child: Column(
@@ -39,9 +41,8 @@ class BuildDashboardData extends StatelessWidget {
             mainAmountText: totalValuation.toWon(),
             principalText: totalInvested.toWon(),
             profitLossWidget: Row(
-              mainAxisSize:
-                  MainAxisSize.min, // 💡 크기를 최소화하여 우측 정렬이 원활하게 작동하도록 함
-              mainAxisAlignment: MainAxisAlignment.end, // 💡 핵심: 우측으로 정렬
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 profitOrLoss.toSignedPriceText(
                   isDarkCard: true,
@@ -74,9 +75,9 @@ class BuildDashboardData extends StatelessWidget {
             crossAxisCount: context.isMobile ? 1 : 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 16,
             mainAxisSpacing: 4,
-            crossAxisSpacing: 8,
-            childAspectRatio: 3.0,
+            mainAxisExtent: 124,
             children: [
               AssetGridCard(
                 icon: Icons.account_balance,
@@ -84,12 +85,7 @@ class BuildDashboardData extends StatelessWidget {
                 iconColor: Colors.blue.shade800,
                 title: '은행 잔액',
                 amountWon: bankBalance.toWon(),
-                diffWidget: bankDiff.toSignedPriceText(
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                diffAmount: bankDiff,
               ),
               AssetGridCard(
                 icon: Icons.show_chart,
@@ -97,12 +93,7 @@ class BuildDashboardData extends StatelessWidget {
                 iconColor: Colors.orange.shade800,
                 title: '증권 평가액',
                 amountWon: stockBalance.toWon(),
-                diffWidget: stockDiff.toSignedPriceText(
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                diffAmount: stockDiff,
               ),
               AssetGridCard(
                 icon: Icons.savings,
@@ -110,16 +101,11 @@ class BuildDashboardData extends StatelessWidget {
                 iconColor: Colors.green.shade800,
                 title: '연금 평가액',
                 amountWon: pensionBalance.toWon(),
-                diffWidget: pensionDiff.toSignedPriceText(
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                diffAmount: pensionDiff,
               ),
             ],
           ),
-          
+
           const SizedBox(height: 12),
           const SectionTitle('자산 비중'),
           _buildAssetRatioChartCard(summary),
@@ -128,10 +114,10 @@ class BuildDashboardData extends StatelessWidget {
     );
   }
 
- Widget _buildAssetRatioChartCard(dynamic summary) {
-    final double bank = (summary.bankBalance ?? 0).toDouble();
-    final double stock = (summary.stockBalance ?? 0).toDouble();
-    final double pension = (summary.pensionBalance ?? 0).toDouble();
+  Widget _buildAssetRatioChartCard(dynamic summary) {
+    final double bank = ((summary.bankBalance ?? 0) as num).toDouble();
+    final double stock = ((summary.stockBalance ?? 0) as num).toDouble();
+    final double pension = ((summary.pensionBalance ?? 0) as num).toDouble();
     final double total = bank + stock + pension;
 
     if (total <= 0) {

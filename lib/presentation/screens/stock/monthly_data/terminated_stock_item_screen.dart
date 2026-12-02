@@ -73,12 +73,10 @@ class _TerminatedStockItemsScreenState
           return true;
         }).toList();
 
+    // 1번째 줄: 종목명만 표시 (코드 제외)
     final stockNameMap = {
       for (final s in stockItems)
-        if (s.id != null)
-          s.id!: s.stockCode.isNotEmpty
-              ? '${s.itemName} (${s.stockCode})'
-              : s.itemName,
+        if (s.id != null) s.id!: s.itemName,
     };
     final accountMap = {
       for (final a in accounts)
@@ -97,7 +95,7 @@ class _TerminatedStockItemsScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 3.0),
               child: MonthAccountSelectorHeader(
                 months: const [],
                 currentMonth: '',
@@ -111,13 +109,13 @@ class _TerminatedStockItemsScreenState
                 },
               ),
             ),
+            const SizedBox(height: 12),
 
             Expanded(
               child:
                   terminatedHoldings.isEmpty
                       ? const Center(child: Text('해지된 주식 종목이 없습니다.'))
                       : ListView.separated(
-                        padding: const EdgeInsets.all(16),
                         itemCount: terminatedHoldings.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
@@ -126,9 +124,11 @@ class _TerminatedStockItemsScreenState
                               stockNameMap[hi.stockItemId] ?? '알 수 없는 종목';
                           final acc = accountMap[hi.accountId];
                           final isForeign = acc?.isForeignCurrency ?? false;
-                          final accLabel =
+                          final logoUrl = acc?.logoUrl;
+                          // 2번째 줄: 계좌명만 표시 (' - ' 및 금융기관명 텍스트 제거)
+                          final accountName =
                               acc != null
-                                  ? '${acc.financialInstitution} - ${accountNameMap[acc.accountNameId] ?? '계좌'}'
+                                  ? (accountNameMap[acc.accountNameId] ?? '계좌')
                                   : '증권 계좌';
 
                           String closedMonth = '-';
@@ -185,19 +185,68 @@ class _TerminatedStockItemsScreenState
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  // 1번째 줄: 종목명만 표시
+                                  Text(
+                                    stockName,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  // 2번째 줄: [금융기관 로고 + 계좌명] ... [해지 YYYY-MM]
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Expanded(
-                                        child: Text(
-                                          stockName,
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                        child: Row(
+                                          children: [
+                                            if (logoUrl != null &&
+                                                logoUrl.isNotEmpty) ...[
+                                              ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                                child: Image.network(
+                                                  logoUrl,
+                                                  width: 18,
+                                                  height: 18,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder:
+                                                      (
+                                                        _,
+                                                        __,
+                                                        ___,
+                                                      ) => const Icon(
+                                                        Icons.account_balance,
+                                                        size: 16,
+                                                        color: Colors.grey,
+                                                      ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                            ] else ...[
+                                              const Icon(
+                                                Icons.account_balance,
+                                                size: 16,
+                                                color: Colors.grey,
+                                              ),
+                                              const SizedBox(width: 6),
+                                            ],
+                                            Expanded(
+                                              child: Text(
+                                                accountName,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -211,7 +260,7 @@ class _TerminatedStockItemsScreenState
                                           borderRadius: BorderRadius.circular(8),
                                         ),
                                         child: Text(
-                                          '해지월: $closedMonth',
+                                          '해지 $closedMonth',
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.bold,
@@ -220,14 +269,6 @@ class _TerminatedStockItemsScreenState
                                         ),
                                       ),
                                     ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    accLabel,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey.shade600,
-                                    ),
                                   ),
                                   const Divider(height: 16),
                                   Row(

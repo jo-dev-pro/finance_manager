@@ -101,14 +101,12 @@ class AllMenuScreen extends ConsumerWidget {
                       onTap: () => context.push(AppRoutePath.stockHoldingItem),
                     ),
                     _MenuItemData(
-                      icon: Icons.account_balance_wallet_outlined,
+                      icon: Icons.history,
                       iconColor: Colors.green.shade700,
                       title: '해지 주식 종목 내역',
                       subtitle: '전량 매도 및 해지된 주식 종목 손익 조회',
                       onTap: () {
-                        context.go(
-                          '${AppRoutePath.stock}/${AppRoutePath.terminatedStockItems}',
-                        );
+                        context.go(AppRoutePath.terminatedStockItems);
                       },
                     ),
                   ],
@@ -135,14 +133,12 @@ class AllMenuScreen extends ConsumerWidget {
                               context.push(AppRoutePath.pensionAccountProduct),
                     ),
                     _MenuItemData(
-                      icon: Icons.account_balance_wallet_outlined,
+                      icon: Icons.history,
                       iconColor: Colors.green.shade700,
                       title: '해지 연금 상품 내역',
                       subtitle: '전액 환매 및 해지된 연금 상품 손익 조회',
                       onTap: () {
-                        context.go(
-                          '${AppRoutePath.pension}/${AppRoutePath.terminatedPensionProducts}',
-                        );
+                        context.go(AppRoutePath.terminatedPensionProducts);
                       },
                     ),
                   ],

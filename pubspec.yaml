@@ -34,8 +34,6 @@ dependencies:
   riverpod_annotation: ^3.0.0
   freezed_annotation: ^3.0.0
 
-  # flutter pub run flutter_launcher_icons
-  flutter_launcher_icons: ^0.14.4
   json_annotation: ^4.9.0
   google_fonts: ^8.2.1
   file_picker: ^8.0.0
@@ -52,12 +50,23 @@ dev_dependencies:
   riverpod_generator: ^3.0.0
   flutter_lints: ^5.0.0
 
-  
+  # flutter pub run flutter_launcher_icons
+  flutter_launcher_icons: ^0.14.4
+
+
 flutter_launcher_icons:
-  android: "launcher_icon"
-  #  ios: "AppIcon"
-  #  image_path_ios: "assets/logo.jpg"
-  image_path_android: "assets/logos/finance.png"
+  android: true
+  ios: true
+  image_path: "assets/logos/finance.png"
+
+  # 안드로이드 8.0이상 Adaptive Icon을 적용하기 위해 아래 옵션을 추가합니다.
+  adaptive_icon_background: "#1B5E20"
+  # adaptive_icon_foreground: "#1B5E20"
+
+  # android: "launcher_icon"
+  # ios: "AppIcon"
+  # image_path_ios: "assets/logo.jpg"
+  # image_path_android: "assets/logos/finance.png"
   remove_alpha_ios: true
 
   # The "flutter_lints" package below contains a set of recommended lints to

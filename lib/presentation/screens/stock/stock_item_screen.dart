@@ -14,6 +14,22 @@ import 'widgets/stock_item_dialog.dart';
 class StockItemScreen extends ConsumerWidget {
   const StockItemScreen({super.key});
 
+  String _resolveBadgeLabel(StockItem item) {
+    final raw = item.yahooName?.trim();
+    if (raw != null && raw.isNotEmpty) {
+      return raw.toUpperCase();
+    }
+
+    final code = item.stockCode.trim().toUpperCase();
+    if (code.startsWith('KRW-') || code.startsWith('USDT-')) {
+      return 'UP';
+    }
+    if (RegExp(r'^[A-Z.-]+$').hasMatch(code)) {
+      return 'US';
+    }
+    return 'KR';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stockItemsState = ref.watch(stockItemProvider);
@@ -63,6 +79,7 @@ class StockItemScreen extends ConsumerWidget {
                             itemCount: items.length,
                             itemBuilder: (context, index) {
                               final item = items[index];
+                              final badgeLabel = _resolveBadgeLabel(item);
 
                               return Card(
                                 shape: RoundedRectangleBorder(
@@ -75,10 +92,12 @@ class StockItemScreen extends ConsumerWidget {
                                   ),
                                   child: Row(
                                     children: [
-                                      // 💡 시장 구분 뱃지 (yahooName 반영)
+                                      // 💡 시장 구분 뱃지 (고정 폭으로 첫 글자 세로 정렬 통일)
                                       Container(
+                                        width: 44,
+                                        alignment: Alignment.center,
                                         padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
+                                          horizontal: 6,
                                           vertical: 6,
                                         ),
                                         decoration: BoxDecoration(
@@ -88,7 +107,10 @@ class StockItemScreen extends ConsumerWidget {
                                           ),
                                         ),
                                         child: Text(
-                                          item.yahooName ?? 'KR',
+                                          badgeLabel,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             color: Colors.blue.shade800,

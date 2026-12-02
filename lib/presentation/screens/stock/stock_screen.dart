@@ -93,15 +93,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
               icon: const Icon(Icons.candlestick_chart),
               color: Colors.red,
             ),
-            TextButton.icon(
-              onPressed: () {
-                context.go(
-                  '${AppRoutePath.stock}/${AppRoutePath.terminatedStockItems}',
-                );
-              },
-              icon: const Icon(Icons.history, size: 18),
-              label: const Text('해지 종목'),
-            ),
+      
             context.isMobile
                 ? IconButton(
                   onPressed: () {

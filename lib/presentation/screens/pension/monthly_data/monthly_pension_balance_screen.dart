@@ -135,13 +135,15 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
                     accountItems: accountFilterItems,
                     onAccountChanged:
                         (val) => ref
-                            .read(selectedPensionAccountFilterProvider.notifier)
+                            .read(
+                              selectedPensionAccountFilterProvider.notifier,
+                            )
                             .setFilter(val),
                   ),
-
+              
                   const SizedBox(height: 12),
                   const SectionTitle('등록된 월말 입력 내역'),
-
+              
                   if (filteredItems.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 40),
@@ -158,19 +160,19 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
                       itemCount: filteredItems.length,
                       itemBuilder: (context, index) {
                         final balanceItem = filteredItems[index];
-
+              
                         final matchedAcc = accountMap[balanceItem.accountId];
                         final nameObj =
                             matchedAcc != null
                                 ? accountNameMap[matchedAcc.accountNameId]
                                 : null;
                         final accountName = nameObj?.accountName ?? '연금계좌';
-
+              
                         final String displayName =
                             productMap[balanceItem.productId] ?? '알 수 없는 상품';
-
+              
                         final logoUrl = matchedAcc?.logoUrl;
-
+              
                         return Card(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),

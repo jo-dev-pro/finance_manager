@@ -13,11 +13,11 @@ abstract class AppRoutePath {
   static const String monthlyStockBalance = '$stock/monthly';
   static const String monthlyStockSummary = '$stock/summary';
   static const String realtimeStock = '$stock/realtime';
-  static const String terminatedStockItems = 'terminated-stock-items';
+  static const String terminatedStockItems = '$all/terminated-stock-items';
   
   static const String monthlyPensionBalance = '$pension/monthly';
   static const String monthlyPensionSummary = '$pension/summary';
-  static const String terminatedPensionProducts = 'terminated-pension-products';
+  static const String terminatedPensionProducts = '$all/terminated-pension-products';
 
   static const String assetsGuide = '$all/assets-guide';
   static const String investment = '$all/investment';

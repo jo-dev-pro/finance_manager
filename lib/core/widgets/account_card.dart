@@ -75,17 +75,15 @@ class AccountCard extends StatelessWidget {
                             color: Colors.indigo,
                           ),
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: JText(
-                            accountName,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
-                            maxLines: 1,
-                            overflow: true,
+                        JText(
+                          accountName,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
                           ),
+                          maxLines: 1,
+                          overflow: true,
                         ),
                       ],
                     ),

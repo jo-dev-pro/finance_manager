@@ -25,6 +25,13 @@ class _TerminatedPensionProductsScreenState
     extends ConsumerState<TerminatedPensionProductsScreen> {
   String? _selectedAccountId;
 
+  double _resolveProductNameFontSize(String name) {
+    final length = name.trim().length;
+    if (length >= 36) return 13.0;
+    if (length >= 24) return 14.0;
+    return 15.0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final months = ref.watch(availableYearMonthsProvider).value ?? [];
@@ -100,7 +107,7 @@ class _TerminatedPensionProductsScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 3.0),
               child: MonthAccountSelectorHeader(
                 months: const [],
                 currentMonth: '',
@@ -114,22 +121,27 @@ class _TerminatedPensionProductsScreenState
                 },
               ),
             ),
+            const SizedBox(height: 12),
+
             Expanded(
               child:
                   terminatedHoldings.isEmpty
                       ? const Center(child: Text('해지된 연금 상품이 없습니다.'))
                       : ListView.separated(
-                        padding: const EdgeInsets.all(16),
                         itemCount: terminatedHoldings.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final hp = terminatedHoldings[index];
                           final productName =
                               productNameMap[hp.productId] ?? '알 수 없는 상품';
+                          final productFontSize = _resolveProductNameFontSize(
+                            productName,
+                          );
                           final acc = accountMap[hp.accountId];
-                          final accLabel =
+                          final logoUrl = acc?.logoUrl;
+                          final accountName =
                               acc != null
-                                  ? '${acc.financialInstitution} - ${accountNameMap[acc.accountNameId] ?? '계좌'}'
+                                  ? (accountNameMap[acc.accountNameId] ?? '계좌')
                                   : '연금 계좌';
 
                           String closedMonth = '-';
@@ -182,19 +194,69 @@ class _TerminatedPensionProductsScreenState
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  // 1번째 줄: 상품명 (최대 2줄, 글자수 기반 폰트 크기 조절)
+                                  Text(
+                                    productName,
+                                    style: TextStyle(
+                                      fontSize: productFontSize,
+                                      fontWeight: FontWeight.bold,
+                                      height: 1.3,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  // 2번째 줄: [금융기관 로고 + 계좌명] ... [해지 YYYY-MM]
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Expanded(
-                                        child: Text(
-                                          productName,
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                        child: Row(
+                                          children: [
+                                            if (logoUrl != null &&
+                                                logoUrl.isNotEmpty) ...[
+                                              ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                                child: Image.network(
+                                                  logoUrl,
+                                                  width: 18,
+                                                  height: 18,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder:
+                                                      (
+                                                        _,
+                                                        __,
+                                                        ___,
+                                                      ) => const Icon(
+                                                        Icons.account_balance,
+                                                        size: 16,
+                                                        color: Colors.grey,
+                                                      ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                            ] else ...[
+                                              const Icon(
+                                                Icons.account_balance,
+                                                size: 16,
+                                                color: Colors.grey,
+                                              ),
+                                              const SizedBox(width: 6),
+                                            ],
+                                            Expanded(
+                                              child: Text(
+                                                accountName,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -205,10 +267,12 @@ class _TerminatedPensionProductsScreenState
                                         ),
                                         decoration: BoxDecoration(
                                           color: Colors.indigo.shade50,
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
                                         ),
                                         child: Text(
-                                          '해지월: $closedMonth',
+                                          '해지 $closedMonth',
                                           style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.bold,
@@ -217,14 +281,6 @@ class _TerminatedPensionProductsScreenState
                                         ),
                                       ),
                                     ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    accLabel,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey.shade600,
-                                    ),
                                   ),
                                   const Divider(height: 16),
                                   Row(
