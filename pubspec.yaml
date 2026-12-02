@@ -58,15 +58,15 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/logos/finance.png"
+  windows:
+    generate: true
+    image_path: "assets/logos/finance.png"
+    icon_size: 256
 
-  # 안드로이드 8.0이상 Adaptive Icon을 적용하기 위해 아래 옵션을 추가합니다.
-  adaptive_icon_background: "#1B5E20"
-  # adaptive_icon_foreground: "#1B5E20"
+# 안드로이드 적응형 아이콘 설정 (배경 꽉 채우기)
+  adaptive_icon_background: "#0B5ED7"
+  adaptive_icon_foreground: "assets/logos/finance.png"
 
-  # android: "launcher_icon"
-  # ios: "AppIcon"
-  # image_path_ios: "assets/logo.jpg"
-  # image_path_android: "assets/logos/finance.png"
   remove_alpha_ios: true
 
   # The "flutter_lints" package below contains a set of recommended lints to
