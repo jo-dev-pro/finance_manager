@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/utils/number_formatter.dart';
+import '../../../../core/utils/price_adjustment_helper.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
@@ -12,6 +13,7 @@ import '../../../../core/widgets/month_account_selector_header.dart';
 import '../../../../core/widgets/monthly_evaluation_summary_card.dart';
 import '../../../../core/widgets/monthly_return_rate_chart_dialog.dart';
 import '../../../../core/widgets/section_title.dart';
+import '../../../../models/monthly_data/monthly_stock_balance.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/dashboard/dashboard_provider.dart';
@@ -162,6 +164,14 @@ class _MonthlyStockSummaryScreenState
           final lastItems =
               ref.watch(monthlyStockBalanceProvider(lastMonth)).value ?? [];
 
+          final allLoadedBalances = <MonthlyStockBalance>[
+            ...items,
+            ...lastItems,
+            for (final ym in months)
+              if (ym != activeCurrentMonth && ym != lastMonth)
+                ...(ref.watch(monthlyStockBalanceProvider(ym)).value ?? []),
+          ];
+
           final accountBalances =
               ref
                   .watch(monthlyStockAccountBalanceProvider(activeCurrentMonth))
@@ -260,10 +270,14 @@ class _MonthlyStockSummaryScreenState
 
           for (var item in filteredStockItems) {
             final rate = exchangeRateMap[item.accountId] ?? 1.0;
-            totalStockBalance += item.balance * rate;
+            final resolved = PriceAdjustmentHelper.resolveValuation(
+              item: item,
+              allStockBalances: allLoadedBalances,
+            );
+            totalStockBalance += resolved.adjustedBalance * rate;
             totalPayout += item.totalPayout * rate;
             if (isSingleOverseasAccount) {
-              rawForeignStockBalance += item.balance;
+              rawForeignStockBalance += resolved.adjustedBalance;
             }
           }
 
@@ -283,17 +297,15 @@ class _MonthlyStockSummaryScreenState
             }
           }
 
-          final List<String> badgeParts = ['계좌 투입 기준'];
+          String? exchangeBadgeText;
           if (appliedExchangeRates.isNotEmpty) {
             final uniqueRates =
                 appliedExchangeRates.map((r) => r.toStringAsFixed(2)).toSet();
-            badgeParts.add(
-              uniqueRates.length == 1
-                  ? '환율: ${uniqueRates.first}원'
-                  : '환율: ${uniqueRates.join(' / ')}원',
-            );
+            exchangeBadgeText =
+                uniqueRates.length == 1
+                    ? '환율: ${uniqueRates.first}원'
+                    : '환율: ${uniqueRates.join(' / ')}원';
           }
-          final String summaryBadgeText = badgeParts.join(' · ');
 
           final grandTotalBalance = totalStockBalance + totalCashBalance;
           final rawForeignGrandTotal =
@@ -312,9 +324,15 @@ class _MonthlyStockSummaryScreenState
 
           final lastTotalStockBalance = lastFilteredStockItems.fold<double>(
             0.0,
-            (sum, item) =>
-                sum +
-                (item.balance * (lastExchangeRateMap[item.accountId] ?? 1.0)),
+            (sum, item) {
+              final resolved = PriceAdjustmentHelper.resolveValuation(
+                item: item,
+                allStockBalances: allLoadedBalances,
+              );
+              return sum +
+                  (resolved.adjustedBalance *
+                      (lastExchangeRateMap[item.accountId] ?? 1.0));
+            },
           );
           final lastTotalCashBalance = lastFilteredAccountBalances.fold<double>(
             0.0,
@@ -362,7 +380,7 @@ class _MonthlyStockSummaryScreenState
 
                   MonthlyEvaluationSummaryCard(
                     title: '주식 월말평가',
-                    badgeText: summaryBadgeText,
+                    badgeText: exchangeBadgeText,
                     totalBalanceText: totalBalanceDisplayText,
                     principalText: totalPrincipal.toCurrency(isForeign: false),
                     profitLossRowWidget: Row(
@@ -460,15 +478,27 @@ class _MonthlyStockSummaryScreenState
                                 ? '$stockNameOnly ($stockCode)'
                                 : stockNameOnly;
 
+                        final resolved = PriceAdjustmentHelper.resolveValuation(
+                          item: item,
+                          allStockBalances: allLoadedBalances,
+                        );
+
                         final lastItem = lastItems.firstWhereOrNull(
                           (prev) =>
                               prev.accountId == item.accountId &&
                               prev.stockItemId == item.stockItemId,
                         );
-                        final lastBalance = lastItem?.balance ?? 0.0;
-                        final diffFromLastMonth = item.balance - lastBalance;
+                        final lastResolved = lastItem != null
+                            ? PriceAdjustmentHelper.resolveValuation(
+                              item: lastItem,
+                              allStockBalances: allLoadedBalances,
+                            )
+                            : null;
+                        final lastBalance = lastResolved?.adjustedBalance ?? 0.0;
+                        final diffFromLastMonth =
+                            resolved.adjustedBalance - lastBalance;
                         final itemProfit =
-                            (item.balance +
+                            (resolved.adjustedBalance +
                                 item.totalPayout +
                                 item.totalWithdrawal) -
                             item.principal;
@@ -504,7 +534,14 @@ class _MonthlyStockSummaryScreenState
                                     );
                                     final totalBal = matchedItems.fold<double>(
                                       0.0,
-                                      (sum, prev) => sum + prev.balance,
+                                      (sum, prev) {
+                                        final r = PriceAdjustmentHelper
+                                            .resolveValuation(
+                                          item: prev,
+                                          allStockBalances: allLoadedBalances,
+                                        );
+                                        return sum + r.adjustedBalance;
+                                      },
                                     );
                                     final totalPayout = matchedItems
                                         .fold<double>(
@@ -555,7 +592,7 @@ class _MonthlyStockSummaryScreenState
                                       ),
                                       const SizedBox(width: 8),
                                       JText(
-                                        '보유수량: ${item.quantity.toCommaString()}주 · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
+                                        '보유수량: ${item.quantity.toCommaString()}주 · 현재가: ${resolved.adjustedPrice.toCurrency(isForeign: isForeign)}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
@@ -569,7 +606,7 @@ class _MonthlyStockSummaryScreenState
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       JText(
-                                        '평가액: ${item.balance.toCurrency(isForeign: isForeign)}',
+                                        '평가액: ${resolved.adjustedBalance.toCurrency(isForeign: isForeign)}',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13,

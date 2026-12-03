@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/utils/number_formatter.dart';
+import '../../../../../core/utils/price_adjustment_helper.dart';
 import '../../../../../core/widgets/jtext.dart';
 import '../../../../../core/widgets/monthly_return_rate_chart_dialog.dart';
 import '../../../../../models/account/account_name.dart';
@@ -144,7 +145,13 @@ class MonthlyStockAccountSummaryList extends ConsumerWidget {
                         );
                         final stockEvalKrw = matchedStockItems.fold<double>(
                           0.0,
-                          (sum, item) => sum + (item.balance * rate),
+                          (sum, item) {
+                            final resolved = PriceAdjustmentHelper.resolveValuation(
+                              item: item,
+                              allStockBalances: stockItems,
+                            );
+                            return sum + (resolved.adjustedBalance * rate);
+                          },
                         );
                         final payoutKrw = matchedStockItems.fold<double>(
                           0.0,
