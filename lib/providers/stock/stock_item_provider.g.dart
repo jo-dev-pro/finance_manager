@@ -33,7 +33,7 @@ final class StockItemNotifierProvider
   StockItemNotifier create() => StockItemNotifier();
 }
 
-String _$stockItemNotifierHash() => r'f879baa8c28c7e9928a188c941f1e710bda45671';
+String _$stockItemNotifierHash() => r'ec7369c6f06177b65e902162ce1748133ea983de';
 
 abstract class _$StockItemNotifier extends $AsyncNotifier<List<StockItem>> {
   FutureOr<List<StockItem>> build();

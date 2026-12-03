@@ -35,7 +35,7 @@ final class PensionProductNotifierProvider
 }
 
 String _$pensionProductNotifierHash() =>
-    r'ad9366a4676b81f350c59ce641f4c76c5c931a6d';
+    r'd42599eab25957c5fbad9e0394a6f26650de99e1';
 
 abstract class _$PensionProductNotifier
     extends $AsyncNotifier<List<PensionProduct>> {

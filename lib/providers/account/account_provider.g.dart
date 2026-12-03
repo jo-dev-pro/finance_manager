@@ -33,7 +33,7 @@ final class AccountNotifierProvider
   AccountNotifier create() => AccountNotifier();
 }
 
-String _$accountNotifierHash() => r'78808be0298918f4851d0e5551dbf18e4c7722c3';
+String _$accountNotifierHash() => r'1408e4df571be9d1b7f32b3ffa63fc66dce9eb98';
 
 abstract class _$AccountNotifier extends $AsyncNotifier<List<Account>> {
   FutureOr<List<Account>> build();

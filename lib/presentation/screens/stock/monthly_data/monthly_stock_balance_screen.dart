@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/edit_delete_button.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
@@ -23,6 +24,21 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
   final String? initialYearMonth;
 
   const MonthlyStockBalanceScreen({super.key, this.initialYearMonth});
+
+  String _formatQuantity(double value) {
+    if (value == 0) return '0';
+    if (value % 1 == 0) return value.round().toCommaString();
+    final parts = value.toString().split('.');
+    final intPart = int.tryParse(parts[0]) ?? 0;
+    final formattedInt = NumberFormat('#,###').format(intPart);
+    final fracPart = parts.length > 1 ? parts[1].replaceFirst(RegExp(r'0+$'), '') : '';
+    return fracPart.isNotEmpty ? '$formattedInt.$fracPart' : formattedInt;
+  }
+
+  String _formatFactor(double factor) {
+    if (factor % 1 == 0) return factor.toInt().toString();
+    return factor.toString().replaceFirst(RegExp(r'\.?0+$'), '');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -176,6 +192,9 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                 ? '$stockNameOnly ($stockCode)'
                                 : stockNameOnly;
                         final logoUrl = matchedAcc?.logoUrl;
+                        final hasAdjustment =
+                            item.priceAdjustmentFactor > 0 &&
+                            item.priceAdjustmentFactor != 1.0;
 
                         return Card(
                           shape: RoundedRectangleBorder(
@@ -190,12 +209,43 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        displayName,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                        ),
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              displayName,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 15,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          if (hasAdjustment) ...[
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: Colors.amber.shade100,
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                              ),
+                                              child: Text(
+                                                '보정 ×${_formatFactor(item.priceAdjustmentFactor)}',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.amber.shade900,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                       const SizedBox(height: 6),
                                       Row(
@@ -241,7 +291,7 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                       ),
                                       const SizedBox(height: 4),
                                       JText(
-                                        '수량: ${item.quantity.toCommaString()}주 · 현재가: ${isOverseasAccount ? item.currentPrice.toUSD() : item.currentPrice.toWon()}',
+                                        '수량: ${_formatQuantity(item.quantity)}주 · 현재가: ${isOverseasAccount ? item.currentPrice.toUSD() : item.currentPrice.toWon()}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
@@ -337,14 +387,26 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                 onPressed: () async {
-                  if (item.id != null) {
-                    await ref
-                        .read(
-                          monthlyStockBalanceProvider(item.yearMonth).notifier,
-                        )
-                        .deleteBalance(item.id!);
+                  try {
+                    if (item.id != null) {
+                      await ref
+                          .read(
+                            monthlyStockBalanceProvider(
+                              item.yearMonth,
+                            ).notifier,
+                          )
+                          .deleteBalance(item.id!);
+                    }
+                    if (dialogContext.mounted) Navigator.pop(dialogContext);
+                    if (context.mounted) {
+                      AppSnackBar.showInfo(context, '월말 데이터가 삭제되었습니다.');
+                    }
+                  } catch (e) {
+                    if (dialogContext.mounted) Navigator.pop(dialogContext);
+                    if (context.mounted) {
+                      AppSnackBar.showError(context, '삭제 실패: $e');
+                    }
                   }
-                  if (dialogContext.mounted) Navigator.pop(dialogContext);
                 },
                 child: const Text('삭제', style: TextStyle(color: Colors.white)),
               ),

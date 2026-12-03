@@ -20,6 +20,11 @@ abstract class MonthlyStockBalance with _$MonthlyStockBalance {
     @JsonKey(name: 'current_price') @Default(0.0) double currentPrice, // 당월 말 현재가
     @Default(0.0) double balance, // 당월 말 평가액 (quantity * currentPrice)
 
+    // 💡 당월/기준 시점 시세 보정 배수 (병합/감자 5:1이면 0.2, 무상증자 1:1이면 2.0, 기본값 1.0)
+    @JsonKey(name: 'price_adjustment_factor')
+    @Default(1.0)
+    double priceAdjustmentFactor,
+
     // 1. 투자 원금 (누적 및 당월분)
     @Default(0.0) double principal, // 누적 투자 원금
     @JsonKey(name: 'monthly_principal') @Default(0.0) double monthlyPrincipal, // 당월 추가 매수/입금 원금
@@ -38,10 +43,10 @@ abstract class MonthlyStockBalance with _$MonthlyStockBalance {
   factory MonthlyStockBalance.fromJson(Map<String, dynamic> json) =>
       _$MonthlyStockBalanceFromJson(json);
 
-  // [총 평가 손익] = (현재 평가액 + 누적 배당수령액 + 누적 매도인출액) - 누적 투자 원금[cite: 11]
+  // [총 평가 손익] = (현재 평가액 + 누적 배당수령액 + 누적 매도인출액) - 누적 투자 원금
   double get profitOrLoss => (balance + totalPayout + totalWithdrawal) - principal;
 
-  // [누적 수익률 (%)][cite: 11]
+  // [누적 수익률 (%)]
   double get returnRate =>
       principal > 0 ? (profitOrLoss / principal) * 100 : 0.0;
 
@@ -49,7 +54,7 @@ abstract class MonthlyStockBalance with _$MonthlyStockBalance {
   double get averagePurchasePrice =>
       quantity > 0 ? principal / quantity : 0.0;
 
-  // [연환산 수익률 (CAGR %)] - 최초 매수일 기준 고정 산출[cite: 11]
+  // [연환산 수익률 (CAGR %)] - 최초 매수일 기준 고정 산출
   double get annualizedReturnRate {
     if (principal <= 0 || purchaseDate == null || purchaseDate!.isEmpty) {
       return 0.0;

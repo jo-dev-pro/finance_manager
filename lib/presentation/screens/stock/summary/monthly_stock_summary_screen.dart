@@ -20,7 +20,7 @@ import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
 import '../../../../providers/stock/stock_item_provider.dart';
 import '../../../../providers/stock/stock_provider.dart';
 import 'widgets/monthly_stock_account_summary_list.dart';
- 
+
 class MonthlyStockSummaryScreen extends ConsumerStatefulWidget {
   final Object? extra;
 
@@ -28,7 +28,7 @@ class MonthlyStockSummaryScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<MonthlyStockSummaryScreen> createState() =>
-      _MonthlyStockSummaryScreenState(); 
+      _MonthlyStockSummaryScreenState();
 }
 
 class _MonthlyStockSummaryScreenState
@@ -283,15 +283,17 @@ class _MonthlyStockSummaryScreenState
             }
           }
 
-          String? exchangeBadgeText;
+          final List<String> badgeParts = ['계좌 투입 기준'];
           if (appliedExchangeRates.isNotEmpty) {
             final uniqueRates =
                 appliedExchangeRates.map((r) => r.toStringAsFixed(2)).toSet();
-            exchangeBadgeText =
-                uniqueRates.length == 1
-                    ? '환율: ${uniqueRates.first}원'
-                    : '환율: ${uniqueRates.join(' / ')}원';
+            badgeParts.add(
+              uniqueRates.length == 1
+                  ? '환율: ${uniqueRates.first}원'
+                  : '환율: ${uniqueRates.join(' / ')}원',
+            );
           }
+          final String summaryBadgeText = badgeParts.join(' · ');
 
           final grandTotalBalance = totalStockBalance + totalCashBalance;
           final rawForeignGrandTotal =
@@ -360,7 +362,7 @@ class _MonthlyStockSummaryScreenState
 
                   MonthlyEvaluationSummaryCard(
                     title: '주식 월말평가',
-                    badgeText: exchangeBadgeText,
+                    badgeText: summaryBadgeText,
                     totalBalanceText: totalBalanceDisplayText,
                     principalText: totalPrincipal.toCurrency(isForeign: false),
                     profitLossRowWidget: Row(

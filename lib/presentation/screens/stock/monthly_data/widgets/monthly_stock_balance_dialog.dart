@@ -8,6 +8,7 @@ import '../../../../../core/utils/number_formatter.dart';
 import '../../../../../core/utils/responsive_extension.dart';
 import '../../../../../core/utils/toss_direct_api_service.dart';
 import '../../../../../core/widgets/app_snackbar.dart';
+import '../../../../../models/account/account.dart';
 import '../../../../../models/monthly_data/monthly_stock_account_balance.dart';
 import '../../../../../models/monthly_data/monthly_stock_balance.dart';
 import '../../../../../models/stock/stock_item.dart';
@@ -36,6 +37,78 @@ class _GroupedStockItem {
   });
 }
 
+class _DecimalThousandsInputFormatter extends TextInputFormatter {
+  final bool allowDecimal;
+  final int? maxDecimalDigits;
+  final bool useComma;
+
+  _DecimalThousandsInputFormatter({
+    required this.allowDecimal,
+    this.maxDecimalDigits,
+    this.useComma = true,
+  });
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final raw = newValue.text.replaceAll(',', '');
+    if (raw.isEmpty) return const TextEditingValue(text: '');
+
+    if (!allowDecimal) {
+      final digitsOnly = raw.replaceAll(RegExp(r'[^0-9]'), '');
+      if (digitsOnly.isEmpty) return const TextEditingValue(text: '');
+      final formatted =
+          useComma
+              ? NumberFormat('#,###').format(int.parse(digitsOnly))
+              : digitsOnly;
+      return TextEditingValue(
+        text: formatted,
+        selection: TextSelection.collapsed(offset: formatted.length),
+      );
+    }
+
+    final buffer = StringBuffer();
+    bool hasDot = false;
+    for (int i = 0; i < raw.length; i++) {
+      final ch = raw[i];
+      if (ch == '.') {
+        if (!hasDot) {
+          hasDot = true;
+          buffer.write('.');
+        }
+      } else if (RegExp(r'[0-9]').hasMatch(ch)) {
+        buffer.write(ch);
+      }
+    }
+
+    String sanitized = buffer.toString();
+    if (sanitized.startsWith('.')) {
+      sanitized = '0$sanitized';
+    }
+
+    final parts = sanitized.split('.');
+    final intPartRaw = parts[0];
+    String fracPart = parts.length > 1 ? parts[1] : '';
+
+    if (maxDecimalDigits != null && fracPart.length > maxDecimalDigits!) {
+      fracPart = fracPart.substring(0, maxDecimalDigits!);
+    }
+
+    final intVal = int.tryParse(intPartRaw) ?? 0;
+    final formattedInt =
+        useComma ? NumberFormat('#,###').format(intVal) : intVal.toString();
+
+    final formatted = hasDot ? '$formattedInt.$fracPart' : formattedInt;
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
+
 class MonthlyStockBalanceDialog extends ConsumerStatefulWidget {
   final String yearMonth;
   final MonthlyStockBalance? editItem;
@@ -62,9 +135,12 @@ class _MonthlyStockBalanceDialogState
   final Map<String, TextEditingController> _monthlyPrincipalControllers = {};
   final Map<String, TextEditingController> _monthlyPayoutControllers = {};
   final Map<String, TextEditingController> _monthlyWithdrawalControllers = {};
+  final Map<String, TextEditingController> _adjustmentFactorControllers = {};
   final Map<String, bool> _terminateCheckedMap = {};
 
   final TextEditingController _accountCashBalanceController =
+      TextEditingController();
+  final TextEditingController _accountMonthlyDepositController =
       TextEditingController();
   final TextEditingController _accountMonthlyWithdrawalController =
       TextEditingController();
@@ -89,6 +165,7 @@ class _MonthlyStockBalanceDialogState
   void dispose() {
     _disposeProductControllers();
     _accountCashBalanceController.dispose();
+    _accountMonthlyDepositController.dispose();
     _accountMonthlyWithdrawalController.dispose();
     _exchangeRateController.dispose();
     super.dispose();
@@ -110,11 +187,15 @@ class _MonthlyStockBalanceDialogState
     for (var c in _monthlyWithdrawalControllers.values) {
       c.dispose();
     }
+    for (var c in _adjustmentFactorControllers.values) {
+      c.dispose();
+    }
     _quantityControllers.clear();
     _priceControllers.clear();
     _monthlyPrincipalControllers.clear();
     _monthlyPayoutControllers.clear();
     _monthlyWithdrawalControllers.clear();
+    _adjustmentFactorControllers.clear();
     _terminateCheckedMap.clear();
   }
 
@@ -130,13 +211,39 @@ class _MonthlyStockBalanceDialogState
     }
   }
 
-  String _formatNumberOrZero(double value, {int decimalDigits = 0}) {
+  bool _isUpbitAccount(Account? acc, String? accountName) {
+    if (acc == null) return false;
+    final inst = acc.financialInstitution.toLowerCase();
+    final name = (accountName ?? '').toLowerCase();
+    return inst.contains('업비트') ||
+        inst.contains('upbit') ||
+        name.contains('업비트') ||
+        name.contains('upbit');
+  }
+
+  String _formatNumberOrZero(double value, {int? decimalDigits = 0}) {
     if (value == 0) return '0';
-    if (decimalDigits > 0 && value % 1 != 0) {
-      final formatter = NumberFormat('#,##0.${'#' * decimalDigits}');
-      return formatter.format(value);
+    if (value % 1 != 0) {
+      if (decimalDigits == null) {
+        final rawStr = value.toString();
+        final parts = rawStr.split('.');
+        final intPart = int.tryParse(parts[0]) ?? 0;
+        final formattedInt = NumberFormat('#,###').format(intPart);
+        return parts.length > 1 ? '$formattedInt.${parts[1]}' : formattedInt;
+      }
+      if (decimalDigits > 0) {
+        final formatter = NumberFormat('#,##0.${'#' * decimalDigits}');
+        return formatter.format(value);
+      }
     }
     return value.round().toCommaString();
+  }
+
+  String _formatFactor(double factor) {
+    if (factor <= 0) return '1';
+    if (factor % 1 == 0) return factor.toInt().toString();
+    final str = factor.toString();
+    return str.replaceFirst(RegExp(r'\.?0+$'), '');
   }
 
   double _parseFormattedNumber(String? text) {
@@ -146,8 +253,38 @@ class _MonthlyStockBalanceDialogState
     return double.tryParse(cleaned) ?? 0.0;
   }
 
+  double _parseAdjustmentFactor(String? text) {
+    final parsed = _parseFormattedNumber(text);
+    return parsed > 0 ? parsed : 1.0;
+  }
+
+  double _applyFuturePriceAdjustments({
+    required double rawPrice,
+    required String stockItemId,
+    required String targetYearMonth,
+    required List<MonthlyStockBalance> allStockBalances,
+  }) {
+    final futureFactors = allStockBalances
+        .where(
+          (b) =>
+              b.stockItemId == stockItemId &&
+              b.yearMonth.compareTo(targetYearMonth) > 0 &&
+              b.priceAdjustmentFactor > 0 &&
+              b.priceAdjustmentFactor != 1.0,
+        )
+        .map((b) => b.priceAdjustmentFactor);
+
+    double adjusted = rawPrice;
+    for (final factor in futureFactors) {
+      adjusted *= factor;
+    }
+    return adjusted;
+  }
+
   void _syncControllersForAccount({
     required String contextKey,
+    required bool isForeign,
+    required bool isUpbit,
     required MonthlyStockAccountBalance? currentAccData,
     required MonthlyStockAccountBalance? prevAccData,
     required List<_GroupedStockItem> groupedItems,
@@ -159,18 +296,41 @@ class _MonthlyStockBalanceDialogState
 
     _disposeProductControllers();
 
+    final allowDecimalForAccount = isForeign || isUpbit;
+    final int? qtyDecimalDigits = allowDecimalForAccount ? null : 0;
+    final int? amountDecimalDigits = isForeign ? null : 0;
+
     final initialCash =
         currentAccData?.cashBalance ?? prevAccData?.cashBalance ?? 0.0;
     final initialRate =
         currentAccData?.exchangeRate ?? prevAccData?.exchangeRate ?? 1.0;
+    final initialMonthlyDeposit =
+        _isEditing
+            ? 0.0
+            : (currentAccData?.monthlyPrincipal ??
+                prevAccData?.monthlyPrincipal ??
+                0.0);
     final initialMonthlyWithdrawal =
-        _isEditing ? 0.0 : (currentAccData?.monthlyWithdrawal ?? 0.0);
+        _isEditing
+            ? 0.0
+            : (currentAccData?.monthlyWithdrawal ??
+                prevAccData?.monthlyWithdrawal ??
+                0.0);
 
-    _accountCashBalanceController.text = _formatNumberOrZero(initialCash);
+    _accountCashBalanceController.text = _formatNumberOrZero(
+      initialCash,
+      decimalDigits: amountDecimalDigits,
+    );
+    _accountMonthlyDepositController.text = _formatNumberOrZero(
+      initialMonthlyDeposit,
+      decimalDigits: amountDecimalDigits,
+    );
     _exchangeRateController.text =
         initialRate > 1.0 ? initialRate.toStringAsFixed(2) : '0';
-    _accountMonthlyWithdrawalController.text =
-        _formatNumberOrZero(initialMonthlyWithdrawal);
+    _accountMonthlyWithdrawalController.text = _formatNumberOrZero(
+      initialMonthlyWithdrawal,
+      decimalDigits: amountDecimalDigits,
+    );
 
     for (final groupItem in groupedItems) {
       final stockId = groupItem.stockItemId;
@@ -199,21 +359,40 @@ class _MonthlyStockBalanceDialogState
           isTargetEdit
               ? widget.editItem!.monthlyWithdrawal
               : (currentData?.monthlyWithdrawal ?? 0.0);
+      final factorVal =
+          isTargetEdit
+              ? widget.editItem!.priceAdjustmentFactor
+              : (currentData?.priceAdjustmentFactor ?? 1.0);
 
       _quantityControllers[key] = TextEditingController(
-        text: _formatNumberOrZero(currentQty, decimalDigits: 4),
+        text: _formatNumberOrZero(currentQty, decimalDigits: qtyDecimalDigits),
       );
       _priceControllers[key] = TextEditingController(
-        text: _formatNumberOrZero(currentPriceVal, decimalDigits: 2),
+        text: _formatNumberOrZero(
+          currentPriceVal,
+          decimalDigits: amountDecimalDigits,
+        ),
       );
       _monthlyPrincipalControllers[key] = TextEditingController(
-        text: _formatNumberOrZero(monthlyPrinVal),
+        text: _formatNumberOrZero(
+          monthlyPrinVal,
+          decimalDigits: amountDecimalDigits,
+        ),
       );
       _monthlyPayoutControllers[key] = TextEditingController(
-        text: _formatNumberOrZero(monthlyPayoutVal),
+        text: _formatNumberOrZero(
+          monthlyPayoutVal,
+          decimalDigits: amountDecimalDigits,
+        ),
       );
       _monthlyWithdrawalControllers[key] = TextEditingController(
-        text: _formatNumberOrZero(monthlyWithVal),
+        text: _formatNumberOrZero(
+          monthlyWithVal,
+          decimalDigits: amountDecimalDigits,
+        ),
+      );
+      _adjustmentFactorControllers[key] = TextEditingController(
+        text: _formatFactor(factorVal),
       );
       _terminateCheckedMap[key] = false;
     }
@@ -226,14 +405,17 @@ class _MonthlyStockBalanceDialogState
     String? suffixText,
     Widget? suffixIcon,
     bool allowDecimal = false,
+    int? maxDecimalDigits,
     bool useCommaFormatter = true,
     Color? fillColor,
     ValueChanged<String>? onChanged,
   }) {
     final formatters = <TextInputFormatter>[
-      if (!allowDecimal) FilteringTextInputFormatter.digitsOnly,
-      if (allowDecimal) FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-      if (useCommaFormatter) ThousandsSeparatorInputFormatter(),
+      _DecimalThousandsInputFormatter(
+        allowDecimal: allowDecimal,
+        maxDecimalDigits: maxDecimalDigits,
+        useComma: useCommaFormatter,
+      ),
     ];
 
     return TextFormField(
@@ -281,8 +463,10 @@ class _MonthlyStockBalanceDialogState
   Future<void> _fetchPriceForStock(
     String key,
     String stockItemId,
-    List<StockItem> stockItems,
-  ) async {
+    List<StockItem> stockItems, {
+    required bool isForeign,
+    required List<MonthlyStockBalance> allStockBalances,
+  }) async {
     final selectedStock = stockItems.firstWhere(
       (s) => s.id == stockItemId,
       orElse: () => throw Exception('종목을 찾을 수 없습니다.'),
@@ -292,15 +476,21 @@ class _MonthlyStockBalanceDialogState
     setState(() => _isLoadingPriceMap[key] = true);
 
     try {
-      final price = await TossDirectApiService.getMonthlyClosePrice(
+      final rawPrice = await TossDirectApiService.getMonthlyClosePrice(
         symbol,
         _selectedYearMonth,
       );
-      if (price != null && _priceControllers.containsKey(key)) {
+      if (rawPrice != null && _priceControllers.containsKey(key)) {
+        final adjustedPrice = _applyFuturePriceAdjustments(
+          rawPrice: rawPrice,
+          stockItemId: stockItemId,
+          targetYearMonth: _selectedYearMonth,
+          allStockBalances: allStockBalances,
+        );
         setState(() {
           _priceControllers[key]!.text = _formatNumberOrZero(
-            price,
-            decimalDigits: 2,
+            adjustedPrice,
+            decimalDigits: isForeign ? null : 0,
           );
         });
         if (mounted) {
@@ -320,8 +510,10 @@ class _MonthlyStockBalanceDialogState
 
   Future<void> _fetchAllPrices(
     List<_GroupedStockItem> groupedItems,
-    List<StockItem> stockItems,
-  ) async {
+    List<StockItem> stockItems, {
+    required bool isForeign,
+    required List<MonthlyStockBalance> allStockBalances,
+  }) async {
     if (groupedItems.isEmpty) return;
 
     setState(() => _isAllLoading = true);
@@ -340,16 +532,22 @@ class _MonthlyStockBalanceDialogState
             );
 
             final symbol = selectedStock.stockCode.trim();
-            final price = await TossDirectApiService.getMonthlyClosePrice(
+            final rawPrice = await TossDirectApiService.getMonthlyClosePrice(
               symbol,
               _selectedYearMonth,
             );
 
-            if (price != null && _priceControllers.containsKey(key)) {
+            if (rawPrice != null && _priceControllers.containsKey(key)) {
+              final adjustedPrice = _applyFuturePriceAdjustments(
+                rawPrice: rawPrice,
+                stockItemId: stockId,
+                targetYearMonth: _selectedYearMonth,
+                allStockBalances: allStockBalances,
+              );
               setState(() {
                 _priceControllers[key]!.text = _formatNumberOrZero(
-                  price,
-                  decimalDigits: 2,
+                  adjustedPrice,
+                  decimalDigits: isForeign ? null : 0,
                 );
               });
             }
@@ -486,6 +684,28 @@ class _MonthlyStockBalanceDialogState
                     _selectedAccountId = stockAccounts.first.id;
                   }
 
+                  final selectedAccount = stockAccounts.firstWhereOrNull(
+                    (a) => a.id == _selectedAccountId,
+                  );
+                  final selectedAccountName =
+                      selectedAccount != null
+                          ? accountNameMap[selectedAccount.accountNameId]
+                              ?.accountName
+                          : null;
+
+                  final isForeign = selectedAccount?.isForeignCurrency ?? false;
+                  final isUpbit = _isUpbitAccount(
+                    selectedAccount,
+                    selectedAccountName,
+                  );
+
+                  final allowQtyDecimal = isForeign || isUpbit;
+                  final allowAmountDecimal = isForeign;
+
+                  final currencySuffix = isForeign ? '\$' : '원';
+                  String formatSummaryAmount(double value) =>
+                      isForeign ? value.toUSD() : value.toWon();
+
                   final currentAccBalances =
                       currentAccountBalancesAsync.value ?? [];
                   final prevAccBalances = prevAccountBalancesAsync.value ?? [];
@@ -515,6 +735,11 @@ class _MonthlyStockBalanceDialogState
                           existingCurrentBalancesAsync.value ?? [];
                       final prevBalances =
                           existingPrevBalancesAsync.value ?? [];
+
+                      final allStockBalances = <MonthlyStockBalance>[
+                        ...currentBalances,
+                        ...prevBalances,
+                      ];
 
                       final prevBalanceMap = {
                         for (var b in prevBalances)
@@ -555,10 +780,12 @@ class _MonthlyStockBalanceDialogState
                       };
 
                       final contextKey =
-                          '$_selectedYearMonth|$_selectedAccountId|${groupedItems.length}|${currentBalances.length}|${prevBalances.length}|${currentAccBalances.length}|${prevAccBalances.length}';
+                          '$_selectedYearMonth|$_selectedAccountId|$isForeign|$isUpbit|${groupedItems.length}|${currentBalances.length}|${prevBalances.length}|${currentAccBalances.length}|${prevAccBalances.length}';
 
                       _syncControllersForAccount(
                         contextKey: contextKey,
+                        isForeign: isForeign,
+                        isUpbit: isUpbit,
                         currentAccData: currentAccData,
                         prevAccData: prevAccData,
                         groupedItems: groupedItems,
@@ -640,8 +867,8 @@ class _MonthlyStockBalanceDialogState
                                           controller:
                                               _accountCashBalanceController,
                                           labelText: '계좌 현금성 잔액(예수금)',
-                                          suffixText: '원/\$',
-                                          allowDecimal: true,
+                                          suffixText: currencySuffix,
+                                          allowDecimal: allowAmountDecimal,
                                           fillColor: Colors.white,
                                         ),
                                       ),
@@ -678,6 +905,32 @@ class _MonthlyStockBalanceDialogState
                                       ),
                                     ],
                                   ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _buildRightAlignedNumberField(
+                                          controller:
+                                              _accountMonthlyDepositController,
+                                          labelText: '당월 입금',
+                                          suffixText: currencySuffix,
+                                          allowDecimal: allowAmountDecimal,
+                                          fillColor: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildRightAlignedNumberField(
+                                          controller:
+                                              _accountMonthlyWithdrawalController,
+                                          labelText: '당월 인출',
+                                          suffixText: currencySuffix,
+                                          allowDecimal: allowAmountDecimal,
+                                          fillColor: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ),
@@ -701,6 +954,8 @@ class _MonthlyStockBalanceDialogState
                                             : () => _fetchAllPrices(
                                               groupedItems,
                                               stockItems,
+                                              isForeign: isForeign,
+                                              allStockBalances: allStockBalances,
                                             ),
                                     icon:
                                         _isAllLoading
@@ -815,6 +1070,10 @@ class _MonthlyStockBalanceDialogState
                                                                 key,
                                                                 stockId,
                                                                 stockItems,
+                                                                isForeign:
+                                                                    isForeign,
+                                                                allStockBalances:
+                                                                    allStockBalances,
                                                               ),
                                                   icon:
                                                       isLoading
@@ -868,14 +1127,14 @@ class _MonthlyStockBalanceDialogState
                                                             .spaceBetween,
                                                     children: [
                                                       Text(
-                                                        '누적투자금: ${groupItem.principal.toWon()}',
+                                                        '누적투자금: ${formatSummaryAmount(groupItem.principal)}',
                                                         style: const TextStyle(
                                                           fontSize: 11,
                                                           color: Colors.grey,
                                                         ),
                                                       ),
                                                       Text(
-                                                        '누적배당금: ${groupItem.totalPayout.toWon()}',
+                                                        '누적배당금: ${formatSummaryAmount(groupItem.totalPayout)}',
                                                         style: const TextStyle(
                                                           fontSize: 11,
                                                           color: Colors.grey,
@@ -885,7 +1144,7 @@ class _MonthlyStockBalanceDialogState
                                                   ),
                                                   const SizedBox(height: 2),
                                                   Text(
-                                                    '누적매도액: ${groupItem.totalWithdrawal.toWon()}',
+                                                    '누적매도액: ${formatSummaryAmount(groupItem.totalWithdrawal)}',
                                                     style: const TextStyle(
                                                       fontSize: 11,
                                                       color: Colors.grey,
@@ -905,7 +1164,8 @@ class _MonthlyStockBalanceDialogState
                                                             _quantityControllers[key]!,
                                                         labelText: '수량',
                                                         suffixText: '주',
-                                                        allowDecimal: true,
+                                                        allowDecimal:
+                                                            allowQtyDecimal,
                                                         onChanged:
                                                             (_) =>
                                                                 setState(() {}),
@@ -919,8 +1179,10 @@ class _MonthlyStockBalanceDialogState
                                                         controller:
                                                             _priceControllers[key]!,
                                                         labelText: '주당 현재가',
-                                                        suffixText: '원/\$',
-                                                        allowDecimal: true,
+                                                        suffixText:
+                                                            currencySuffix,
+                                                        allowDecimal:
+                                                            allowAmountDecimal,
                                                         onChanged:
                                                             (_) =>
                                                                 setState(() {}),
@@ -938,7 +1200,10 @@ class _MonthlyStockBalanceDialogState
                                                         controller:
                                                             _monthlyPrincipalControllers[key]!,
                                                         labelText: '당월투자금',
-                                                        suffixText: '원',
+                                                        suffixText:
+                                                            currencySuffix,
+                                                        allowDecimal:
+                                                            allowAmountDecimal,
                                                       ),
                                                 ),
                                                 const SizedBox(width: 8),
@@ -948,25 +1213,54 @@ class _MonthlyStockBalanceDialogState
                                                         controller:
                                                             _monthlyPayoutControllers[key]!,
                                                         labelText: '당월배당금',
-                                                        suffixText: '원',
+                                                        suffixText:
+                                                            currencySuffix,
+                                                        allowDecimal:
+                                                            allowAmountDecimal,
                                                       ),
                                                 ),
                                               ],
                                             ),
                                             const SizedBox(height: 10),
 
-                                            _buildRightAlignedNumberField(
-                                              controller:
-                                                  _monthlyWithdrawalControllers[key]!,
-                                              labelText: '당월매도액',
-                                              suffixText: '원',
-                                              onChanged: (_) => setState(() {}),
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child:
+                                                      _buildRightAlignedNumberField(
+                                                        controller:
+                                                            _monthlyWithdrawalControllers[key]!,
+                                                        labelText: '당월매도액',
+                                                        suffixText:
+                                                            currencySuffix,
+                                                        allowDecimal:
+                                                            allowAmountDecimal,
+                                                        onChanged:
+                                                            (_) =>
+                                                                setState(() {}),
+                                                      ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child:
+                                                      _buildRightAlignedNumberField(
+                                                        controller:
+                                                            _adjustmentFactorControllers[key]!,
+                                                        labelText: '시세 보정배수',
+                                                        hintText: '1',
+                                                        suffixText: '배',
+                                                        allowDecimal: true,
+                                                        useCommaFormatter:
+                                                            false,
+                                                      ),
+                                                ),
+                                              ],
                                             ),
                                             const SizedBox(height: 8),
                                             Align(
                                               alignment: Alignment.centerRight,
                                               child: Text(
-                                                '산출 평가액: ${calcBalance.toCommaString()}',
+                                                '산출 평가액: ${formatSummaryAmount(calcBalance)}',
                                                 style: TextStyle(
                                                   fontSize: 13,
                                                   color: Colors.indigo.shade700,
@@ -1059,6 +1353,7 @@ class _MonthlyStockBalanceDialogState
       final prevAccountBalance = prevAccountBalances.firstWhereOrNull(
         (b) => b.accountId == _selectedAccountId,
       );
+      final prevPrincipal = prevAccountBalance?.principal ?? 0.0;
       final prevTotalWithdrawal = prevAccountBalance?.totalWithdrawal ?? 0.0;
 
       final accountCashBalance = _parseFormattedNumber(
@@ -1066,10 +1361,15 @@ class _MonthlyStockBalanceDialogState
       );
       final rawRate = _parseFormattedNumber(_exchangeRateController.text);
       final exchangeRateVal = rawRate > 0 ? rawRate : 1.0;
+      final currentMonthlyDeposit = _parseFormattedNumber(
+        _accountMonthlyDepositController.text,
+      );
       final currentMonthlyWithdrawal = _parseFormattedNumber(
         _accountMonthlyWithdrawalController.text,
       );
 
+      final finalPrincipal =
+          prevPrincipal + currentMonthlyDeposit - currentMonthlyWithdrawal;
       final finalTotalWithdrawal =
           prevTotalWithdrawal + currentMonthlyWithdrawal;
 
@@ -1078,6 +1378,8 @@ class _MonthlyStockBalanceDialogState
         accountId: _selectedAccountId!,
         cashBalance: accountCashBalance,
         exchangeRate: exchangeRateVal,
+        principal: finalPrincipal,
+        monthlyPrincipal: currentMonthlyDeposit,
         monthlyWithdrawal: currentMonthlyWithdrawal,
         totalWithdrawal: finalTotalWithdrawal,
       );
@@ -1135,6 +1437,7 @@ class _MonthlyStockBalanceDialogState
         final monthlyPrinCtrl = _monthlyPrincipalControllers[key];
         final monthlyPayoutCtrl = _monthlyPayoutControllers[key];
         final monthlyWithCtrl = _monthlyWithdrawalControllers[key];
+        final factorCtrl = _adjustmentFactorControllers[key];
 
         if (qtyCtrl != null && priceCtrl != null) {
           final qtyVal = _parseFormattedNumber(qtyCtrl.text);
@@ -1144,6 +1447,7 @@ class _MonthlyStockBalanceDialogState
           final monthlyPrinVal = _parseFormattedNumber(monthlyPrinCtrl?.text);
           final monthlyPayoutVal = _parseFormattedNumber(monthlyPayoutCtrl?.text);
           final monthlyWithVal = _parseFormattedNumber(monthlyWithCtrl?.text);
+          final factorVal = _parseAdjustmentFactor(factorCtrl?.text);
 
           final basePrincipal =
               isTargetEdit
@@ -1161,7 +1465,7 @@ class _MonthlyStockBalanceDialogState
                       widget.editItem!.monthlyWithdrawal)
                   : groupItem.totalWithdrawal;
 
-          final finalPrincipal = basePrincipal + monthlyPrinVal;
+          final finalStockPrincipal = basePrincipal + monthlyPrinVal;
           final finalTotalPayout = baseTotalPayout + monthlyPayoutVal;
           final finalTotalWithdrawal = baseTotalWithdrawal + monthlyWithVal;
 
@@ -1184,7 +1488,8 @@ class _MonthlyStockBalanceDialogState
               monthlyPrinVal > 0 ||
               monthlyPayoutVal > 0 ||
               monthlyWithVal > 0 ||
-              finalPrincipal > 0 ||
+              finalStockPrincipal > 0 ||
+              factorVal != 1.0 ||
               isTerminatedByCheck) {
             itemsToSave.add(
               MonthlyStockBalance(
@@ -1195,7 +1500,8 @@ class _MonthlyStockBalanceDialogState
                 quantity: qtyVal,
                 currentPrice: priceVal,
                 balance: balanceVal,
-                principal: finalPrincipal,
+                priceAdjustmentFactor: factorVal,
+                principal: finalStockPrincipal,
                 monthlyPrincipal: monthlyPrinVal,
                 totalPayout: finalTotalPayout,
                 monthlyPayout: monthlyPayoutVal,
