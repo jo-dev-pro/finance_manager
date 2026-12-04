@@ -17,8 +17,6 @@ _MonthlyStockBalance _$MonthlyStockBalanceFromJson(Map<String, dynamic> json) =>
       quantity: (json['quantity'] as num?)?.toDouble() ?? 0.0,
       currentPrice: (json['current_price'] as num?)?.toDouble() ?? 0.0,
       balance: (json['balance'] as num?)?.toDouble() ?? 0.0,
-      priceAdjustmentFactor:
-          (json['price_adjustment_factor'] as num?)?.toDouble() ?? 1.0,
       principal: (json['principal'] as num?)?.toDouble() ?? 0.0,
       monthlyPrincipal: (json['monthly_principal'] as num?)?.toDouble() ?? 0.0,
       totalPayout: (json['total_payout'] as num?)?.toDouble() ?? 0.0,
@@ -41,7 +39,6 @@ Map<String, dynamic> _$MonthlyStockBalanceToJson(
   'quantity': instance.quantity,
   'current_price': instance.currentPrice,
   'balance': instance.balance,
-  'price_adjustment_factor': instance.priceAdjustmentFactor,
   'principal': instance.principal,
   'monthly_principal': instance.monthlyPrincipal,
   'total_payout': instance.totalPayout,

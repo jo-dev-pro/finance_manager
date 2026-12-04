@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/utils/number_formatter.dart';
-import '../../../../core/utils/price_adjustment_helper.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/edit_delete_button.dart';
 import '../../../../core/widgets/jtext.dart';
@@ -24,18 +23,6 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
   final String? initialYearMonth;
 
   const MonthlyStockBalanceScreen({super.key, this.initialYearMonth});
-
-  String _getPreviousYearMonth(String ym) {
-    try {
-      final parts = ym.split('-');
-      final int year = int.parse(parts[0]);
-      final int month = int.parse(parts[1]);
-      final DateTime prevDate = DateTime(year, month - 1, 1);
-      return DateFormat('yyyy-MM').format(prevDate);
-    } catch (_) {
-      return ym;
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,18 +78,6 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
             });
           }
 
-          final prevMonth = _getPreviousYearMonth(activeCurrentMonth);
-          final prevItems =
-              ref.watch(monthlyStockBalanceProvider(prevMonth)).value ?? [];
-
-          final allLoadedBalances = <MonthlyStockBalance>[
-            ...prevItems,
-            ...(balancesAsync.value ?? []),
-            for (final ym in months)
-              if (ym != activeCurrentMonth && ym != prevMonth)
-                ...(ref.watch(monthlyStockBalanceProvider(ym)).value ?? []),
-          ];
-
           final accounts = accountsAsync.value ?? [];
           final accountNames = accountNamesAsync.value ?? [];
           final stockItems = stockItemsAsync.value ?? [];
@@ -126,14 +101,14 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
               isValidAccountId ? selectedAccountId : null;
 
           final accountFilterItems =
-              stockAccounts.map((acc) {
-                final accId = acc.id ?? '';
-                final nameObj = accountNameMap[acc.accountNameId];
+              stockAccounts.map((account) {
+                final accId = account.id ?? '';
+                final nameObj = accountNameMap[account.accountNameId];
                 final accName = nameObj?.accountName ?? '계좌';
                 return MonthAccountSelectorItem(
                   value: accId,
                   label: accName,
-                  logoUrl: acc.logoUrl,
+                  logoUrl: account.logoUrl,
                 );
               }).toList();
 
@@ -202,10 +177,7 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                 : stockNameOnly;
                         final logoUrl = matchedAcc?.logoUrl;
 
-                        final resolved = PriceAdjustmentHelper.resolveValuation(
-                          item: item,
-                          allStockBalances: allLoadedBalances,
-                        );
+                        final itemBalance = item.quantity * item.currentPrice;
 
                         return Card(
                           shape: RoundedRectangleBorder(
@@ -271,7 +243,7 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                       ),
                                       const SizedBox(height: 4),
                                       JText(
-                                        '수량: ${item.quantity.toCommaString()}주 · 현재가: ${isOverseasAccount ? resolved.adjustedPrice.toUSD() : resolved.adjustedPrice.toWon()}',
+                                        '수량: ${item.quantity.toCommaString()}주 · 현재가: ${isOverseasAccount ? item.currentPrice.toUSD() : item.currentPrice.toWon()}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
@@ -288,8 +260,8 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                   children: [
                                     JText(
                                       isOverseasAccount
-                                          ? resolved.adjustedBalance.toUSD()
-                                          : resolved.adjustedBalance.toWon(),
+                                          ? itemBalance.toUSD()
+                                          : itemBalance.toWon(),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 15,

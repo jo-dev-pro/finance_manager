@@ -28,19 +28,14 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       automaticallyImplyLeading: false,
       titleSpacing: 0,
+      toolbarHeight: 48, // 모바일·데스크탑 공통 슬림 높이
       elevation: elevation,
       scrolledUnderElevation: scrolledUnderElevation,
       title: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: context.desktopWidthSize),
           child: Padding(
-                     padding: EdgeInsets.only(
-                top: context.isWindowsExe ? 32.0 : context.isMobile ? 0 : 32.0,
-                left: 12,
-                right: 12,
-                
-              ),
-            
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
                 if (canPop) ...[
@@ -77,6 +72,6 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize => Size.fromHeight(
-        kToolbarHeight + (bottom?.preferredSize.height ?? 0.0),
+        48.0 + (bottom?.preferredSize.height ?? 0.0),
       );
 }

@@ -165,7 +165,12 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
                 .toList(),
           ),
           const VerticalDivider(thickness: 1, width: 1, color: Colors.grey),
-          Expanded(child: widget.navigationShell),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 32.0), // 데스크탑 메인 영역 상단 여백 통일
+              child: widget.navigationShell,
+            ),
+          ),
         ],
       ),
     );

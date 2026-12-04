@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/utils/number_formatter.dart';
-import '../../../../core/utils/price_adjustment_helper.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
@@ -13,7 +12,6 @@ import '../../../../core/widgets/month_account_selector_header.dart';
 import '../../../../core/widgets/monthly_evaluation_summary_card.dart';
 import '../../../../core/widgets/monthly_return_rate_chart_dialog.dart';
 import '../../../../core/widgets/section_title.dart';
-import '../../../../models/monthly_data/monthly_stock_balance.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/dashboard/dashboard_provider.dart';
@@ -164,14 +162,6 @@ class _MonthlyStockSummaryScreenState
           final lastItems =
               ref.watch(monthlyStockBalanceProvider(lastMonth)).value ?? [];
 
-          final allLoadedBalances = <MonthlyStockBalance>[
-            ...items,
-            ...lastItems,
-            for (final ym in months)
-              if (ym != activeCurrentMonth && ym != lastMonth)
-                ...(ref.watch(monthlyStockBalanceProvider(ym)).value ?? []),
-          ];
-
           final accountBalances =
               ref
                   .watch(monthlyStockAccountBalanceProvider(activeCurrentMonth))
@@ -270,14 +260,11 @@ class _MonthlyStockSummaryScreenState
 
           for (var item in filteredStockItems) {
             final rate = exchangeRateMap[item.accountId] ?? 1.0;
-            final resolved = PriceAdjustmentHelper.resolveValuation(
-              item: item,
-              allStockBalances: allLoadedBalances,
-            );
-            totalStockBalance += resolved.adjustedBalance * rate;
+            final itemBalance = item.quantity * item.currentPrice;
+            totalStockBalance += itemBalance * rate;
             totalPayout += item.totalPayout * rate;
             if (isSingleOverseasAccount) {
-              rawForeignStockBalance += resolved.adjustedBalance;
+              rawForeignStockBalance += itemBalance;
             }
           }
 
@@ -324,15 +311,10 @@ class _MonthlyStockSummaryScreenState
 
           final lastTotalStockBalance = lastFilteredStockItems.fold<double>(
             0.0,
-            (sum, item) {
-              final resolved = PriceAdjustmentHelper.resolveValuation(
-                item: item,
-                allStockBalances: allLoadedBalances,
-              );
-              return sum +
-                  (resolved.adjustedBalance *
-                      (lastExchangeRateMap[item.accountId] ?? 1.0));
-            },
+            (sum, item) =>
+                sum +
+                ((item.quantity * item.currentPrice) *
+                    (lastExchangeRateMap[item.accountId] ?? 1.0)),
           );
           final lastTotalCashBalance = lastFilteredAccountBalances.fold<double>(
             0.0,
@@ -478,27 +460,20 @@ class _MonthlyStockSummaryScreenState
                                 ? '$stockNameOnly ($stockCode)'
                                 : stockNameOnly;
 
-                        final resolved = PriceAdjustmentHelper.resolveValuation(
-                          item: item,
-                          allStockBalances: allLoadedBalances,
-                        );
+                        final itemBalance = item.quantity * item.currentPrice;
 
                         final lastItem = lastItems.firstWhereOrNull(
                           (prev) =>
                               prev.accountId == item.accountId &&
                               prev.stockItemId == item.stockItemId,
                         );
-                        final lastResolved = lastItem != null
-                            ? PriceAdjustmentHelper.resolveValuation(
-                              item: lastItem,
-                              allStockBalances: allLoadedBalances,
-                            )
-                            : null;
-                        final lastBalance = lastResolved?.adjustedBalance ?? 0.0;
-                        final diffFromLastMonth =
-                            resolved.adjustedBalance - lastBalance;
+                        final lastBalance =
+                            lastItem != null
+                                ? lastItem.quantity * lastItem.currentPrice
+                                : 0.0;
+                        final diffFromLastMonth = itemBalance - lastBalance;
                         final itemProfit =
-                            (resolved.adjustedBalance +
+                            (itemBalance +
                                 item.totalPayout +
                                 item.totalWithdrawal) -
                             item.principal;
@@ -534,14 +509,9 @@ class _MonthlyStockSummaryScreenState
                                     );
                                     final totalBal = matchedItems.fold<double>(
                                       0.0,
-                                      (sum, prev) {
-                                        final r = PriceAdjustmentHelper
-                                            .resolveValuation(
-                                          item: prev,
-                                          allStockBalances: allLoadedBalances,
-                                        );
-                                        return sum + r.adjustedBalance;
-                                      },
+                                      (sum, prev) =>
+                                          sum +
+                                          (prev.quantity * prev.currentPrice),
                                     );
                                     final totalPayout = matchedItems
                                         .fold<double>(
@@ -592,7 +562,7 @@ class _MonthlyStockSummaryScreenState
                                       ),
                                       const SizedBox(width: 8),
                                       JText(
-                                        '보유수량: ${item.quantity.toCommaString()}주 · 현재가: ${resolved.adjustedPrice.toCurrency(isForeign: isForeign)}',
+                                        '보유수량: ${item.quantity.toCommaString()}주 · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
@@ -606,7 +576,7 @@ class _MonthlyStockSummaryScreenState
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       JText(
-                                        '평가액: ${resolved.adjustedBalance.toCurrency(isForeign: isForeign)}',
+                                        '평가액: ${itemBalance.toCurrency(isForeign: isForeign)}',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13,
@@ -614,6 +584,27 @@ class _MonthlyStockSummaryScreenState
                                       ),
                                       JText(
                                         '원금: ${item.principal.toCurrency(isForeign: isForeign)}',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      JText(
+                                        '당월 인출: ${item.monthlyWithdrawal.toCurrency(isForeign: isForeign)}',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                      ),
+                                      JText(
+                                        '누적 인출: ${item.totalWithdrawal.toCurrency(isForeign: isForeign)}',
                                         style: TextStyle(
                                           fontSize: 13,
                                           color: Colors.grey.shade700,
@@ -695,34 +686,21 @@ class _MonthlyStockSummaryScreenState
                                     color: Colors.black12,
                                   ),
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
-                                      JText(
-                                        '당월 매도: ${item.monthlyWithdrawal.toCurrency(isForeign: isForeign)}',
+                                      Text(
+                                        '전월 대비: ',
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: Colors.grey.shade700,
+                                          color: Colors.grey.shade600,
                                         ),
                                       ),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            '전월 대비: ',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.grey.shade600,
-                                            ),
-                                          ),
-                                          diffFromLastMonth
-                                              .toSignedCurrencyText(
-                                                isForeign: isForeign,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                        ],
+                                      diffFromLastMonth.toSignedCurrencyText(
+                                        isForeign: isForeign,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ],
                                   ),

@@ -34,11 +34,15 @@ class AssetGridCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             // 1. 상단 헤더 (아이콘, 자산명, 메인 금액)
+            // 1. 상단 헤더 (아이콘, 자산명, 메인 금액)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
+                // 왼쪽: 아이콘 + 자산명
+                Flexible(
+                  flex: 4,
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
                         padding: const EdgeInsets.all(6),
@@ -49,32 +53,32 @@ class AssetGridCard extends StatelessWidget {
                         child: Icon(icon, color: iconColor, size: 16),
                       ),
                       const SizedBox(width: 8),
-                      JText(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                      Flexible(
+                        child: JText(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                          maxLines: 1,
+                          overflow: true,
                         ),
-                        maxLines: 1,
-                        overflow: true,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
+                // 오른쪽: 메인 금액 (JText 내부의 FittedBox가 자동으로 글자 축소)
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: JText(
-                      amountWon,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: context.primaryColor,
-                      ),
+                  flex: 6,
+                  child: JText(
+                    amountWon,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: context.primaryColor,
                     ),
                   ),
                 ),

@@ -20,11 +20,6 @@ abstract class MonthlyStockBalance with _$MonthlyStockBalance {
     @JsonKey(name: 'current_price') @Default(0.0) double currentPrice, // 당월 말 현재가
     @Default(0.0) double balance, // 당월 말 평가액 (quantity * currentPrice)
 
-    // 💡 당월/기준 시점 시세 보정 배수 (병합/감자 5:1이면 0.2, 무상증자 1:1이면 2.0, 기본값 1.0)
-    @JsonKey(name: 'price_adjustment_factor')
-    @Default(1.0)
-    double priceAdjustmentFactor,
-
     // 1. 투자 원금 (누적 및 당월분)
     @Default(0.0) double principal, // 누적 투자 원금
     @JsonKey(name: 'monthly_principal') @Default(0.0) double monthlyPrincipal, // 당월 추가 매수/입금 원금
