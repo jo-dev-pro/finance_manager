@@ -140,7 +140,7 @@ class _TerminatedStockItemsScreenState
                             for (final item in list) {
                               if (item.accountId == hi.accountId &&
                                   item.stockItemId == hi.stockItemId &&
-                                  item.balance == 0 &&
+                                  (item.quantity * item.currentPrice) == 0 &&
                                   item.monthlyWithdrawal > 0) {
                                 closedRecord = item;
                                 closedMonth = ym;

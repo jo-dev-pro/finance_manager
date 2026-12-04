@@ -261,10 +261,12 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                                             b.balanceItem.yearMonth == ym &&
                                             b.balanceItem.accountId == accId,
                                       );
-                                      final totalBal = items.fold<double>(
+                                     final totalBal = items.fold<double>(
                                         0.0,
                                         (s, item) =>
-                                            s + item.balanceItem.balance,
+                                            s +
+                                            (item.balanceItem.quantity *
+                                                item.balanceItem.currentPrice),
                                       );
                                       final totalPrin = items.fold<double>(
                                         0.0,

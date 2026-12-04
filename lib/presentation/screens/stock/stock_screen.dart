@@ -268,7 +268,9 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                                         accountExchangeRateMap[item
                                             .accountId] ??
                                         1.0;
-                                    return sum + (item.balance * rate);
+                                    return sum +
+                                        ((item.quantity * item.currentPrice) *
+                                            rate);
                                   });
 
                               final totalPayoutSum = summaryBalances
@@ -311,7 +313,9 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                                         lastAccountExchangeRateMap[item
                                             .accountId] ??
                                         1.0;
-                                    return sum + (item.balance * rate);
+                                    return sum +
+                                        ((item.quantity * item.currentPrice) *
+                                            rate);
                                   });
                               final lastTotalBalance =
                                   (lastStockSum + lastTotalCashBalance)

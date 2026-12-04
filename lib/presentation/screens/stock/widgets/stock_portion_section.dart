@@ -60,9 +60,9 @@ class StockPortionSection extends ConsumerWidget {
     // 전체 비중 계산용 총합 (종목 + 예수금 환율 반영)
     double calcTotalStock = 0;
     double calcTotalCash = 0;
-    for (var item in balances) {
+   for (var item in balances) {
       final rate = accountExchangeRateMap[item.accountId] ?? 1.0;
-      calcTotalStock += item.balance * rate;
+      calcTotalStock += (item.quantity * item.currentPrice) * rate;
     }
     for (var ab in accountBalances) {
       final rate = accountExchangeRateMap[ab.accountId] ?? 1.0;
@@ -86,7 +86,7 @@ class StockPortionSection extends ConsumerWidget {
                 final cashBal = (accountCashMap[accId] ?? 0.0) * exchangeRate;
                 final rawBal = items.fold<double>(
                   0.0,
-                  (sum, item) => sum + item.balance,
+                  (sum, item) => sum + (item.quantity * item.currentPrice),
                 );
                 final accountTotal = (rawBal * exchangeRate) + cashBal;
 

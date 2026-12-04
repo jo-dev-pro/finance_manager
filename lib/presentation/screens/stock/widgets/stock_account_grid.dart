@@ -128,7 +128,7 @@ class StockAccountGrid extends ConsumerWidget {
 
         final rawBalance = items.fold<double>(
           0.0,
-          (sum, item) => sum + item.balance,
+          (sum, item) => sum + (item.quantity * item.currentPrice),
         );
         final rawPayout = items.fold<double>(
           0.0,
@@ -150,7 +150,7 @@ class StockAccountGrid extends ConsumerWidget {
         // 전월 대비 계산
         final lastRawBalance = lastItems.fold<double>(
           0.0,
-          (sum, item) => sum + item.balance,
+          (sum, item) => sum + (item.quantity * item.currentPrice),
         );
         final lastCashBalance =
             ((lastAccBalObj?.cashBalance ?? 0.0) * lastExchangeRate)
