@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../utils/responsive_extension.dart';
 import 'jtext.dart';
 
 class EvaluationMetric {
@@ -32,7 +31,6 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = context.isMobile;
 
     return Container(
       width: double.infinity,

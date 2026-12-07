@@ -7,7 +7,9 @@ import '../../providers/monthly_data/monthly_stock_balance_provider.dart';
 
 /// 2026-06 이후 주식월말DB 기준 종목별 월별 종가(currentPrice)를 콘솔에 출력
 Future<void> printMonthlyClosePricesFromJune2026(WidgetRef ref) async {
-  const startYearMonth = '2026-06';
+  const startYearMonth = '2026-03';
+
+print('print');
 
   final items = await ref.read(allMonthlyStockBalancesProvider.future);
 
@@ -32,9 +34,9 @@ Future<void> printMonthlyClosePricesFromJune2026(WidgetRef ref) async {
 
   for (final item in filtered) {
     final balance = item.balanceItem;
-    final code = item.stockItem?.stockCode?.trim();
-    final name = item.stockItem?.itemName?.trim().isNotEmpty == true
-        ? item.stockItem!.itemName!.trim()
+    final code = item.stockItem?.stockCode.trim();
+    final name = item.stockItem?.itemName.trim().isNotEmpty == true
+        ? item.stockItem!.itemName.trim()
         : (balance.stockItemName?.trim().isNotEmpty == true
             ? balance.stockItemName!.trim()
             : balance.stockItemId);
