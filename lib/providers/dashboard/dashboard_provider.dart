@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../core/providers/firestore_provider.dart';
 import '../../core/utils/collection_name.dart';
 import '../../core/utils/number_formatter.dart';
+import '../account/account_name_provider.dart';
 import '../account/account_provider.dart';
 import '../monthly_data/monthly_bank_balance_provider.dart';
 import '../monthly_data/monthly_pension_account_balance_provider.dart';
@@ -122,7 +123,11 @@ String _getLastYearMonth(String currentYearMonth) {
   }
 }
 
-Future _calculateStockAssets(Ref ref, String yearMonth) async {
+Future _calculateStockAssets(
+  Ref ref,
+  String yearMonth,
+) async {
+  const excludedAccountName = '지니';
   final firestore = ref.read(firestoreProvider);
 
   final accountBalances = await ref.watch(
@@ -130,12 +135,34 @@ Future _calculateStockAssets(Ref ref, String yearMonth) async {
   );
 
   final accounts = await ref.watch(accountProvider.future);
-  final accountMap = {for (var a in accounts) a.id!: a};
+  final accountNames = await ref.watch(accountNameProvider.future);
+
+  final accountMap = {
+    for (var a in accounts)
+      if (a.id != null) a.id!: a,
+  };
+  final accountNameMap = {for (var an in accountNames) an.id: an};
+
+  final genieAccountIds =
+      accounts
+          .where(
+            (a) =>
+                a.id != null &&
+                accountNameMap[a.accountNameId]?.accountName.trim() ==
+                    excludedAccountName,
+          )
+          .map((a) => a.id!)
+          .toSet();
+
+  final filteredAccountBalances =
+      accountBalances
+          .where((ab) => !genieAccountIds.contains(ab.accountId))
+          .toList();
 
   final Map<String, double> exchangeRateMap = {};
   final Set<String> overseasAccountIds = {};
 
-  for (var ab in accountBalances) {
+  for (var ab in filteredAccountBalances) {
     final acc = accountMap[ab.accountId];
 
     // 💡 Account 모델의 currency 기반 isForeignCurrency 필드 참조
@@ -150,7 +177,7 @@ Future _calculateStockAssets(Ref ref, String yearMonth) async {
   }
 
   double cashTotal = 0;
-  for (var ab in accountBalances) {
+  for (var ab in filteredAccountBalances) {
     final cash = ab.cashBalance;
     final isOverseas = overseasAccountIds.contains(ab.accountId);
     final rate = exchangeRateMap[ab.accountId] ?? 1.0;
@@ -172,6 +199,8 @@ Future _calculateStockAssets(Ref ref, String yearMonth) async {
   for (var doc in stockSnap.docs) {
     final data = doc.data();
     final accountId = data['account_id'] as String? ?? '';
+    if (genieAccountIds.contains(accountId)) continue;
+
     final balance = ((data['balance'] ?? 0) as num).toDouble();
     final isOverseas = overseasAccountIds.contains(accountId);
     final rate = exchangeRateMap[accountId] ?? 1.0;

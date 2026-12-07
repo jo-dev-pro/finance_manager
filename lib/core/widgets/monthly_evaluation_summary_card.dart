@@ -91,7 +91,7 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
               maxLines: 1,
               softWrap: false,
               style: TextStyle(
-                fontSize: isMobile ? 24 : 28,
+                fontSize: 26,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),

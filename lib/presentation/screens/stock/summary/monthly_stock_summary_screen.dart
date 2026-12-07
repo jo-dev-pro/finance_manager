@@ -33,6 +33,8 @@ class MonthlyStockSummaryScreen extends ConsumerStatefulWidget {
 
 class _MonthlyStockSummaryScreenState
     extends ConsumerState<MonthlyStockSummaryScreen> {
+  static const String _excludedAccountName = '지니';
+
   bool _initializedFromExtra = false;
   String? _initialMonth;
 
@@ -182,6 +184,17 @@ class _MonthlyStockSummaryScreenState
             for (var ab in accountBalances) ab.accountId: ab,
           };
 
+          final genieAccountIds =
+              accounts
+                  .where(
+                    (a) =>
+                        a.id != null &&
+                        accountNameMap[a.accountNameId]?.accountName.trim() ==
+                            _excludedAccountName,
+                  )
+                  .map((a) => a.id!)
+                  .toSet();
+
           final stockAccounts =
               accounts
                   .where(
@@ -205,6 +218,8 @@ class _MonthlyStockSummaryScreenState
           final filteredAccountBalances =
               currentDropdownValue == null
                   ? accountBalances
+                      .where((ab) => !genieAccountIds.contains(ab.accountId))
+                      .toList()
                   : accountBalances
                       .where((ab) => ab.accountId == currentDropdownValue)
                       .toList();
@@ -212,6 +227,10 @@ class _MonthlyStockSummaryScreenState
           final filteredStockItems =
               currentDropdownValue == null
                   ? items
+                      .where(
+                        (item) => !genieAccountIds.contains(item.accountId),
+                      )
+                      .toList()
                   : items
                       .where((item) => item.accountId == currentDropdownValue)
                       .toList();
@@ -219,6 +238,8 @@ class _MonthlyStockSummaryScreenState
           final lastFilteredAccountBalances =
               currentDropdownValue == null
                   ? lastAccountBalances
+                      .where((lab) => !genieAccountIds.contains(lab.accountId))
+                      .toList()
                   : lastAccountBalances
                       .where((ab) => ab.accountId == currentDropdownValue)
                       .toList();
@@ -226,6 +247,10 @@ class _MonthlyStockSummaryScreenState
           final lastFilteredStockItems =
               currentDropdownValue == null
                   ? lastItems
+                      .where(
+                        (item) => !genieAccountIds.contains(item.accountId),
+                      )
+                      .toList()
                   : lastItems
                       .where((item) => item.accountId == currentDropdownValue)
                       .toList();
@@ -371,7 +396,7 @@ class _MonthlyStockSummaryScreenState
                           isForeign: false,
                           isDarkCard: true,
                           style: TextStyle(
-                            fontSize: context.isMobile ? 14 : 15,
+                            fontSize: context.isMobile ? 14 : 15, 
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -411,7 +436,14 @@ class _MonthlyStockSummaryScreenState
                           ),
                         ),
                   ),
-
+Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Text(
+      '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
+      style: TextStyle(fontSize: 14, color: Colors.red.shade600),
+    ),
+  ),
+     
                   const SizedBox(height: 12),
                   const SectionTitle('계좌별 현금 및 자금 요약'),
 

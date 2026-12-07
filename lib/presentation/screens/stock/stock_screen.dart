@@ -397,7 +397,13 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                               );
                             },
                           ),
-
+Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Text(
+      '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
+      style: TextStyle(fontSize: 14, color: Colors.red.shade600),
+    ),
+  ),
                           // 2. 주식 계좌 목록 그리드 ("지니" 계좌 맨 마지막 배치)
                           const SizedBox(height: 12),
                           const SectionTitle('계좌 목록'),

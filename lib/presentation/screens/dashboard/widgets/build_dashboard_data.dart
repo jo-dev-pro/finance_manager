@@ -67,7 +67,14 @@ class BuildDashboardData extends StatelessWidget {
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
           ),
-
+Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Text(
+      '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
+      style: TextStyle(fontSize: 14, color: Colors.red.shade600),
+    ),
+  ),
+     
           const SizedBox(height: 12),
           const SectionTitle('자산별 현황'),
 
@@ -91,7 +98,7 @@ class BuildDashboardData extends StatelessWidget {
                 icon: Icons.show_chart,
                 backgroundColor: Colors.orange.shade100,
                 iconColor: Colors.orange.shade800,
-                title: '증권 평가액',
+                title: '주식 평가액',
                 amountWon: stockBalance.toWon(),
                 diffAmount: stockDiff,
               ),

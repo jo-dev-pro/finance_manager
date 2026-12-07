@@ -6,12 +6,45 @@ import '../../../core/providers/onpop_invoked_provider.dart';
 import '../../../core/router/app_router_path.dart';
 import '../../../core/widgets/main_appbar.dart';
 import '../../../core/widgets/main_constrainedbox.dart';
+import '../../core/migrate/monthly_stock_balance_update.dart';
+import '../../core/migrate/print_monthly_close_price.dart';
+import '../../core/widgets/app_snackbar.dart';
 
-class AllMenuScreen extends ConsumerWidget {
+class AllMenuScreen extends ConsumerStatefulWidget {
   const AllMenuScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AllMenuScreen> createState() => _AllMenuScreenState();
+}
+
+class _AllMenuScreenState extends ConsumerState<AllMenuScreen> {
+  bool _isSyncingStockBalances = false;
+
+  Future<void> _handleSyncStockBalances(BuildContext context) async {
+    if (_isSyncingStockBalances) return;
+
+    setState(() => _isSyncingStockBalances = true);
+    try {
+      final updatedCount = await syncAllMismatchedStockBalances();
+      if (!context.mounted) return;
+
+      final message =
+          updatedCount > 0
+              ? '불일치 항목 $updatedCount건의 balance를 동기화했습니다.'
+              : '동기화가 필요한 불일치 항목이 없습니다.';
+      AppSnackBar.showInfo(context, message);
+    } catch (e) {
+      if (!context.mounted) return;
+      AppSnackBar.showError(context, '평가액 동기화 실패: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isSyncingStockBalances = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
@@ -143,6 +176,40 @@ class AllMenuScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+
+                _MenuSectionCard(
+                  sectionTitle: '마이그레이션',
+                  items: [
+                    _MenuItemData(
+                      icon: Icons.account_balance_outlined,
+                      iconColor: Colors.blue.shade700,
+                      title: '월말주식 평가액 동기화',
+                      subtitle:
+                          _isSyncingStockBalances
+                              ? '동기화 진행 중...'
+                              : '월말주식 평가액과 기존 balance가 다른 항목만 골라 업데이트',
+                      onTap:
+                          _isSyncingStockBalances
+                              ? () {}
+                              : () => _handleSyncStockBalances(context),
+                    ),
+                    _MenuItemData(
+                      icon: Icons.account_balance_outlined,
+                      iconColor: Colors.blue.shade700,
+                      title: '월말주식 현재가',
+                      subtitle:
+                          _isSyncingStockBalances
+                              ? '동기화 진행 중...'
+                              : '월말주식 현재가 프린트',
+                      onTap:
+                          _isSyncingStockBalances
+                              ? () {}
+                              : () => printMonthlyClosePricesFromJune2026(ref),
+                    ),
+                  ],
+                ),
+
                 const SizedBox(height: 24),
               ],
             ),
