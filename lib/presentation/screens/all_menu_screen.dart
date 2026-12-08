@@ -8,6 +8,7 @@ import '../../../core/widgets/main_appbar.dart';
 import '../../../core/widgets/main_constrainedbox.dart';
 import '../../core/migrate/monthly_stock_balance_update.dart';
 import '../../core/migrate/print_monthly_close_price.dart';
+import '../../core/utils/stock_excel_export_service.dart';
 import '../../core/widgets/app_snackbar.dart';
 
 class AllMenuScreen extends ConsumerStatefulWidget {
@@ -206,6 +207,23 @@ class _AllMenuScreenState extends ConsumerState<AllMenuScreen> {
                           _isSyncingStockBalances
                               ? () {}
                               : () => printMonthlyClosePricesFromJune2026(ref),
+                    ),
+                    _MenuItemData(
+                      icon: Icons.table_view_outlined,
+                      iconColor: Colors.green.shade700,
+                      title: '월말주식 DB 엑셀 내보내기',
+                      subtitle: '계좌별·종목별 월말 전체 데이터를 엑셀(.xlsx)로 저장',
+                      onTap: () async {
+                        try {
+                          final savedPath =
+                              await StockExcelExportService.exportAllStockDataToExcel();
+                          if (!context.mounted) return;
+                          AppSnackBar.showInfo(context, '엑셀 저장 완료: $savedPath');
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          AppSnackBar.showError(context, '엑셀 내보내기 실패: $e');
+                        }
+                      },
                     ),
                   ],
                 ),

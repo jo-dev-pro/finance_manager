@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'jtext.dart';
 
+// 주식,연금 평가요약 카드
 class EvaluationMetric {
   final String label;
   final String value;
 
   const EvaluationMetric({required this.label, required this.value});
 }
-
+ 
 class MonthlyEvaluationSummaryCard extends StatelessWidget {
   final String title;
   final String? badgeText;
@@ -31,7 +32,6 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -95,10 +95,9 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-
+          const SizedBox(height: 12),
           const Divider(color: Colors.white24, height: 1),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // 총 투자 원금 & 평가 손익(수익률)
           Row(
@@ -110,15 +109,17 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              JText(
-                principalText,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: JText(
+                  principalText,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: true,
                 ),
-                maxLines: 1,
-                overflow: true,
               ),
             ],
           ),
@@ -129,41 +130,30 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
             children: [
               Text(
                 '평가손익',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Colors.white70, fontSize: 12),
               ),
+
               profitLossRowWidget,
             ],
           ),
 
           if (detailMetrics.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (int i = 0; i < detailMetrics.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: _MetricColumn(
-                      label: detailMetrics[i].label,
-                      value: detailMetrics[i].value,
-                      crossAxisAlignment:
-                          i == 0
-                              ? CrossAxisAlignment.start
-                              : i == detailMetrics.length - 1
-                              ? CrossAxisAlignment.end
-                              : CrossAxisAlignment.center,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            const SizedBox(height: 12),
+            const Divider(color: Colors.white24, height: 1),
+            const SizedBox(height: 12),
+
+            for (int i = 0; i < detailMetrics.length; i++) ...[
+              _MetricColumn(
+                label: detailMetrics[i].label,
+                value: detailMetrics[i].value,
+              ),
+              if (i < detailMetrics.length - 1) const SizedBox(height: 6),
+            ],
           ],
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           const Divider(color: Colors.white24, height: 1),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
           Row(
             children: [
@@ -183,35 +173,20 @@ class MonthlyEvaluationSummaryCard extends StatelessWidget {
 class _MetricColumn extends StatelessWidget {
   final String label;
   final String value;
-  final CrossAxisAlignment crossAxisAlignment;
 
-  const _MetricColumn({
-    required this.label,
-    required this.value,
-    this.crossAxisAlignment = CrossAxisAlignment.start,
-  });
+  const _MetricColumn({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: crossAxisAlignment,
+    return Row(
       children: [
         Text(
-          label,
+          '$label: ',
           style: const TextStyle(color: Colors.white70, fontSize: 12),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(height: 2),
         JText(
           value,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-          maxLines: 1,
-          overflow: true,
+          style: const TextStyle(color: Colors.white70, fontSize: 12),
         ),
       ],
     );

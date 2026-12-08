@@ -186,7 +186,7 @@ extension NumberFormatter on num {
     bool isDarkCard = false, // 💡 어두운 카드 배경인지 여부 추가
     int fractionDigits = 1,
     bool showPlusSign = true,
-    bool withParentheses = false,
+    bool withParentheses = false,   // 괄호 여부
   }) {
     final Color positiveColor =
         isDarkCard ? const Color(0xFFFF8A80) : Colors.red.shade700;

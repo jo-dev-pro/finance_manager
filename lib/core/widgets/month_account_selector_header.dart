@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// 계좌 목록 선택 - 공통
 class MonthAccountSelectorItem {
   final String? value;
   final String label;

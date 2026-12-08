@@ -236,34 +236,45 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
                                         totalProfitOrLoss.toSignedPriceText(
                                           isDarkCard: true,
                                           style: const TextStyle(
-                                            fontSize: 15,
+                                            fontSize: 14,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
-                                        const SizedBox(width: 4),
                                         totalReturnRate.toSignedPercentText(
                                           isDarkCard: true,
                                           withParentheses: true,
                                           style: const TextStyle(
-                                            fontSize: 13,
+                                            fontSize: 12,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  subInfoWidgets:
-                                      totalAccountWithdrawalSum > 0
-                                          ? [
-                                            JText(
-                                              '누적 인출: ${totalAccountWithdrawalSum.toWon()}',
-                                              style: const TextStyle(
-                                                color: Colors.white70,
-                                                fontSize: 12,
-                                              ),
+                                  subInfoWidgets: [
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (totalAccountWithdrawalSum > 0) ...[
+                                          const SizedBox(height: 12),
+                                          const Divider(
+                                            color: Colors.white24,
+                                            height: 1,
+                                          ),
+                                          const SizedBox(height: 12),
+
+                                          JText(
+                                            '누적 인출: ${totalAccountWithdrawalSum.round().toWon()}',
+                                            style: const TextStyle(
+                                              color: Colors.white70,
+                                              fontSize: 12,
                                             ),
-                                          ]
-                                          : null,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ],
                                   diffFromLastMonthWidget: (totalBalance -
                                           lastTotalBalance)
                                       .toSignedPriceText(

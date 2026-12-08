@@ -93,7 +93,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
               icon: const Icon(Icons.candlestick_chart),
               color: Colors.red,
             ),
-      
+
             context.isMobile
                 ? IconButton(
                   onPressed: () {
@@ -349,16 +349,15 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                                             .toSignedPriceText(
                                               isDarkCard: true,
                                               style: const TextStyle(
-                                                fontSize: 15,
+                                                fontSize: 14,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
-                                        const SizedBox(width: 4),
                                         totalReturnRate.toSignedPercentText(
                                           isDarkCard: true,
                                           withParentheses: true,
                                           style: const TextStyle(
-                                            fontSize: 13,
+                                            fontSize: 12,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -366,22 +365,43 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                                     ),
                                   ),
                                   subInfoWidgets: [
-                                    if (totalPayoutSum > 0)
-                                      JText(
-                                        '누적 배당: ${totalPayoutSum.round().toWon()}',
-                                        style: const TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    if (totalAccountWithdrawalSum > 0)
-                                      JText(
-                                        '누적 인출: ${totalAccountWithdrawalSum.round().toWon()}',
-                                        style: const TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 12,
-                                        ),
-                                      ),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (totalPayoutSum > 0 ||
+                                            totalAccountWithdrawalSum > 0) ...[
+                                          const SizedBox(height: 12),
+                                          const Divider(
+                                            color: Colors.white24,
+                                            height: 1,
+                                          ),
+                                          const SizedBox(height: 12),
+
+                                          if (totalPayoutSum > 0) ...[
+                                            JText(
+                                              '누적 배당: ${totalPayoutSum.round().toWon()}',
+                                              style: const TextStyle(
+                                                color: Colors.white70,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                          ],
+
+                                          if (totalAccountWithdrawalSum >
+                                              0) ...[
+                                            JText(
+                                              '누적 인출: ${totalAccountWithdrawalSum.round().toWon()}',
+                                              style: const TextStyle(
+                                                color: Colors.white70,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ],
+                                    ),
                                   ],
                                   diffFromLastMonthWidget: (totalBalance -
                                           lastTotalBalance)
@@ -397,13 +417,16 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                               );
                             },
                           ),
-Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 4),
-    child: Text(
-      '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
-      style: TextStyle(fontSize: 14, color: Colors.red.shade600),
-    ),
-  ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Text(
+                              '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.red.shade600,
+                              ),
+                            ),
+                          ),
                           // 2. 주식 계좌 목록 그리드 ("지니" 계좌 맨 마지막 배치)
                           const SizedBox(height: 12),
                           const SectionTitle('계좌 목록'),

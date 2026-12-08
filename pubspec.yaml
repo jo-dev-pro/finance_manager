@@ -40,6 +40,11 @@ dependencies:
   http: ^1.6.0
   flutter_dotenv: ^6.0.1
 
+# 💡 excel 패키지 사용 시, spreadsheet_decoder와 함께 사용 가능 (db 엑셀로 내보내기)
+  excel: ^4.0.6
+  path_provider: ^2.1.5
+  share_plus: ^10.1.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

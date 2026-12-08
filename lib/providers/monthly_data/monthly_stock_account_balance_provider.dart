@@ -136,7 +136,7 @@ class MonthlyStockAccountBalanceNotifier
         );
         if (matchedNameObj != null) {
           final inst = matchedAcc?.financialInstitution ?? '';
-          resolvedAccountName = '[$inst]${matchedNameObj.accountName}';
+          resolvedAccountName = '[$inst] ${matchedNameObj.accountName}';
         }
       }
     } catch (_) {}

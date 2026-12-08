@@ -311,7 +311,6 @@ class _MonthlyPensionSummaryScreenState
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(width: 4),
                         totalReturnRate.toSignedPercentText(
                           isDarkCard: true,
                           withParentheses: true,
@@ -399,6 +398,7 @@ class _MonthlyPensionSummaryScreenState
                         final double totalSale = balanceItem.totalSale;
 
                         return Card(
+                          color: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),

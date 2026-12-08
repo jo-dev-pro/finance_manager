@@ -47,16 +47,15 @@ class BuildDashboardData extends StatelessWidget {
                 profitOrLoss.toSignedPriceText(
                   isDarkCard: true,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(width: 4),
                 returnRate.toSignedPercentText(
                   isDarkCard: true,
                   withParentheses: true,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -67,14 +66,14 @@ class BuildDashboardData extends StatelessWidget {
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
           ),
-Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 4),
-    child: Text(
-      '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
-      style: TextStyle(fontSize: 14, color: Colors.red.shade600),
-    ),
-  ),
-     
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
+              style: TextStyle(fontSize: 14, color: Colors.red.shade600),
+            ),
+          ),
+
           const SizedBox(height: 12),
           const SectionTitle('자산별 현황'),
 

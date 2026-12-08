@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/dashboard/dashboard_provider.dart';
 import '../utils/responsive_extension.dart';
 
+// 날짜 목록 선택 - 공통
 class MonthSelectorHeader extends ConsumerWidget {
   final List<String> months;
   final String currentMonth;

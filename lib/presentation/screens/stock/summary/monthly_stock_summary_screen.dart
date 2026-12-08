@@ -386,7 +386,7 @@ class _MonthlyStockSummaryScreenState
                   const SizedBox(height: 16),
 
                   MonthlyEvaluationSummaryCard(
-                    title: '주식 월말평가',
+                    title: '평가액(현금포함)',
                     badgeText: exchangeBadgeText,
                     totalBalanceText: totalBalanceDisplayText,
                     principalText: totalPrincipal.toCurrency(isForeign: false),
@@ -396,7 +396,7 @@ class _MonthlyStockSummaryScreenState
                           isForeign: false,
                           isDarkCard: true,
                           style: TextStyle(
-                            fontSize: context.isMobile ? 14 : 15, 
+                            fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -436,16 +436,19 @@ class _MonthlyStockSummaryScreenState
                           ),
                         ),
                   ),
-Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 4),
-    child: Text(
-      '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
-      style: TextStyle(fontSize: 14, color: Colors.red.shade600),
-    ),
-  ),
-     
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.red.shade600,
+                      ),
+                    ),
+                  ),
+
                   const SizedBox(height: 12),
-                  const SectionTitle('계좌별 현금 및 자금 요약'),
+                  const SectionTitle('계좌별 현금 및 자금 요약'), 
 
                   MonthlyStockAccountSummaryList(
                     stockAccounts: stockAccounts,
@@ -515,6 +518,7 @@ Padding(
                                 : 0.0;
 
                         return Card(
+                          color: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -594,7 +598,7 @@ Padding(
                                       ),
                                       const SizedBox(width: 8),
                                       JText(
-                                        '보유수량: ${item.quantity.toCommaString()}주 · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
+                                        '수량: ${item.quantity.toCommaString()} · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
@@ -624,28 +628,7 @@ Padding(
                                     ],
                                   ),
                                   const SizedBox(height: 6),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      JText(
-                                        '당월 인출: ${item.monthlyWithdrawal.toCurrency(isForeign: isForeign)}',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.grey.shade700,
-                                        ),
-                                      ),
-                                      JText(
-                                        '누적 인출: ${item.totalWithdrawal.toCurrency(isForeign: isForeign)}',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.grey.shade700,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Row(
+                                    Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
@@ -678,7 +661,25 @@ Padding(
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 6),
+
+                                  JText(
+                                    '당월 인출: ${item.monthlyWithdrawal.toCurrency(isForeign: isForeign)}',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.grey.shade700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  JText(
+                                    '누적 인출: ${item.totalWithdrawal.toCurrency(isForeign: isForeign)}',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.grey.shade700,
+                                    ),
+                                  ),  
+                                  const SizedBox(height: 6),
+                                
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,

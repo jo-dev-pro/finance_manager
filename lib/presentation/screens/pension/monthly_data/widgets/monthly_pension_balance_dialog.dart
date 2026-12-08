@@ -17,9 +17,17 @@ import '../../../../../providers/pension/pension_holding_product_provider.dart';
 import '../../../../../providers/pension/pension_product_provider.dart';
 
 class _DecimalCommaFormatter extends TextInputFormatter {
-  final int decimalRange;
+  final int? decimalRange;
 
-  _DecimalCommaFormatter({required this.decimalRange});
+  _DecimalCommaFormatter({this.decimalRange});
+
+  String _formatIntegerPart(String intDigits) {
+    if (intDigits.isEmpty) return '0';
+    final normalized = intDigits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    final parsed = double.tryParse(normalized);
+    if (parsed == null) return normalized;
+    return NumberFormat('#,###').format(parsed);
+  }
 
   @override
   TextEditingValue formatEditUpdate(
@@ -47,25 +55,16 @@ class _DecimalCommaFormatter extends TextInputFormatter {
       final parts = raw.split('.');
       intPart = parts[0];
       fracPart = parts.length > 1 ? parts[1] : '';
-      if (fracPart.length > decimalRange) {
-        fracPart = fracPart.substring(0, decimalRange);
+      if (decimalRange != null && fracPart.length > decimalRange!) {
+        fracPart = fracPart.substring(0, decimalRange!);
       }
     }
 
-    // 정수부 선행 0 정리 (단, "0" 또는 "0." 형태는 유지)
-    if (intPart.length > 1 && intPart.startsWith('0')) {
-      intPart = intPart.replaceFirst(RegExp(r'^0+'), '');
-      if (intPart.isEmpty) intPart = '0';
-    }
     if (intPart.isEmpty && hasDot) {
       intPart = '0';
     }
 
-    final formattedInt =
-        intPart.isEmpty
-            ? ''
-            : NumberFormat('#,###').format(int.tryParse(intPart) ?? 0);
-
+    final formattedInt = intPart.isEmpty ? '' : _formatIntegerPart(intPart);
     final formattedText =
         hasDot ? '$formattedInt.${fracPart ?? ''}' : formattedInt;
 
@@ -167,11 +166,20 @@ class _MonthlyPensionBalanceDialogState
     }
   }
 
-  String _formatNumberOrZero(double value, {int decimalDigits = 0}) {
+  String _formatNumberOrZero(double value, {int? decimalDigits}) {
     if (value == 0) return '0';
-    if (decimalDigits > 0 && value % 1 != 0) {
-      final formatter = NumberFormat('#,##0.${'#' * decimalDigits}');
-      return formatter.format(value);
+    if (value % 1 != 0) {
+      if (decimalDigits == null) {
+        final rawStr = value.toString();
+        final parts = rawStr.split('.');
+        final intPart = double.tryParse(parts[0]) ?? 0;
+        final formattedInt = NumberFormat('#,###').format(intPart);
+        return parts.length > 1 ? '$formattedInt.${parts[1]}' : formattedInt;
+      }
+      if (decimalDigits > 0) {
+        final formatter = NumberFormat('#,##0.${'#' * decimalDigits}');
+        return formatter.format(value);
+      }
     }
     return value.round().toCommaString();
   }
@@ -179,7 +187,7 @@ class _MonthlyPensionBalanceDialogState
   double _parseFormattedNumber(String? text) {
     if (text == null) return 0.0;
     final cleaned = text.replaceAll(',', '').trim();
-    if (cleaned.isEmpty) return 0.0;
+    if (cleaned.isEmpty || cleaned == '.') return 0.0;
     return double.tryParse(cleaned) ?? 0.0;
   }
 
@@ -252,8 +260,8 @@ class _MonthlyPensionBalanceDialogState
     String hintText = '0',
     String? suffixText,
     bool enabled = true,
-    bool allowDecimal = false,
-    int decimalPlaces = 2,
+    bool allowDecimal = true,
+    int? decimalPlaces,
     Color? fillColor,
     ValueChanged<String>? onChanged,
   }) {
@@ -547,6 +555,7 @@ class _MonthlyPensionBalanceDialogState
                                               _accountCashBalanceController,
                                           labelText: '계좌 현금성 잔액 (예수금)',
                                           suffixText: '원',
+                                          allowDecimal: true,
                                           fillColor: Colors.white,
                                         ),
                                       ),
@@ -557,6 +566,7 @@ class _MonthlyPensionBalanceDialogState
                                               _accountMonthlyPrincipalController,
                                           labelText: '당월 계좌 입금액',
                                           suffixText: '원',
+                                          allowDecimal: true,
                                           fillColor: Colors.white,
                                         ),
                                       ),
@@ -571,6 +581,7 @@ class _MonthlyPensionBalanceDialogState
                                               _accountMonthlyWithdrawalController,
                                           labelText: '당월 계좌 인출액 (중도인출·연금지급)',
                                           suffixText: '원',
+                                          allowDecimal: true,
                                           fillColor: Colors.white,
                                         ),
                                       ),
@@ -718,6 +729,7 @@ class _MonthlyPensionBalanceDialogState
                                                 controller: qtyCtrl,
                                                 labelText: '환매좌수',
                                                 hintText: '0',
+                                                allowDecimal: true,
                                                 onChanged:
                                                     (_) => setState(() {}),
                                               ),
@@ -729,7 +741,6 @@ class _MonthlyPensionBalanceDialogState
                                                 labelText: '환매기준가',
                                                 hintText: '0',
                                                 allowDecimal: true,
-                                                decimalPlaces: 2,
                                                 onChanged:
                                                     (_) => setState(() {}),
                                               ),
@@ -759,6 +770,7 @@ class _MonthlyPensionBalanceDialogState
                                                 labelText: '당월 평가액 (직접입력)',
                                                 hintText: '0',
                                                 suffixText: '원',
+                                                allowDecimal: true,
                                                 onChanged:
                                                     (_) => setState(() {}),
                                               ),
@@ -771,6 +783,7 @@ class _MonthlyPensionBalanceDialogState
                                                 labelText: '당월 매도액 (환매액)',
                                                 hintText: '0',
                                                 suffixText: '원',
+                                                allowDecimal: true,
                                                 onChanged:
                                                     (_) => setState(() {}),
                                               ),
@@ -786,6 +799,7 @@ class _MonthlyPensionBalanceDialogState
                                                 labelText: '당월 입금액 (추가원금)',
                                                 hintText: '0',
                                                 suffixText: '원',
+                                                allowDecimal: true,
                                               ),
                                             ),
                                           ],

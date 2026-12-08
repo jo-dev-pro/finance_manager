@@ -10,6 +10,7 @@ import '../../../../../models/monthly_data/monthly_pension_account_balance.dart'
 import '../../../../../providers/monthly_data/monthly_pension_account_balance_provider.dart';
 import '../../../../../providers/monthly_data/monthly_pension_balance_provider.dart';
 
+// 계좌별 현금 및 자금요약
 class MonthlyPensionAccountSummaryList extends ConsumerWidget {
   final List<dynamic> pensionAccounts;
   final Map<String?, AccountName?> accountNameMap;
@@ -96,6 +97,7 @@ class MonthlyPensionAccountSummaryList extends ConsumerWidget {
         final totalWith = accBalanceData?.totalWithdrawal ?? 0.0;
 
         return Card(
+          color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

@@ -40,19 +40,26 @@ class SummaryCard extends StatelessWidget {
             style: const TextStyle(color: Colors.white70, fontSize: 15),
           ),
           const SizedBox(height: 6),
-          JText(
-            mainAmountText,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
+
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: JText(
+              mainAmountText,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
           ),
-          if (principalText != null || profitLossWidget != null) ...[
-            const SizedBox(height: 16),
 
+          if (principalText != null || profitLossWidget != null) ...[
+            const SizedBox(height: 12),
             const Divider(color: Colors.white24, height: 1),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
 
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +98,6 @@ class SummaryCard extends StatelessWidget {
                         '평가손익',
                         style: TextStyle(color: Colors.white70, fontSize: 12),
                       ),
-                      const SizedBox(width: 4),
 
                       Flexible(
                         child: FittedBox(
@@ -104,7 +110,6 @@ class SummaryCard extends StatelessWidget {
                   ),
 
                   if (subInfoWidgets != null && subInfoWidgets!.isNotEmpty) ...[
-                    const SizedBox(height: 6),
                     Wrap(spacing: 12, runSpacing: 8, children: subInfoWidgets!),
                   ],
                 ],
@@ -113,21 +118,17 @@ class SummaryCard extends StatelessWidget {
           ],
 
           if (diffFromLastMonthWidget != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             const Divider(color: Colors.white24, height: 1),
-            const SizedBox(height: 16),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                return Row(
-                  children: [
-                    Text(
-                      '전월 대비: ',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    diffFromLastMonthWidget!,
-                  ],
-                );
-              },
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(
+                  '전월 대비: ',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+                diffFromLastMonthWidget!,
+              ],
             ),
           ],
         ],

@@ -105,6 +105,7 @@ class MonthlyStockAccountSummaryList extends ConsumerWidget {
             isOverseasAccount ? totalWith.toUSD() : totalWith.toWon();
 
         return Card(
+          color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

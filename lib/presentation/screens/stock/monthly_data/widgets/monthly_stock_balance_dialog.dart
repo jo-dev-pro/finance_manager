@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -48,21 +50,37 @@ class _DecimalThousandsInputFormatter extends TextInputFormatter {
     this.useComma = true,
   });
 
+  String _formatIntegerPart(String intDigits) {
+    if (intDigits.isEmpty) return '0';
+    final normalized = intDigits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    if (!useComma) return normalized;
+    final parsed = double.tryParse(normalized);
+    if (parsed == null) return normalized;
+    return NumberFormat('#,###').format(parsed);
+  }
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
     final raw = newValue.text.replaceAll(',', '');
-    if (raw.isEmpty) return const TextEditingValue(text: '');
+    if (raw.isEmpty) {
+      return const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+      );
+    }
 
     if (!allowDecimal) {
       final digitsOnly = raw.replaceAll(RegExp(r'[^0-9]'), '');
-      if (digitsOnly.isEmpty) return const TextEditingValue(text: '');
-      final formatted =
-          useComma
-              ? NumberFormat('#,###').format(int.parse(digitsOnly))
-              : digitsOnly;
+      if (digitsOnly.isEmpty) {
+        return const TextEditingValue(
+          text: '',
+          selection: TextSelection.collapsed(offset: 0),
+        );
+      }
+      final formatted = _formatIntegerPart(digitsOnly);
       return TextEditingValue(
         text: formatted,
         selection: TextSelection.collapsed(offset: formatted.length),
@@ -96,15 +114,13 @@ class _DecimalThousandsInputFormatter extends TextInputFormatter {
       fracPart = fracPart.substring(0, maxDecimalDigits!);
     }
 
-    final intVal = int.tryParse(intPartRaw) ?? 0;
-    final formattedInt =
-        useComma ? NumberFormat('#,###').format(intVal) : intVal.toString();
-
+    final formattedInt = _formatIntegerPart(intPartRaw);
     final formatted = hasDot ? '$formattedInt.$fracPart' : formattedInt;
+    final cursorOffset = math.min(formatted.length, formatted.length);
 
     return TextEditingValue(
       text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
+      selection: TextSelection.collapsed(offset: cursorOffset),
     );
   }
 }
@@ -222,7 +238,7 @@ class _MonthlyStockBalanceDialogState
       if (decimalDigits == null) {
         final rawStr = value.toString();
         final parts = rawStr.split('.');
-        final intPart = int.tryParse(parts[0]) ?? 0;
+        final intPart = double.tryParse(parts[0]) ?? 0;
         final formattedInt = NumberFormat('#,###').format(intPart);
         return parts.length > 1 ? '$formattedInt.${parts[1]}' : formattedInt;
       }
@@ -237,7 +253,7 @@ class _MonthlyStockBalanceDialogState
   double _parseFormattedNumber(String? text) {
     if (text == null) return 0.0;
     final cleaned = text.replaceAll(',', '').trim();
-    if (cleaned.isEmpty) return 0.0;
+    if (cleaned.isEmpty || cleaned == '.') return 0.0;
     return double.tryParse(cleaned) ?? 0.0;
   }
 
@@ -265,17 +281,13 @@ class _MonthlyStockBalanceDialogState
     final initialRate =
         currentAccData?.exchangeRate ?? prevAccData?.exchangeRate ?? 1.0;
     final initialMonthlyDeposit =
-        _isEditing
-            ? 0.0
-            : (currentAccData?.monthlyPrincipal ??
-                prevAccData?.monthlyPrincipal ??
-                0.0);
+        currentAccData?.monthlyPrincipal ??
+        prevAccData?.monthlyPrincipal ??
+        0.0;
     final initialMonthlyWithdrawal =
-        _isEditing
-            ? 0.0
-            : (currentAccData?.monthlyWithdrawal ??
-                prevAccData?.monthlyWithdrawal ??
-                0.0);
+        currentAccData?.monthlyWithdrawal ??
+        prevAccData?.monthlyWithdrawal ??
+        0.0;
 
     _accountCashBalanceController.text = _formatNumberOrZero(
       initialCash,
@@ -357,7 +369,7 @@ class _MonthlyStockBalanceDialogState
     String hintText = '0',
     String? suffixText,
     Widget? suffixIcon,
-    bool allowDecimal = false,
+    bool allowDecimal = true,
     int? maxDecimalDigits,
     bool useCommaFormatter = true,
     Color? fillColor,
@@ -638,9 +650,6 @@ class _MonthlyStockBalanceDialogState
                     selectedAccountName,
                   );
 
-                  final allowQtyDecimal = isForeign || isUpbit;
-                  final allowAmountDecimal = isForeign;
-
                   final currencySuffix = isForeign ? '\$' : '원';
                   String formatSummaryAmount(double value) =>
                       isForeign ? value.toUSD() : value.toWon();
@@ -802,7 +811,7 @@ class _MonthlyStockBalanceDialogState
                                               _accountCashBalanceController,
                                           labelText: '계좌 현금성 잔액(예수금)',
                                           suffixText: currencySuffix,
-                                          allowDecimal: allowAmountDecimal,
+                                          allowDecimal: true,
                                           fillColor: Colors.white,
                                         ),
                                       ),
@@ -848,7 +857,7 @@ class _MonthlyStockBalanceDialogState
                                               _accountMonthlyDepositController,
                                           labelText: '당월 입금',
                                           suffixText: currencySuffix,
-                                          allowDecimal: allowAmountDecimal,
+                                          allowDecimal: true,
                                           fillColor: Colors.white,
                                         ),
                                       ),
@@ -859,7 +868,7 @@ class _MonthlyStockBalanceDialogState
                                               _accountMonthlyWithdrawalController,
                                           labelText: '당월 인출',
                                           suffixText: currencySuffix,
-                                          allowDecimal: allowAmountDecimal,
+                                          allowDecimal: true,
                                           fillColor: Colors.white,
                                         ),
                                       ),
@@ -1095,8 +1104,7 @@ class _MonthlyStockBalanceDialogState
                                                             _quantityControllers[key]!,
                                                         labelText: '수량',
                                                         suffixText: '주',
-                                                        allowDecimal:
-                                                            allowQtyDecimal,
+                                                        allowDecimal: true,
                                                         onChanged:
                                                             (_) =>
                                                                 setState(() {}),
@@ -1112,8 +1120,7 @@ class _MonthlyStockBalanceDialogState
                                                         labelText: '주당 현재가',
                                                         suffixText:
                                                             currencySuffix,
-                                                        allowDecimal:
-                                                            allowAmountDecimal,
+                                                        allowDecimal: true,
                                                         onChanged:
                                                             (_) =>
                                                                 setState(() {}),
@@ -1133,8 +1140,7 @@ class _MonthlyStockBalanceDialogState
                                                         labelText: '당월투자금',
                                                         suffixText:
                                                             currencySuffix,
-                                                        allowDecimal:
-                                                            allowAmountDecimal,
+                                                        allowDecimal: true,
                                                       ),
                                                 ),
                                                 const SizedBox(width: 8),
@@ -1146,8 +1152,7 @@ class _MonthlyStockBalanceDialogState
                                                         labelText: '당월배당금',
                                                         suffixText:
                                                             currencySuffix,
-                                                        allowDecimal:
-                                                            allowAmountDecimal,
+                                                        allowDecimal: true,
                                                       ),
                                                 ),
                                               ],
@@ -1159,7 +1164,7 @@ class _MonthlyStockBalanceDialogState
                                                   _monthlyWithdrawalControllers[key]!,
                                               labelText: '당월매도액',
                                               suffixText: currencySuffix,
-                                              allowDecimal: allowAmountDecimal,
+                                              allowDecimal: true,
                                               onChanged: (_) => setState(() {}),
                                             ),
                                             const SizedBox(height: 8),
@@ -1252,14 +1257,25 @@ class _MonthlyStockBalanceDialogState
 
     try {
       final prevYearMonth = _getPreviousYearMonth(_selectedYearMonth);
+      final currentAccountBalances =
+          ref.read(monthlyStockAccountBalanceProvider(_selectedYearMonth)).value ??
+          [];
       final prevAccountBalances =
           ref.read(monthlyStockAccountBalanceProvider(prevYearMonth)).value ??
           [];
 
+      final currentAccountBalance = currentAccountBalances.firstWhereOrNull(
+        (b) => b.accountId == _selectedAccountId,
+      );
       final prevAccountBalance = prevAccountBalances.firstWhereOrNull(
         (b) => b.accountId == _selectedAccountId,
       );
+
       final prevPrincipal = prevAccountBalance?.principal ?? 0.0;
+      final fallbackPrincipal =
+          prevPrincipal > 0
+              ? prevPrincipal
+              : (currentAccountBalance?.principal ?? 0.0);
       final prevTotalWithdrawal = prevAccountBalance?.totalWithdrawal ?? 0.0;
 
       final accountCashBalance = _parseFormattedNumber(
@@ -1275,7 +1291,9 @@ class _MonthlyStockBalanceDialogState
       );
 
       final finalPrincipal =
-          prevPrincipal + currentMonthlyDeposit - currentMonthlyWithdrawal;
+          currentMonthlyDeposit > 0
+              ? (fallbackPrincipal + currentMonthlyDeposit)
+              : fallbackPrincipal;
       final finalTotalWithdrawal =
           prevTotalWithdrawal + currentMonthlyWithdrawal;
 
