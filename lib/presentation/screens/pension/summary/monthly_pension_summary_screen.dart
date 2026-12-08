@@ -494,36 +494,46 @@ class _MonthlyPensionSummaryScreenState
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Flexible(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerLeft,
-                                          child: JText(
-                                            '평가액: ${balanceItem.balance.toWon()}',
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13,
-                                            ),
-                                          ),
+                                         Text(
+                                        '평가액',
+                                        style: TextStyle(
+                                           fontWeight: FontWeight.bold,
+                                          fontSize: 13,
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerRight,
-                                          child: JText(
-                                            '원금: ${balanceItem.principal.toWon()}',
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              color: Colors.grey.shade700,
-                                            ),
-                                          ),
+                                      JText(
+                                        balanceItem.balance.toWon(),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 6),
+                                  
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                         Text(
+                                        '원금',
+                                        style: TextStyle(
+                                         color: Colors.grey.shade700,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      JText(
+                                        balanceItem.principal.toWon(),
+                                        style: TextStyle(
+                                          color: Colors.grey.shade700,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,

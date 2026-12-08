@@ -611,20 +611,43 @@ class _MonthlyStockSummaryScreenState
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
+                                          Text(
+                                        '평가액',
+                                        style: TextStyle(
+                                           fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                        ),
+                                      ),
                                       JText(
-                                        '평가액: ${itemBalance.toCurrency(isForeign: isForeign)}',
+                                        itemBalance.toCurrency(isForeign: isForeign),
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13,
                                         ),
                                       ),
-                                      JText(
-                                        '원금: ${item.principal.toCurrency(isForeign: isForeign)}',
+                                 
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                          Text(
+                                        '원금',
                                         style: TextStyle(
-                                          fontSize: 13,
+                                          color: Colors.grey.shade700,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                         JText(
+                                        item.principal.toCurrency(isForeign: isForeign),
+                                        style: TextStyle(
+                                          fontSize: 12,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
+                                 
                                     ],
                                   ),
                                   const SizedBox(height: 6),
@@ -645,11 +668,10 @@ class _MonthlyStockSummaryScreenState
                                           itemProfit.toSignedCurrencyText(
                                             isForeign: isForeign,
                                             style: const TextStyle(
-                                              fontSize: 13,
+                                              fontSize: 12,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
-                                          const SizedBox(width: 4),
                                           itemReturnRate.toSignedPercentText(
                                             withParentheses: true,
                                             style: const TextStyle(
@@ -666,7 +688,7 @@ class _MonthlyStockSummaryScreenState
                                   JText(
                                     '당월 인출: ${item.monthlyWithdrawal.toCurrency(isForeign: isForeign)}',
                                     style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 12,
                                       color: Colors.grey.shade700,
                                     ),
                                   ),
@@ -674,7 +696,7 @@ class _MonthlyStockSummaryScreenState
                                   JText(
                                     '누적 인출: ${item.totalWithdrawal.toCurrency(isForeign: isForeign)}',
                                     style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 12,
                                       color: Colors.grey.shade700,
                                     ),
                                   ),  
