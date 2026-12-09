@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
+import '../../../../core/widgets/jcomment.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
@@ -436,19 +437,13 @@ class _MonthlyStockSummaryScreenState
                           ),
                         ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.red.shade600,
-                      ),
-                    ),
+                  JComment(
+                    '※ 지니 계좌는 제외',
+                    style: TextStyle(fontSize: 12, color: Colors.red.shade600),
                   ),
 
                   const SizedBox(height: 12),
-                  const SectionTitle('계좌별 현금 및 자금 요약'), 
+                  const SectionTitle('계좌별 현금 및 자금 요약'),
 
                   MonthlyStockAccountSummaryList(
                     stockAccounts: stockAccounts,
@@ -611,21 +606,22 @@ class _MonthlyStockSummaryScreenState
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                          Text(
+                                      Text(
                                         '평가액',
                                         style: TextStyle(
-                                           fontWeight: FontWeight.bold,
+                                          fontWeight: FontWeight.bold,
                                           fontSize: 13,
                                         ),
                                       ),
                                       JText(
-                                        itemBalance.toCurrency(isForeign: isForeign),
+                                        itemBalance.toCurrency(
+                                          isForeign: isForeign,
+                                        ),
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13,
                                         ),
                                       ),
-                                 
                                     ],
                                   ),
                                   const SizedBox(height: 6),
@@ -633,25 +629,26 @@ class _MonthlyStockSummaryScreenState
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                          Text(
+                                      Text(
                                         '원금',
                                         style: TextStyle(
                                           color: Colors.grey.shade700,
                                           fontSize: 12,
                                         ),
                                       ),
-                                         JText(
-                                        item.principal.toCurrency(isForeign: isForeign),
+                                      JText(
+                                        item.principal.toCurrency(
+                                          isForeign: isForeign,
+                                        ),
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
-                                 
                                     ],
                                   ),
                                   const SizedBox(height: 6),
-                                    Row(
+                                  Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
@@ -699,9 +696,9 @@ class _MonthlyStockSummaryScreenState
                                       fontSize: 12,
                                       color: Colors.grey.shade700,
                                     ),
-                                  ),  
+                                  ),
                                   const SizedBox(height: 6),
-                                
+
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,

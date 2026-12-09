@@ -505,7 +505,7 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
                       child: Text(
-                        '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
+                        '※ 지니 계좌는 제외',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.red.shade600,

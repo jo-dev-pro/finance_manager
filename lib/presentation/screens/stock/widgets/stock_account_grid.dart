@@ -95,7 +95,7 @@ class StockAccountGrid extends ConsumerWidget {
         crossAxisCount: context.isMobile ? 1 : 3,
         crossAxisSpacing: 16,
         mainAxisSpacing: 4,
-        mainAxisExtent: 170,
+        mainAxisExtent: 190,
       ),
       itemCount: accountIds.length,
       itemBuilder: (context, index) {

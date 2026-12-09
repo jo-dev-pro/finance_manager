@@ -7,6 +7,7 @@ import '../../../core/providers/onpop_invoked_provider.dart';
 import '../../../core/router/app_router_path.dart';
 import '../../../core/utils/number_formatter.dart';
 import '../../../core/utils/responsive_extension.dart';
+import '../../../core/widgets/jcomment.dart';
 import '../../../core/widgets/jtext.dart';
 import '../../../core/widgets/main_appbar.dart';
 import '../../../core/widgets/main_constrainedbox.dart';
@@ -417,14 +418,11 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                               );
                             },
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Text(
-                              '※ 주식 합계에서 지니 계좌는 제외되었습니다.',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.red.shade600,
-                              ),
+                          JComment(
+                            '※ 지니 계좌는 제외',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.red.shade600,
                             ),
                           ),
                           // 2. 주식 계좌 목록 그리드 ("지니" 계좌 맨 마지막 배치)
