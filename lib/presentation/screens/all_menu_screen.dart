@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/onpop_invoked_provider.dart';
 import '../../../core/router/app_router_path.dart';
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/widgets/main_appbar.dart';
 import '../../../core/widgets/main_constrainedbox.dart';
 import '../../core/migrate/monthly_stock_balance_update.dart';
@@ -269,10 +270,10 @@ class _MenuSectionCard extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             sectionTitle,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
+            style: AppTextStyles.caption(
+              context,
               color: Colors.grey.shade700,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -320,11 +321,17 @@ class _MenuTile extends StatelessWidget {
       ),
       title: Text(
         item.title,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        style: AppTextStyles.titleMedium(
+          context,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       subtitle: Text(
         item.subtitle,
-        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+        style: AppTextStyles.caption(
+          context,
+          color: Colors.grey.shade600,
+        ),
       ),
       trailing: Icon(Icons.chevron_right, color: Colors.grey.shade400),
       onTap: item.onTap,

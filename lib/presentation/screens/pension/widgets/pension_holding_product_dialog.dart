@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/date_helper.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
@@ -77,7 +78,6 @@ class _PensionHoldingProductDialogState
     }
   }
 
-  // 💡 선택된 상품명이 "현금성자산" 또는 "현금", "예수금"을 포함하는지 정확히 판별
   bool _checkIsCashAsset(List<PensionProduct> products) {
     if (_selectedProductId == null) return false;
     final matchedProduct = products.firstWhere(
@@ -151,13 +151,15 @@ class _PensionHoldingProductDialogState
                     child: CircularProgressIndicator(),
                   ),
                 ),
-            error: (err, _) => Text('데이터 로딩 실패: $err'),
+            error: (err, _) => Text(
+              '데이터 로딩 실패: $err',
+              style: AppTextStyles.body(context, color: context.errorColor),
+            ),
             data: (products) {
               if (_selectedProductId == null && products.isNotEmpty) {
                 _selectedProductId = products.first.id;
               }
 
-              // 💡 현재 선택된 상품이 현금성 자산인지 실시간 확인
               final isCash = _checkIsCashAsset(products);
 
               return Column(
@@ -169,8 +171,8 @@ class _PensionHoldingProductDialogState
                     children: [
                       Text(
                         _isEditing ? '계좌별 보유상품 수정' : '계좌별 상품 등록',
-                        style: const TextStyle(
-                          fontSize: 18,
+                        style: AppTextStyles.titleMedium(
+                          context,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -190,18 +192,26 @@ class _PensionHoldingProductDialogState
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: Colors.blue.shade200),
                     ),
-                    child: const Text(
+                    child: Text(
                       '💡 안내: 이 화면에서는 계좌별 상품의 [활동 여부]와 [최초 매수일]을 설정합니다.\n'
                       '평가액 및 원금 변동은 [월말 연금 입력] 화면에서 관리하세요!',
-                      style: TextStyle(fontSize: 12, color: Colors.blueAccent),
+                      style: AppTextStyles.caption(
+                        context,
+                        color: Colors.blue.shade800,
+                      ).copyWith(height: 1.4),
                     ),
                   ),
                   const SizedBox(height: 16),
 
-                  // 1. 연금 계좌 선택
                   accountsAsync.when(
                     loading: () => const LinearProgressIndicator(),
-                    error: (err, _) => Text('계좌 로딩 실패: $err'),
+                    error: (err, _) => Text(
+                      '계좌 로딩 실패: $err',
+                      style: AppTextStyles.body(
+                        context,
+                        color: context.errorColor,
+                      ),
+                    ),
                     data: (accounts) {
                       final accountNames = accountNamesAsync.value ?? [];
                       final pensionAccounts =
@@ -213,7 +223,10 @@ class _PensionHoldingProductDialogState
                             );
 
                       if (pensionAccounts.isEmpty) {
-                        return const Text('등록된 연금 계좌가 없습니다.');
+                        return Text(
+                          '등록된 연금 계좌가 없습니다.',
+                          style: AppTextStyles.body(context),
+                        );
                       }
 
                       final accountNameMap = {
@@ -252,9 +265,11 @@ class _PensionHoldingProductDialogState
                   ),
                   const SizedBox(height: 16),
 
-                  // 2. 상품 선택 (콤보박스)
                   if (products.isEmpty)
-                    const Text('등록된 연금 보유상품이 없습니다.')
+                    Text(
+                      '등록된 연금 보유상품이 없습니다.',
+                      style: AppTextStyles.body(context),
+                    )
                   else
                     DropdownButtonFormField<String>(
                       initialValue: _selectedProductId,
@@ -275,14 +290,12 @@ class _PensionHoldingProductDialogState
                           }).toList(),
                       onChanged: (val) {
                         setState(() {
-                          _selectedProductId =
-                              val; // 선택 변경 시 setState로 화면 갱신되어 매수일 영역 즉시 토글됨
+                          _selectedProductId = val;
                         });
                       },
                     ),
                   const SizedBox(height: 16),
 
-                  // 💡 3. "현금성자산"이 아닐 때만 최초 매수일 입력 필드 노출
                   if (!isCash) ...[
                     InkWell(
                       onTap: _pickDate,
@@ -308,10 +321,21 @@ class _PensionHoldingProductDialogState
                     const SizedBox(height: 16),
                   ],
 
-                  // 4. 활동 상태 스위치
                   SwitchListTile(
-                    title: const Text('상품 활동 상태'),
-                    subtitle: const Text('현재 운용 중인 상품인 경우 켜기'),
+                    title: Text(
+                      '상품 활동 상태',
+                      style: AppTextStyles.body(
+                        context,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '현재 운용 중인 상품인 경우 켜기',
+                      style: AppTextStyles.caption(
+                        context,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
                     value: _isActive,
                     contentPadding: EdgeInsets.zero,
                     onChanged: (val) {
@@ -322,7 +346,6 @@ class _PensionHoldingProductDialogState
                   ),
                   const SizedBox(height: 24),
 
-                  // 5. 저장 버튼
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -337,7 +360,11 @@ class _PensionHoldingProductDialogState
                       ),
                       child: Text(
                         _isEditing ? '수정하기' : '등록하기',
-                        style: const TextStyle(fontSize: 16),
+                        style: AppTextStyles.titleMedium(
+                          context,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
@@ -48,6 +49,7 @@ class _MonthlyPensionSummaryScreenState
   }
 
   Widget _buildAccountLogoAndName({
+    required BuildContext context,
     required String? logoUrl,
     required String accountName,
   }) {
@@ -76,8 +78,8 @@ class _MonthlyPensionSummaryScreenState
         Flexible(
           child: Text(
             accountName,
-            style: TextStyle(
-              fontSize: 12,
+            style: AppTextStyles.caption(
+              context,
               color: Colors.grey.shade700,
               fontWeight: FontWeight.w500,
             ),
@@ -129,10 +131,20 @@ class _MonthlyPensionSummaryScreenState
       appBar: const MainAppBar(titleText: '연금 월말평가'),
       body: availableMonthsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('데이터를 불러오지 못했습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '데이터를 불러오지 못했습니다: $err',
+            style: AppTextStyles.body(context, color: Colors.red.shade600),
+          ),
+        ),
         data: (months) {
           if (months.isEmpty) {
-            return const Center(child: Text('등록된 연금 데이터가 없습니다.'));
+            return Center(
+              child: Text(
+                '등록된 연금 데이터가 없습니다.',
+                style: AppTextStyles.body(context, color: Colors.grey),
+              ),
+            );
           }
 
           final activeCurrentMonth =
@@ -302,25 +314,8 @@ class _MonthlyPensionSummaryScreenState
                     title: '연금 월말평가',
                     totalBalanceText: grandTotalBalance.round().toWon(),
                     principalText: totalPensionPrincipal.round().toWon(),
-                    profitLossRowWidget: Row(
-                      children: [
-                        totalProfit.round().toSignedPriceText(
-                          isDarkCard: true,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        totalReturnRate.toSignedPercentText(
-                          isDarkCard: true,
-                          withParentheses: true,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
+                    profitLoss: totalProfit.round(),
+                    profitRate: totalReturnRate,
                     detailMetrics: [
                       EvaluationMetric(
                         label: '현금잔액',
@@ -335,15 +330,7 @@ class _MonthlyPensionSummaryScreenState
                         value: totalCumulativeWithdrawal.round().toWon(),
                       ),
                     ],
-                    diffFromLastMonthWidget: summaryDiffFromLastMonth
-                        .round()
-                        .toSignedPriceText(
-                          isDarkCard: true,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                    diffFromLastMonth: summaryDiffFromLastMonth.round(),
                   ),
 
                   const SizedBox(height: 12),
@@ -355,7 +342,6 @@ class _MonthlyPensionSummaryScreenState
                     accountBalanceMap: accountBalanceMap,
                     selectedAccountId: currentDropdownValue,
                     targetMonth: activeCurrentMonth,
-                    onEditPressed: null,
                   ),
 
                   const SizedBox(height: 12),
@@ -367,6 +353,10 @@ class _MonthlyPensionSummaryScreenState
                       child: Center(
                         child: Text(
                           '$activeCurrentMonth에 등록된 연금 월말 데이터가 없습니다.',
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                     )
@@ -449,9 +439,9 @@ class _MonthlyPensionSummaryScreenState
                                 children: [
                                   Text(
                                     displayName,
-                                    style: const TextStyle(
+                                    style: AppTextStyles.titleMedium(
+                                      context,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 15,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -461,6 +451,7 @@ class _MonthlyPensionSummaryScreenState
                                     children: [
                                       Flexible(
                                         child: _buildAccountLogoAndName(
+                                          context: context,
                                           logoUrl: matchedAcc?.logoUrl,
                                           accountName: accountName,
                                         ),
@@ -476,8 +467,8 @@ class _MonthlyPensionSummaryScreenState
                                             alignment: Alignment.centerRight,
                                             child: Text(
                                               '매수일: ${balanceItem.purchaseDate}',
-                                              style: TextStyle(
-                                                fontSize: 12,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.indigo.shade600,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -494,46 +485,46 @@ class _MonthlyPensionSummaryScreenState
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                         Text(
+                                      Text(
                                         '평가액',
-                                        style: TextStyle(
-                                           fontWeight: FontWeight.bold,
-                                          fontSize: 13,
+                                        style: AppTextStyles.body(
+                                          context,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                       JText(
                                         balanceItem.balance.toWon(),
-                                        style: const TextStyle(
+                                        role: JTextRole.number,
+                                        style: AppTextStyles.number(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 13,
                                         ),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 6),
-                                  
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                         Text(
+                                      Text(
                                         '원금',
-                                        style: TextStyle(
-                                         color: Colors.grey.shade700,
-                                          fontSize: 12,
+                                        style: AppTextStyles.caption(
+                                          context,
+                                          color: Colors.grey.shade700,
                                         ),
                                       ),
                                       JText(
                                         balanceItem.principal.toWon(),
-                                        style: TextStyle(
+                                        role: JTextRole.number,
+                                        style: AppTextStyles.number(
+                                          context,
                                           color: Colors.grey.shade700,
-                                          fontSize: 12,
                                         ),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 6),
-
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,
@@ -556,8 +547,9 @@ class _MonthlyPensionSummaryScreenState
                                             alignment: Alignment.centerLeft,
                                             child: JText(
                                               '당월 매도: ${monthlySale.toWon()}',
-                                              style: TextStyle(
-                                                fontSize: 12,
+                                              role: JTextRole.caption,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.teal.shade700,
                                               ),
                                             ),
@@ -570,8 +562,9 @@ class _MonthlyPensionSummaryScreenState
                                             alignment: Alignment.centerRight,
                                             child: JText(
                                               '누적 매도: ${totalSale.toWon()}',
-                                              style: TextStyle(
-                                                fontSize: 12,
+                                              role: JTextRole.caption,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.teal.shade900,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -598,23 +591,26 @@ class _MonthlyPensionSummaryScreenState
                                             children: [
                                               Text(
                                                 '수익률: ',
-                                                style: TextStyle(
-                                                  fontSize: 13,
+                                                style: AppTextStyles.caption(
+                                                  context,
                                                   color: Colors.grey.shade700,
                                                 ),
                                               ),
-                                              returnRate.toSignedPercentText(
-                                                style: const TextStyle(
-                                                  fontSize: 13,
+                                              JText(
+                                                returnRate.toSignedPercent(),
+                                                role: JTextRole.number,
+                                                signedValue: returnRate,
+                                                style: AppTextStyles.number(
+                                                  context,
                                                   fontWeight: FontWeight.bold,
                                                 ),
-                                                withParentheses: false,
                                               ),
                                               const SizedBox(width: 6),
                                               JText(
                                                 '(연환산: ${balanceItem.annualizedReturnRate.toSignedPercent()})',
-                                                style: TextStyle(
-                                                  fontSize: 12,
+                                                role: JTextRole.caption,
+                                                style: AppTextStyles.caption(
+                                                  context,
                                                   color: Colors.grey.shade600,
                                                 ),
                                               ),
@@ -632,19 +628,20 @@ class _MonthlyPensionSummaryScreenState
                                             children: [
                                               Text(
                                                 '전월 대비: ',
-                                                style: TextStyle(
-                                                  fontSize: 12,
+                                                style: AppTextStyles.caption(
+                                                  context,
                                                   color: Colors.grey.shade600,
                                                 ),
                                               ),
-                                              diffFromLastMonth
-                                                  .toSignedPriceText(
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                                  ),
+                                              JText(
+                                                diffFromLastMonth.toSignedWon(),
+                                                role: JTextRole.number,
+                                                signedValue: diffFromLastMonth,
+                                                style: AppTextStyles.number(
+                                                  context,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
                                             ],
                                           ),
                                         ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/date_helper.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
@@ -25,7 +26,6 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
   late TextEditingController _amountController;
   late TextEditingController _dateController;
 
-  // 날짜를 String('yyyy-MM-dd') 형태로 관리
   late String _selectedDateStr;
 
   bool get _isEditing => widget.initialData != null;
@@ -45,8 +45,8 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
 
     _amountController = TextEditingController(text: initialAmountText);
 
-    // 초기 날짜 설정 (데이터가 있으면 해당 값, 없으면 오늘 날짜 'yyyy-MM-dd')
-    if (widget.initialData?.createdAt != null && widget.initialData!.createdAt!.isNotEmpty) {
+    if (widget.initialData?.createdAt != null &&
+        widget.initialData!.createdAt!.isNotEmpty) {
       _selectedDateStr = widget.initialData!.createdAt!;
     } else {
       _selectedDateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
@@ -64,8 +64,8 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
   }
 
   Future<void> _pickDate() async {
-    // 기존 선택된 String을 DateTime으로 변환하여 피커에 전달
-    DateTime initialDateTime = DateTime.tryParse(_selectedDateStr) ?? DateTime.now();
+    DateTime initialDateTime =
+        DateTime.tryParse(_selectedDateStr) ?? DateTime.now();
 
     final picked = await DateHelper.pickDate(
       context,
@@ -101,26 +101,22 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
         await notifier.addInvestment(investment);
       }
 
-      // 💡 비동기 작업 후 안전성 체크 및 팝업 닫기
       if (!mounted) return;
       Navigator.of(context).pop();
 
-      // 💡 공통 스낵바를 통한 성공 메시지 출력
       AppSnackBar.showInfo(
-        context, 
+        context,
         _isEditing ? '투자 내역이 수정되었습니다.' : '투자 내역이 등록되었습니다.',
       );
     } catch (e) {
       if (!mounted) return;
-      
-      // 💡 공통 에러 스낵바 출력
+
       AppSnackBar.showError(context, '저장 실패: $e');
-    } 
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, 20, 20, context.bottomInset + 20),
@@ -136,8 +132,8 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
                 children: [
                   Text(
                     _isEditing ? '투자금 수정' : '투자금 등록',
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -224,7 +220,11 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
                   ),
                   child: Text(
                     _isEditing ? '수정하기' : '등록하기',
-                    style: const TextStyle(fontSize: 16),
+                    style: AppTextStyles.titleMedium(
+                      context,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

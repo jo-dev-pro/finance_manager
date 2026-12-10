@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_dialog.dart';
@@ -46,16 +47,32 @@ class MonthlyBankBalanceScreen extends ConsumerWidget {
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context, yearMonth: targetMonth),
                 icon: const Icon(Icons.playlist_add),
-                label: const Text('월말입력'),
+                label: Text(
+                  '월말입력',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
       body: availableMonthsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('기준월 정보를 불러올 수 없습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '기준월 정보를 불러올 수 없습니다: $err',
+            style: AppTextStyles.body(context, color: context.errorColor),
+          ),
+        ),
         data: (months) {
           if (months.isEmpty) {
-            return const Center(child: Text('등록된 월말 잔액 데이터가 없습니다.'));
+            return Center(
+              child: Text(
+                '등록된 월말 잔액 데이터가 없습니다.',
+                style: AppTextStyles.body(context, color: Colors.grey),
+              ),
+            );
           }
 
           final activeCurrentMonth =
@@ -88,14 +105,24 @@ class MonthlyBankBalanceScreen extends ConsumerWidget {
                   child: balancesAsync.when(
                     loading:
                         () => const Center(child: CircularProgressIndicator()),
-                    error:
-                        (err, stack) =>
-                            Center(child: Text('데이터를 불러오지 못했습니다: $err')),
+                    error: (err, stack) => Center(
+                      child: Text(
+                        '데이터를 불러오지 못했습니다: $err',
+                        style: AppTextStyles.body(
+                          context,
+                          color: context.errorColor,
+                        ),
+                      ),
+                    ),
                     data: (items) {
                       if (items.isEmpty) {
                         return Center(
                           child: Text(
                             '$activeCurrentMonth에 등록된 월말 은행 데이터가 없습니다.',
+                            style: AppTextStyles.body(
+                              context,
+                              color: Colors.grey,
+                            ),
                           ),
                         );
                       }
@@ -160,9 +187,9 @@ class MonthlyBankBalanceScreen extends ConsumerWidget {
                                             Flexible(
                                               child: Text(
                                                 accountName,
-                                                style: const TextStyle(
+                                                style: AppTextStyles.titleMedium(
+                                                  context,
                                                   fontWeight: FontWeight.bold,
-                                                  fontSize: 15,
                                                 ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
@@ -182,11 +209,11 @@ class MonthlyBankBalanceScreen extends ConsumerWidget {
                                               ),
                                               child: Text(
                                                 balanceItem.yearMonth,
-                                                style: TextStyle(
-                                                  fontSize: 11,
+                                                style: AppTextStyles.caption(
+                                                  context,
                                                   color: Colors.grey.shade600,
                                                   fontWeight: FontWeight.bold,
-                                                ),
+                                                ).copyWith(fontSize: 11),
                                                 softWrap: false,
                                               ),
                                             ),
@@ -197,8 +224,9 @@ class MonthlyBankBalanceScreen extends ConsumerWidget {
                                           const SizedBox(height: 4),
                                           JText(
                                             accountNumber,
-                                            style: TextStyle(
-                                              fontSize: 12,
+                                            role: JTextRole.caption,
+                                            style: AppTextStyles.caption(
+                                              context,
                                               color: Colors.grey.shade600,
                                             ),
                                             maxLines: 1,
@@ -214,9 +242,10 @@ class MonthlyBankBalanceScreen extends ConsumerWidget {
                                     children: [
                                       JText(
                                         balanceItem.balance.toWon(),
-                                        style: const TextStyle(
+                                        role: JTextRole.number,
+                                        style: AppTextStyles.number(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 15,
                                         ),
                                       ),
                                       const SizedBox(height: 6),

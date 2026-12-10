@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 extension ResponsiveExtension on BuildContext {
   // 화면 너비와 높이
-  double get screenWidth => MediaQuery.of(this).size.width;
-  double get screenHeight => MediaQuery.of(this).size.height;
+  double get screenWidth => MediaQuery.sizeOf(this).width;
+  double get screenHeight => MediaQuery.sizeOf(this).height;
 
   // 💡 데스크톱 기준 너비 값 설정
   double get desktopWidthSize => 1000;
@@ -13,18 +13,18 @@ extension ResponsiveExtension on BuildContext {
   bool get isMobile => screenWidth < 600;
   bool get isTablet => screenWidth >= 600 && screenWidth < 1000;
   bool get isDesktop => screenWidth >= 1000;
-  
+
   // 💡 윈도우 데스크톱(EXE) 여부 판별
   bool get isWindowsExe =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
-      
+
   // 💡 키보드 및 시스템 하단 인셋 관련 편의 기능 추가
-  double get bottomInset => MediaQuery.of(this).viewInsets.bottom;
+  double get bottomInset => MediaQuery.viewInsetsOf(this).bottom;
   bool get isKeyboardOpen => bottomInset > 0;
 
   // 💡 컬러 및 테마 관련 단축키 (Theme Shortcuts)
   ColorScheme get colorScheme => Theme.of(this).colorScheme;
-  
+
   Color get primaryColor => colorScheme.primary;
   Color get onPrimaryColor => colorScheme.onPrimary;
   Color get surfaceColor => colorScheme.surface;
@@ -34,5 +34,4 @@ extension ResponsiveExtension on BuildContext {
 
   Color get backgroundColor => Colors.grey.shade100;
   Color get borderGreyColor => Colors.grey.shade300;
-  
 }

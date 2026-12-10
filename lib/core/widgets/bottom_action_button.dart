@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../utils/responsive_extension.dart'; // 프로젝트 경로에 맞게 수정
+
+import '../utils/app_text_styles.dart';
+import '../utils/responsive_extension.dart';
 
 class BottomActionButton extends StatelessWidget {
   final String label;
@@ -33,7 +35,13 @@ class BottomActionButton extends StatelessWidget {
                 ),
               ),
               icon: Icon(icon),
-              label: Text(label, style: const TextStyle(fontSize: 16)),
+              label: Text(
+                label,
+                style: AppTextStyles.titleMedium(
+                  context,
+                  color: Colors.white,
+                ),
+              ),
               onPressed: onPressed,
             ),
           ),

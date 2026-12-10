@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../utils/app_text_styles.dart';
+
 class AppSnackBar {
   static final GlobalKey<ScaffoldMessengerState> messengerKey =
       GlobalKey<ScaffoldMessengerState>();
 
   static SnackBar _buildSnackBar({
+    required BuildContext? context,
     required String message,
     required Color backgroundColor,
     required Color textColor,
@@ -12,14 +15,19 @@ class AppSnackBar {
     SnackBarAction? action,
     bool bold = false,
   }) {
+    final style = context != null
+        ? AppTextStyles.body(
+            context,
+            color: textColor,
+            fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+          )
+        : TextStyle(
+            color: textColor,
+            fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+          );
+
     return SnackBar(
-      content: Text(
-        message,
-        style: TextStyle(
-          color: textColor,
-          fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-        ),
-      ),
+      content: Text(message, style: style),
       backgroundColor: backgroundColor,
       behavior: SnackBarBehavior.floating,
       duration: duration,
@@ -43,6 +51,7 @@ class AppSnackBar {
     _showWithMessenger(
       ScaffoldMessenger.of(context),
       _buildSnackBar(
+        context: context,
         message: message,
         backgroundColor: Colors.red.shade700,
         textColor: Colors.white,
@@ -63,6 +72,7 @@ class AppSnackBar {
     _showWithMessenger(
       ScaffoldMessenger.of(context),
       _buildSnackBar(
+        context: context,
         message: message,
         backgroundColor: Colors.amber.shade400,
         textColor: Colors.black87,
@@ -82,6 +92,7 @@ class AppSnackBar {
     _showWithMessenger(
       ScaffoldMessenger.of(context),
       _buildSnackBar(
+        context: context,
         message: message,
         backgroundColor: Colors.grey.shade900,
         textColor: Colors.white,
@@ -95,6 +106,7 @@ class AppSnackBar {
     _showWithMessenger(
       messengerKey.currentState,
       _buildSnackBar(
+        context: null,
         message: message,
         backgroundColor: Colors.amber.shade400,
         textColor: Colors.black87,
@@ -112,6 +124,7 @@ class AppSnackBar {
     _showWithMessenger(
       messengerKey.currentState,
       _buildSnackBar(
+        context: null,
         message: message,
         backgroundColor: Colors.grey.shade900,
         textColor: Colors.white,

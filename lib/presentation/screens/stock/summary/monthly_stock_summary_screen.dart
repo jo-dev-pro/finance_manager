@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/jcomment.dart';
@@ -52,6 +53,7 @@ class _MonthlyStockSummaryScreenState
   }
 
   Widget _buildAccountLogoAndName({
+    required BuildContext context,
     required String? logoUrl,
     required String accountName,
   }) {
@@ -80,8 +82,8 @@ class _MonthlyStockSummaryScreenState
         Flexible(
           child: Text(
             accountName,
-            style: TextStyle(
-              fontSize: 12,
+            style: AppTextStyles.caption(
+              context,
               color: Colors.grey.shade700,
               fontWeight: FontWeight.w500,
             ),
@@ -130,13 +132,23 @@ class _MonthlyStockSummaryScreenState
     final availableMonthsAsync = ref.watch(availableYearMonthsProvider);
 
     return Scaffold(
-      appBar: MainAppBar(titleText: '주식 월말평가'),
+      appBar: const MainAppBar(titleText: '주식 월말평가'),
       body: availableMonthsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('데이터를 불러오지 못했습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '데이터를 불러오지 못했습니다: $err',
+            style: AppTextStyles.body(context, color: Colors.red.shade600),
+          ),
+        ),
         data: (months) {
           if (months.isEmpty) {
-            return const Center(child: Text('등록된 주식 데이터가 없습니다.'));
+            return Center(
+              child: Text(
+                '등록된 주식 데이터가 없습니다.',
+                style: AppTextStyles.body(context, color: Colors.grey),
+              ),
+            );
           }
 
           final activeCurrentMonth =
@@ -391,26 +403,8 @@ class _MonthlyStockSummaryScreenState
                     badgeText: exchangeBadgeText,
                     totalBalanceText: totalBalanceDisplayText,
                     principalText: totalPrincipal.toCurrency(isForeign: false),
-                    profitLossRowWidget: Row(
-                      children: [
-                        totalProfit.toSignedCurrencyText(
-                          isForeign: false,
-                          isDarkCard: true,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        totalReturnRate.toSignedPercentText(
-                          isDarkCard: true,
-                          withParentheses: true,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
+                    profitLoss: totalProfit,
+                    profitRate: totalReturnRate,
                     detailMetrics: [
                       EvaluationMetric(
                         label: '현금잔액',
@@ -427,19 +421,14 @@ class _MonthlyStockSummaryScreenState
                         ),
                       ),
                     ],
-                    diffFromLastMonthWidget: summaryDiffFromLastMonth
-                        .toSignedCurrencyText(
-                          isForeign: false,
-                          isDarkCard: true,
-                          style: TextStyle(
-                            fontSize: context.isMobile ? 13 : 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                    diffFromLastMonth: summaryDiffFromLastMonth,
                   ),
                   JComment(
                     '※ 지니 계좌는 제외',
-                    style: TextStyle(fontSize: 12, color: Colors.red.shade600),
+                    style: AppTextStyles.caption(
+                      context,
+                      color: Colors.red.shade600,
+                    ),
                   ),
 
                   const SizedBox(height: 12),
@@ -451,7 +440,6 @@ class _MonthlyStockSummaryScreenState
                     accountBalanceMap: accountBalanceMap,
                     selectedAccountId: currentDropdownValue,
                     targetMonth: activeCurrentMonth,
-                    onEditPressed: null,
                   ),
 
                   const SizedBox(height: 12),
@@ -463,6 +451,10 @@ class _MonthlyStockSummaryScreenState
                       child: Center(
                         child: Text(
                           '$activeCurrentMonth에 등록된 주식 월말 데이터가 없습니다.',
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                     )
@@ -575,9 +567,9 @@ class _MonthlyStockSummaryScreenState
                                 children: [
                                   Text(
                                     displayName,
-                                    style: const TextStyle(
+                                    style: AppTextStyles.titleMedium(
+                                      context,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 15,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -587,6 +579,7 @@ class _MonthlyStockSummaryScreenState
                                     children: [
                                       Flexible(
                                         child: _buildAccountLogoAndName(
+                                          context: context,
                                           logoUrl: matchedAcc?.logoUrl,
                                           accountName: accountName,
                                         ),
@@ -594,8 +587,9 @@ class _MonthlyStockSummaryScreenState
                                       const SizedBox(width: 8),
                                       JText(
                                         '수량: ${item.quantity.toCommaString()} · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
@@ -608,18 +602,19 @@ class _MonthlyStockSummaryScreenState
                                     children: [
                                       Text(
                                         '평가액',
-                                        style: TextStyle(
+                                        style: AppTextStyles.body(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 13,
                                         ),
                                       ),
                                       JText(
                                         itemBalance.toCurrency(
                                           isForeign: isForeign,
                                         ),
-                                        style: const TextStyle(
+                                        role: JTextRole.number,
+                                        style: AppTextStyles.number(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 13,
                                         ),
                                       ),
                                     ],
@@ -631,17 +626,18 @@ class _MonthlyStockSummaryScreenState
                                     children: [
                                       Text(
                                         '원금',
-                                        style: TextStyle(
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade700,
-                                          fontSize: 12,
                                         ),
                                       ),
                                       JText(
                                         item.principal.toCurrency(
                                           isForeign: isForeign,
                                         ),
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        role: JTextRole.number,
+                                        style: AppTextStyles.number(
+                                          context,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
@@ -654,25 +650,32 @@ class _MonthlyStockSummaryScreenState
                                     children: [
                                       Text(
                                         '손익',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade600,
                                         ),
                                       ),
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          itemProfit.toSignedCurrencyText(
-                                            isForeign: isForeign,
-                                            style: const TextStyle(
-                                              fontSize: 12,
+                                          JText(
+                                            itemProfit.toSignedCurrency(
+                                              isForeign: isForeign,
+                                            ),
+                                            role: JTextRole.number,
+                                            signedValue: itemProfit,
+                                            style: AppTextStyles.number(
+                                              context,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
-                                          itemReturnRate.toSignedPercentText(
-                                            withParentheses: true,
-                                            style: const TextStyle(
-                                              fontSize: 12,
+                                          const SizedBox(width: 4),
+                                          JText(
+                                            ' (${itemReturnRate.toSignedPercent()})',
+                                            role: JTextRole.caption,
+                                            signedValue: itemReturnRate,
+                                            style: AppTextStyles.caption(
+                                              context,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
@@ -681,24 +684,24 @@ class _MonthlyStockSummaryScreenState
                                     ],
                                   ),
                                   const SizedBox(height: 6),
-
                                   JText(
                                     '당월 인출: ${item.monthlyWithdrawal.toCurrency(isForeign: isForeign)}',
-                                    style: TextStyle(
-                                      fontSize: 12,
+                                    role: JTextRole.caption,
+                                    style: AppTextStyles.caption(
+                                      context,
                                       color: Colors.grey.shade700,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
                                   JText(
                                     '누적 인출: ${item.totalWithdrawal.toCurrency(isForeign: isForeign)}',
-                                    style: TextStyle(
-                                      fontSize: 12,
+                                    role: JTextRole.caption,
+                                    style: AppTextStyles.caption(
+                                      context,
                                       color: Colors.grey.shade700,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
-
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,
@@ -717,15 +720,17 @@ class _MonthlyStockSummaryScreenState
                                       children: [
                                         JText(
                                           '당월 배당: ${item.monthlyPayout.toCurrency(isForeign: isForeign)}',
-                                          style: TextStyle(
-                                            fontSize: 12,
+                                          role: JTextRole.caption,
+                                          style: AppTextStyles.caption(
+                                            context,
                                             color: Colors.teal.shade700,
                                           ),
                                         ),
                                         JText(
                                           '누적 배당: ${item.totalPayout.toCurrency(isForeign: isForeign)}',
-                                          style: TextStyle(
-                                            fontSize: 12,
+                                          role: JTextRole.caption,
+                                          style: AppTextStyles.caption(
+                                            context,
                                             color: Colors.teal.shade900,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -742,15 +747,19 @@ class _MonthlyStockSummaryScreenState
                                     children: [
                                       Text(
                                         '전월 대비: ',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade600,
                                         ),
                                       ),
-                                      diffFromLastMonth.toSignedCurrencyText(
-                                        isForeign: isForeign,
-                                        style: const TextStyle(
-                                          fontSize: 12,
+                                      JText(
+                                        diffFromLastMonth.toSignedCurrency(
+                                          isForeign: isForeign,
+                                        ),
+                                        role: JTextRole.number,
+                                        signedValue: diffFromLastMonth,
+                                        style: AppTextStyles.number(
+                                          context,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),

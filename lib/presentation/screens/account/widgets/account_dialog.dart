@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../models/account/account.dart';
@@ -146,6 +147,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
       AppSnackBar.showError(context, '저장 실패: $e');
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final existingLogoUrl = widget.initialAccount?.logoUrl;
@@ -167,8 +169,8 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                 children: [
                   Text(
                     _isEditing ? '계좌 수정' : '계좌 등록',
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -210,10 +212,10 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                                 const SizedBox(height: 4),
                                 Text(
                                   '로고 선택',
-                                  style: TextStyle(
-                                    fontSize: 10,
+                                  style: AppTextStyles.caption(
+                                    context,
                                     color: Colors.grey[800],
-                                  ),
+                                  ).copyWith(fontSize: 10),
                                 ),
                               ],
                             )
@@ -360,7 +362,11 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                   ),
                   child: Text(
                     _isEditing ? '수정하기' : '등록하기',
-                    style: const TextStyle(fontSize: 16),
+                    style: AppTextStyles.titleMedium(
+                      context,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

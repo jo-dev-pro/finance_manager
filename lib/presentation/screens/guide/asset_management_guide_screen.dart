@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/main_appbar.dart';
 import '../../../core/widgets/main_constrainedbox.dart';
@@ -9,6 +10,11 @@ class AssetManagementGuideScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tabLabelStyle = AppTextStyles.caption(
+      context,
+      fontWeight: FontWeight.bold,
+    ).copyWith(fontSize: 12);
+
     return DefaultTabController(
       length: 4,
       child: Scaffold(
@@ -23,11 +29,10 @@ class AssetManagementGuideScreen extends StatelessWidget {
               labelColor: context.primaryColor,
               unselectedLabelColor: Colors.grey,
               labelPadding: const EdgeInsets.symmetric(horizontal: 8),
-              labelStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
+              labelStyle: tabLabelStyle,
+              unselectedLabelStyle: tabLabelStyle.copyWith(
+                fontWeight: FontWeight.normal,
               ),
-              unselectedLabelStyle: const TextStyle(fontSize: 12),
               tabs: const [
                 Tab(
                   iconMargin: EdgeInsets.only(bottom: 2),
@@ -53,9 +58,8 @@ class AssetManagementGuideScreen extends StatelessWidget {
             ),
           ),
         ),
-
-        body: MainConstrainedBox(
-          child: const TabBarView(
+        body: const MainConstrainedBox(
+          child: TabBarView(
             children: [
               _OverviewGuideTab(),
               _BankGuideTab(),
@@ -77,18 +81,20 @@ class _OverviewGuideTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       children: [
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         _buildSectionCard(
+          context: context,
           title: '📌 자산 관리 시스템 개요',
           color: context.primaryColor,
-          child: const Text(
+          child: Text(
             '본 앱은 은행(현금), 연금, 주식 3가지 자산 영역을 매월 말 스냅샷(기준년월) 기반으로 추적하고 관리합니다.\n\n'
             '동일한 달에 데이터를 다시 저장하더라도 덮어쓰기(Merge) 방식으로 최신 상태가 유지되며, 전월 데이터를 자동으로 불러와 편리하게 입력·수정할 수 있습니다.',
-            style: TextStyle(fontSize: 14, height: 1.55),
+            style: AppTextStyles.body(context).copyWith(height: 1.55),
           ),
         ),
         const SizedBox(height: 16),
         _buildSectionCard(
+          context: context,
           title: '🗂️ Firestore DB 컬렉션 및 ID 규칙',
           color: Colors.indigo,
           child: Column(
@@ -150,8 +156,9 @@ class _BankGuideTab extends StatelessWidget {
 
     return ListView(
       children: [
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         _buildSectionCard(
+          context: context,
           title: '🏦 은행 계좌 관리 가이드',
           color: accent,
           child: Column(
@@ -194,8 +201,9 @@ class _PensionGuideTab extends StatelessWidget {
 
     return ListView(
       children: [
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         _buildSectionCard(
+          context: context,
           title: '🛡️ 연금 계좌 관리 가이드',
           color: accent,
           child: Column(
@@ -272,8 +280,9 @@ class _StockGuideTab extends StatelessWidget {
 
     return ListView(
       children: [
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         _buildSectionCard(
+          context: context,
           title: '📈 주식 계좌 관리 가이드',
           color: accent,
           child: Column(
@@ -327,6 +336,7 @@ class _StockGuideTab extends StatelessWidget {
 // -----------------------------------------------------------------------------
 
 Widget _buildSectionCard({
+  required BuildContext context,
   required String title,
   required Color color,
   required Widget child,
@@ -340,10 +350,10 @@ Widget _buildSectionCard({
         children: [
           Text(
             title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+            style: AppTextStyles.titleMedium(
+              context,
               color: color,
+              fontWeight: FontWeight.bold,
             ),
           ),
           const Divider(height: 18),
@@ -378,17 +388,22 @@ class _RuleItem extends StatelessWidget {
         children: [
           Text(
             domain,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            style: AppTextStyles.body(
+              context,
+              fontWeight: FontWeight.bold,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 8),
-
           Row(
             children: [
               Text(
                 '• 컬렉션 ID : ',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                style: AppTextStyles.caption(
+                  context,
+                  color: Colors.grey.shade700,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -399,11 +414,11 @@ class _RuleItem extends StatelessWidget {
                 ),
                 child: Text(
                   rule,
-                  style: TextStyle(
-                    fontSize: 11,
+                  style: AppTextStyles.caption(
+                    context,
                     color: accentColor,
                     fontWeight: FontWeight.bold,
-                  ),
+                  ).copyWith(fontSize: 11),
                   maxLines: 1,
                   softWrap: false,
                 ),
@@ -411,16 +426,20 @@ class _RuleItem extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 2),
-
           Text(
             '• 컬렉션: $collection',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+            style: AppTextStyles.caption(
+              context,
+              color: Colors.grey.shade700,
+            ),
           ),
           const SizedBox(height: 2),
-
           Text(
             '• 설명: $desc',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            style: AppTextStyles.caption(
+              context,
+              color: Colors.grey.shade600,
+            ),
           ),
         ],
       ),
@@ -458,10 +477,10 @@ class _GuideStepItem extends StatelessWidget {
             ),
             child: Text(
               step,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
+              style: AppTextStyles.caption(
+                context,
                 color: accentColor,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -472,19 +491,18 @@ class _GuideStepItem extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: AppTextStyles.body(
+                    context,
                     fontWeight: FontWeight.bold,
-                    fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   content,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: AppTextStyles.caption(
+                    context,
                     color: Colors.grey.shade700,
-                    height: 1.45,
-                  ),
+                  ).copyWith(height: 1.45),
                 ),
               ],
             ),

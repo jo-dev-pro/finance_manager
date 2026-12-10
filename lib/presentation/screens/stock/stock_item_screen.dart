@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -47,31 +48,40 @@ class StockItemScreen extends ConsumerWidget {
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context),
                 icon: const Icon(Icons.add),
-                label: const Text('등록'),
+                label: Text(
+                  '등록',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
-
       body: stockItemsState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('데이터를 불러오는 중 오류가 발생했습니다:\n$e')),
+        error: (e, st) => Center(
+          child: Text(
+            '데이터를 불러오는 중 오류가 발생했습니다:\n$e',
+            style: AppTextStyles.body(context, color: Colors.red.shade600),
+          ),
+        ),
         data: (items) {
           return MainConstrainedBox(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-
                 Expanded(
                   child:
                       items.isEmpty
-                          ? const Center(
+                          ? Center(
                             child: Text(
                               '등록된 종목명이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: AppTextStyles.titleMedium(
+                                context,
                                 color: Colors.grey,
-                                fontSize: 16,
                               ),
                             ),
                           )
@@ -92,7 +102,6 @@ class StockItemScreen extends ConsumerWidget {
                                   ),
                                   child: Row(
                                     children: [
-                                      // 💡 시장 구분 뱃지 (고정 폭으로 첫 글자 세로 정렬 통일)
                                       Container(
                                         width: 44,
                                         alignment: Alignment.center,
@@ -111,16 +120,14 @@ class StockItemScreen extends ConsumerWidget {
                                           maxLines: 1,
                                           softWrap: false,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
+                                          style: AppTextStyles.caption(
+                                            context,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.blue.shade800,
-                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(width: 12),
-
-                                      // 💡 종목 정보 (itemName, stockCode, otherName 반영)
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -128,25 +135,23 @@ class StockItemScreen extends ConsumerWidget {
                                           children: [
                                             Text(
                                               item.itemName,
-                                              style: const TextStyle(
+                                              style: AppTextStyles.titleMedium(
+                                                context,
                                                 fontWeight: FontWeight.bold,
-                                                fontSize: 16,
-                                              ),
+                                              ).copyWith(fontSize: 16),
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
                                               '코드: ${item.stockCode}${item.otherName.isNotEmpty ? ' • ${item.otherName}' : ''}',
-                                              style: TextStyle(
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.grey.shade600,
-                                                fontSize: 12,
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
                                       const SizedBox(width: 16),
-
-                                      // 수정 & 삭제 버튼
                                       EditDeleteButtons(
                                         onEdit:
                                             () => _showDialog(

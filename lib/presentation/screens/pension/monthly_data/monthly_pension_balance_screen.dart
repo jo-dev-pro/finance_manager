@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/edit_delete_button.dart';
@@ -53,16 +54,32 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context, yearMonth: targetMonth),
                 icon: const Icon(Icons.playlist_add),
-                label: const Text('월말입력'),
+                label: Text(
+                  '월말입력',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
       body: availableMonthsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('데이터를 불러오지 못했습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '데이터를 불러오지 못했습니다: $err',
+            style: AppTextStyles.body(context, color: Colors.red.shade600),
+          ),
+        ),
         data: (months) {
           if (months.isEmpty) {
-            return const Center(child: Text('등록된 연금 데이터가 없습니다.'));
+            return Center(
+              child: Text(
+                '등록된 연금 데이터가 없습니다.',
+                style: AppTextStyles.body(context, color: Colors.grey),
+              ),
+            );
           }
 
           final activeCurrentMonth =
@@ -140,16 +157,20 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
                             )
                             .setFilter(val),
                   ),
-              
+
                   const SizedBox(height: 12),
                   const SectionTitle('등록된 월말 입력 내역'),
-              
+
                   if (filteredItems.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 40),
                       child: Center(
                         child: Text(
                           '$activeCurrentMonth에 조건에 해당하는 월말 데이터가 없습니다.',
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                     )
@@ -160,19 +181,19 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
                       itemCount: filteredItems.length,
                       itemBuilder: (context, index) {
                         final balanceItem = filteredItems[index];
-              
+
                         final matchedAcc = accountMap[balanceItem.accountId];
                         final nameObj =
                             matchedAcc != null
                                 ? accountNameMap[matchedAcc.accountNameId]
                                 : null;
                         final accountName = nameObj?.accountName ?? '연금계좌';
-              
+
                         final String displayName =
                             productMap[balanceItem.productId] ?? '알 수 없는 상품';
-              
+
                         final logoUrl = matchedAcc?.logoUrl;
-              
+
                         return Card(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -188,9 +209,9 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
                                     children: [
                                       Text(
                                         displayName,
-                                        style: const TextStyle(
+                                        style: AppTextStyles.titleMedium(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 15,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -225,8 +246,8 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
                                           Flexible(
                                             child: Text(
                                               accountName,
-                                              style: TextStyle(
-                                                fontSize: 12,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.grey.shade600,
                                               ),
                                               maxLines: 1,
@@ -244,9 +265,10 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
                                   children: [
                                     JText(
                                       balanceItem.balance.toWon(),
-                                      style: const TextStyle(
+                                      role: JTextRole.number,
+                                      style: AppTextStyles.number(
+                                        context,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 15,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
@@ -311,12 +333,24 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
       context: context,
       builder:
           (dialogContext) => AlertDialog(
-            title: const Text('삭제 확인'),
-            content: Text('$displayName의 ${item.yearMonth} 월말 데이터를 삭제하시겠습니까?'),
+            title: Text(
+              '삭제 확인',
+              style: AppTextStyles.titleMedium(
+                dialogContext,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            content: Text(
+              '$displayName의 ${item.yearMonth} 월말 데이터를 삭제하시겠습니까?',
+              style: AppTextStyles.body(dialogContext),
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('취소'),
+                child: Text(
+                  '취소',
+                  style: AppTextStyles.body(dialogContext),
+                ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -332,7 +366,14 @@ class MonthlyPensionBalanceScreen extends ConsumerWidget {
                   }
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 },
-                child: const Text('삭제', style: TextStyle(color: Colors.white)),
+                child: Text(
+                  '삭제',
+                  style: AppTextStyles.body(
+                    dialogContext,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/utils/app_text_styles.dart';
 import '../../../../../core/utils/number_formatter.dart';
 import '../../../../../core/widgets/jtext.dart';
 import '../../../../../core/widgets/monthly_return_rate_chart_dialog.dart';
@@ -10,19 +11,12 @@ import '../../../../../models/monthly_data/monthly_pension_account_balance.dart'
 import '../../../../../providers/monthly_data/monthly_pension_account_balance_provider.dart';
 import '../../../../../providers/monthly_data/monthly_pension_balance_provider.dart';
 
-// 계좌별 현금 및 자금요약
 class MonthlyPensionAccountSummaryList extends ConsumerWidget {
   final List<dynamic> pensionAccounts;
   final Map<String?, AccountName?> accountNameMap;
   final Map<String, MonthlyPensionAccountBalance> accountBalanceMap;
   final String? selectedAccountId;
   final String targetMonth;
-  final Function(
-    String accId,
-    String displayName,
-    MonthlyPensionAccountBalance? currentBal,
-  )?
-  onEditPressed;
 
   const MonthlyPensionAccountSummaryList({
     super.key,
@@ -31,7 +25,6 @@ class MonthlyPensionAccountSummaryList extends ConsumerWidget {
     required this.accountBalanceMap,
     required this.selectedAccountId,
     required this.targetMonth,
-    this.onEditPressed,
   });
 
   Widget _buildAccountLogo(String? logoUrl, {double size = 18}) {
@@ -62,9 +55,9 @@ class MonthlyPensionAccountSummaryList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (pensionAccounts.isEmpty) {
-      return const Text(
+      return Text(
         '등록된 연금 계좌가 없습니다.',
-        style: TextStyle(color: Colors.grey),
+        style: AppTextStyles.body(context, color: Colors.grey),
       );
     }
 
@@ -74,9 +67,9 @@ class MonthlyPensionAccountSummaryList extends ConsumerWidget {
             : pensionAccounts.where((a) => a.id == selectedAccountId).toList();
 
     if (displayAccounts.isEmpty) {
-      return const Text(
+      return Text(
         '해당 계좌 정보가 없습니다.',
-        style: TextStyle(color: Colors.grey),
+        style: AppTextStyles.body(context, color: Colors.grey),
       );
     }
 
@@ -101,7 +94,6 @@ class MonthlyPensionAccountSummaryList extends ConsumerWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap:
                 accId.isEmpty
@@ -168,9 +160,9 @@ class MonthlyPensionAccountSummaryList extends ConsumerWidget {
                             Flexible(
                               child: Text(
                                 accName,
-                                style: const TextStyle(
+                                style: AppTextStyles.body(
+                                  context,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 14,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -178,59 +170,41 @@ class MonthlyPensionAccountSummaryList extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                        const SizedBox(height: 8),
+                        JText(
+                          '현금: ${cash.toWon()}',
+                          role: JTextRole.caption,
+                          style: AppTextStyles.caption(
+                            context,
+                            color: Colors.grey.shade700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
                           children: [
                             JText(
-                              '현금: ${cash.toWon()}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey.shade700,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '|',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey.shade400,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            JText(
                               '당월 인출: ${monthlyWith.toWon()}',
-                              style: TextStyle(
-                                fontSize: 12,
+                              role: JTextRole.caption,
+                              style: AppTextStyles.caption(
+                                context,
                                 color: Colors.grey.shade700,
                               ),
                             ),
                             const SizedBox(width: 8),
                             JText(
                               '(누적: ${totalWith.toWon()})',
-                              style: TextStyle(
-                                fontSize: 11,
+                              role: JTextRole.caption,
+                              style: AppTextStyles.caption(
+                                context,
                                 color: Colors.indigo.shade600,
                                 fontWeight: FontWeight.bold,
-                              ),
+                              ).copyWith(fontSize: 11),
                             ),
                           ],
                         ),
                       ],
                     ),
                   ),
-                  if (onEditPressed != null)
-                    IconButton(
-                      icon: const Icon(
-                        Icons.edit,
-                        size: 18,
-                        color: Colors.indigo,
-                      ),
-                      onPressed:
-                          () => onEditPressed!(accId, accName, accBalanceData),
-                    ),
                 ],
               ),
             ),

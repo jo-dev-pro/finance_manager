@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/monthly_data/monthly_pension_account_balance_provider.dart';
@@ -63,7 +64,6 @@ class _PensionReturnRateChartState
     final accounts = ref.watch(accountProvider).value ?? [];
     final accountNames = ref.watch(accountNameProvider).value ?? [];
 
-    // 현재 선택 월 기준 계좌 ID 목록 추출
     final accountIdSet = <String>{
       for (var item in currentBalances) item.accountId,
       for (var ab in currentAccountBalances) ab.accountId,
@@ -74,7 +74,6 @@ class _PensionReturnRateChartState
     final accountNameMap = {for (var an in accountNames) an.id: an};
     final accountMap = {for (var a in accounts) a.id!: a};
 
-    // 월별 계좌 데이터 맵 캐싱 (연월 -> 계좌리스트)
     final monthlyAccountBalanceMap = {
       for (var ym in sortedMonths)
         ym: ref.watch(monthlyPensionAccountBalanceProvider(ym)).value ?? [],
@@ -92,6 +91,12 @@ class _PensionReturnRateChartState
 
     final seriesLogoUrls =
         accountIds.map((accId) => accountMap[accId]?.logoUrl).toList();
+
+    final axisTextStyle = AppTextStyles.caption(
+      context,
+      color: Colors.grey,
+      fontWeight: FontWeight.w500,
+    ).copyWith(fontSize: 11);
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -127,8 +132,8 @@ class _PensionReturnRateChartState
                         const SizedBox(width: 4),
                         Text(
                           name,
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style: AppTextStyles.caption(
+                            context,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
                           ),
@@ -209,11 +214,7 @@ class _PensionReturnRateChartState
                                 getTitlesWidget: (value, meta) {
                                   return Text(
                                     '${value.toInt()}%',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                    style: axisTextStyle,
                                   );
                                 },
                               ),
@@ -241,9 +242,8 @@ class _PensionReturnRateChartState
                                       padding: const EdgeInsets.only(top: 8.0),
                                       child: Text(
                                         sortedMonths[idx],
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.grey,
+                                        style: axisTextStyle.copyWith(
+                                          fontWeight: FontWeight.normal,
                                         ),
                                       ),
                                     );
@@ -284,7 +284,6 @@ class _PensionReturnRateChartState
                                           accBalObj?.cashBalance ?? 0.0;
                                       final withdrawal =
                                           accBalObj?.totalWithdrawal ?? 0.0;
-                                      // 월말 계좌 기준 원금 우선 사용, 없으면 상품 원금 합산
                                       final totalPrin =
                                           accBalObj != null &&
                                                   accBalObj.principal > 0
@@ -374,17 +373,17 @@ class _PensionReturnRateChartState
                                             const SizedBox(width: 6),
                                             Text(
                                               '$accName ',
-                                              style: const TextStyle(
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.white,
-                                                fontSize: 12,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                             Text(
                                               rateText,
-                                              style: const TextStyle(
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.white,
-                                                fontSize: 12,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),

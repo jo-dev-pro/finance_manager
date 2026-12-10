@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../core/utils/app_text_styles.dart';
 import '../../../../../core/utils/number_formatter.dart';
 import '../../../../../core/utils/responsive_extension.dart';
 import '../../../../../core/utils/toss_direct_api_service.dart';
@@ -555,8 +556,8 @@ class _MonthlyStockBalanceDialogState
                 children: [
                   Text(
                     _isEditing ? '월말내용 수정' : '월말내용 등록',
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -600,7 +601,10 @@ class _MonthlyStockBalanceDialogState
 
               accountsAsync.when(
                 loading: () => const LinearProgressIndicator(),
-                error: (err, _) => Text('계좌 로딩 실패: $err'),
+                error: (err, _) => Text(
+                  '계좌 로딩 실패: $err',
+                  style: AppTextStyles.body(context, color: Colors.red.shade600),
+                ),
                 data: (accounts) {
                   final accountNames = accountNamesAsync.value ?? [];
                   final accountNameMap = {
@@ -621,11 +625,11 @@ class _MonthlyStockBalanceDialogState
                               .toList();
 
                   if (stockAccounts.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
                         '등록된 주식 계좌가 없습니다. 계좌 관리에서 주식 계좌를 먼저 추가해 주세요.',
-                        style: TextStyle(color: Colors.red),
+                        style: AppTextStyles.body(context, color: Colors.red),
                       ),
                     );
                   }
@@ -670,7 +674,13 @@ class _MonthlyStockBalanceDialogState
                         () => const Center(
                           child: CircularProgressIndicator(),
                         ),
-                    error: (err, _) => Text('보유 종목 로딩 실패: $err'),
+                    error: (err, _) => Text(
+                      '보유 종목 로딩 실패: $err',
+                      style: AppTextStyles.body(
+                        context,
+                        color: Colors.red.shade600,
+                      ),
+                    ),
                     data: (holdingItems) {
                       final stockItems = stockItemsAsync.value ?? [];
                       final stockMap = {
@@ -759,7 +769,10 @@ class _MonthlyStockBalanceDialogState
                                       nameObj?.accountName ?? '계좌';
                                   return DropdownMenuItem(
                                     value: acc.id,
-                                    child: Text('$institution - $nameDisplay'),
+                                    child: Text(
+                                      '$institution - $nameDisplay',
+                                      style: AppTextStyles.body(context),
+                                    ),
                                   );
                                 }).toList(),
                             onChanged:
@@ -794,9 +807,9 @@ class _MonthlyStockBalanceDialogState
                                       const SizedBox(width: 6),
                                       Text(
                                         '계좌 공통 현금, 환율 및 자금 관리',
-                                        style: TextStyle(
+                                        style: AppTextStyles.body(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 14,
                                           color: Colors.indigo.shade900,
                                         ),
                                       ),
@@ -881,9 +894,12 @@ class _MonthlyStockBalanceDialogState
                           const SizedBox(height: 16),
 
                           if (groupedItems.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 20),
-                              child: Text('해당 계좌에 등록된 보유 종목이 없습니다.'),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: Text(
+                                '해당 계좌에 등록된 보유 종목이 없습니다.',
+                                style: AppTextStyles.body(context),
+                              ),
                             )
                           else
                             Column(
@@ -917,6 +933,11 @@ class _MonthlyStockBalanceDialogState
                                       _isAllLoading
                                           ? '전체 조회 중...'
                                           : '전체 종목 시세 및 환율 일괄 조회',
+                                      style: AppTextStyles.body(
+                                        context,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.indigo.shade600,
@@ -993,11 +1014,12 @@ class _MonthlyStockBalanceDialogState
                                                 Expanded(
                                                   child: Text(
                                                     stockName,
-                                                    style: const TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 15,
-                                                    ),
+                                                    style:
+                                                        AppTextStyles.titleMedium(
+                                                          context,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ).copyWith(fontSize: 15),
                                                     maxLines: 1,
                                                     overflow:
                                                         TextOverflow.ellipsis,
@@ -1031,11 +1053,14 @@ class _MonthlyStockBalanceDialogState
                                                                 .cloud_download,
                                                             size: 14,
                                                           ),
-                                                  label: const Text(
+                                                  label: Text(
                                                     '시세조회',
-                                                    style: TextStyle(
-                                                      fontSize: 11,
-                                                    ),
+                                                    style:
+                                                        AppTextStyles.caption(
+                                                          context,
+                                                        ).copyWith(
+                                                          fontSize: 11,
+                                                        ),
                                                   ),
                                                   style: OutlinedButton.styleFrom(
                                                     padding:
@@ -1068,27 +1093,33 @@ class _MonthlyStockBalanceDialogState
                                                     children: [
                                                       Text(
                                                         '누적투자금: ${formatSummaryAmount(groupItem.principal)}',
-                                                        style: const TextStyle(
-                                                          fontSize: 11,
-                                                          color: Colors.grey,
-                                                        ),
+                                                        style:
+                                                            AppTextStyles.caption(
+                                                              context,
+                                                              color: Colors.grey,
+                                                            ).copyWith(
+                                                              fontSize: 11,
+                                                            ),
                                                       ),
                                                       Text(
                                                         '누적배당금: ${formatSummaryAmount(groupItem.totalPayout)}',
-                                                        style: const TextStyle(
-                                                          fontSize: 11,
-                                                          color: Colors.grey,
-                                                        ),
+                                                        style:
+                                                            AppTextStyles.caption(
+                                                              context,
+                                                              color: Colors.grey,
+                                                            ).copyWith(
+                                                              fontSize: 11,
+                                                            ),
                                                       ),
                                                     ],
                                                   ),
                                                   const SizedBox(height: 2),
                                                   Text(
                                                     '누적매도액: ${formatSummaryAmount(groupItem.totalWithdrawal)}',
-                                                    style: const TextStyle(
-                                                      fontSize: 11,
+                                                    style: AppTextStyles.caption(
+                                                      context,
                                                       color: Colors.grey,
-                                                    ),
+                                                    ).copyWith(fontSize: 11),
                                                   ),
                                                 ],
                                               ),
@@ -1172,11 +1203,11 @@ class _MonthlyStockBalanceDialogState
                                               alignment: Alignment.centerRight,
                                               child: Text(
                                                 '산출 평가액: ${formatSummaryAmount(calcBalance)}',
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                  color: Colors.indigo.shade700,
+                                                style: AppTextStyles.number(
+                                                  context,
                                                   fontWeight: FontWeight.bold,
-                                                ),
+                                                  color: Colors.indigo.shade700,
+                                                ).copyWith(fontSize: 13),
                                               ),
                                             ),
                                             if (isZeroWithoutSale) ...[
@@ -1187,9 +1218,11 @@ class _MonthlyStockBalanceDialogState
                                                 controlAffinity:
                                                     ListTileControlAffinity
                                                         .leading,
-                                                title: const Text(
+                                                title: Text(
                                                   '해지 처리 (다음 달부터 입력 목록에서 제외)',
-                                                  style: TextStyle(fontSize: 12),
+                                                  style: AppTextStyles.caption(
+                                                    context,
+                                                  ),
                                                 ),
                                                 value:
                                                     _terminateCheckedMap[key] ??
@@ -1232,7 +1265,11 @@ class _MonthlyStockBalanceDialogState
                   ),
                   child: Text(
                     _isEditing ? '수정하기' : '저장하기',
-                    style: const TextStyle(fontSize: 16),
+                    style: AppTextStyles.titleMedium(
+                      context,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

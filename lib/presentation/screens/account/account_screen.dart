@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -33,18 +34,33 @@ class AccountScreen extends ConsumerWidget {
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context, ref, null),
                 icon: const Icon(Icons.add),
-                label: const Text('등록'),
+                label: Text(
+                  '등록',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
       body: accountsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('계좌를 불러오지 못했습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '계좌를 불러오지 못했습니다: $err',
+            style: AppTextStyles.body(context, color: context.errorColor),
+          ),
+        ),
         data: (accounts) {
           return accountNamesAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error:
-                (err, stack) => Center(child: Text('계좌 명칭을 불러오지 못했습니다: $err')),
+            error: (err, stack) => Center(
+              child: Text(
+                '계좌 명칭을 불러오지 못했습니다: $err',
+                style: AppTextStyles.body(context, color: context.errorColor),
+              ),
+            ),
             data: (accountNames) {
               final accountNameMap = {for (var an in accountNames) an.id: an};
 
@@ -56,13 +72,13 @@ class AccountScreen extends ConsumerWidget {
                     Expanded(
                       child:
                           accounts.isEmpty
-                              ? const Center(
+                              ? Center(
                                 child: Text(
                                   '등록된 계좌 내역이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: AppTextStyles.body(
+                                    context,
                                     color: Colors.grey,
-                                    fontSize: 16,
                                   ),
                                 ),
                               )
@@ -115,14 +131,13 @@ class AccountScreen extends ConsumerWidget {
                                       ),
                                       title: Text(
                                         accountName,
-                                        style: const TextStyle(
+                                        style: AppTextStyles.titleMedium(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 15,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
-
                                       subtitle: Padding(
                                         padding: const EdgeInsets.only(top: 6),
                                         child: Row(
@@ -164,8 +179,8 @@ class AccountScreen extends ConsumerWidget {
                                                   ),
                                                   child: Text(
                                                     currencyLabel,
-                                                    style: TextStyle(
-                                                      fontSize: 11,
+                                                    style: AppTextStyles.caption(
+                                                      context,
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       color:
@@ -176,19 +191,18 @@ class AccountScreen extends ConsumerWidget {
                                                               : Colors
                                                                   .blue
                                                                   .shade800,
-                                                    ),
+                                                    ).copyWith(fontSize: 11),
                                                     maxLines: 1,
                                                     softWrap: false,
                                                   ),
                                                 ),
                                               ),
                                             ),
-                                            SizedBox(width: 5),
-
+                                            const SizedBox(width: 5),
                                             Text(
                                               '상태: $status',
-                                              style: TextStyle(
-                                                fontSize: 13,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color:
                                                     status == '활동'
                                                         ? Colors.green.shade700

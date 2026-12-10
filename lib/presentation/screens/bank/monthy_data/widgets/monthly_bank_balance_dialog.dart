@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../core/utils/app_text_styles.dart';
 import '../../../../../core/utils/number_formatter.dart';
 import '../../../../../core/utils/responsive_extension.dart';
 import '../../../../../core/widgets/app_snackbar.dart';
@@ -95,8 +96,8 @@ class _MonthlyBankBalanceDialogState
                     _isEditing
                         ? '${widget.accountNameText ?? '은행계좌'} 월말내용 수정'
                         : '월말내용 등록',
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -134,9 +135,9 @@ class _MonthlyBankBalanceDialogState
               const SizedBox(height: 20),
               Text(
                 _isEditing ? '수정할 월말 잔액' : '은행 계좌별 월말 잔액',
-                style: const TextStyle(
+                style: AppTextStyles.titleMedium(
+                  context,
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
                 ),
               ),
               const SizedBox(height: 10),
@@ -148,7 +149,10 @@ class _MonthlyBankBalanceDialogState
                         child: CircularProgressIndicator(),
                       ),
                     ),
-                error: (err, stack) => Text('계좌 목록 불러오기 실패: $err'),
+                error: (err, stack) => Text(
+                  '계좌 목록 불러오기 실패: $err',
+                  style: AppTextStyles.body(context, color: context.errorColor),
+                ),
                 data: (accounts) {
                   final bankAccounts =
                       _isEditing
@@ -164,9 +168,12 @@ class _MonthlyBankBalanceDialogState
                               .toList();
 
                   if (bankAccounts.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
-                      child: Text('입력 가능한 활동 은행 계좌가 없습니다.'),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: Text(
+                        '입력 가능한 활동 은행 계좌가 없습니다.',
+                        style: AppTextStyles.body(context),
+                      ),
                     );
                   }
 
@@ -257,7 +264,11 @@ class _MonthlyBankBalanceDialogState
                   ),
                   child: Text(
                     _isEditing ? '수정하기' : '전체 저장',
-                    style: const TextStyle(fontSize: 16),
+                    style: AppTextStyles.titleMedium(
+                      context,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

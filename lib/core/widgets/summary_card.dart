@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../utils/number_formatter.dart';
+import '../utils/responsive_extension.dart';
 import 'jtext.dart';
 
-// 각 탭별 상단의 요약 카드 (모바일/데스크톱 반응형 대응)
+// 각 탭별 상단의 요약 카드 (모바일/태블릿/데스크톱 반응형 대응)
 class SummaryCard extends StatelessWidget {
   final String title;
   final String mainAmountText;
   final String? principalText;
-  final Widget? profitLossWidget;
-  final List<Widget>? subInfoWidgets;
-  final Widget? diffFromLastMonthWidget;
+
+  // 숫자 값 전달 (위젯 대신 값 기반으로 처리)
+  final num? profitLoss;
+  final num? profitRate;
+  final num? diffFromLastMonth;
+  final bool isForeign;
+
+  // 추후 필요할 때만 덧붙일 수 있는 선택적 추가 위젯 슬롯
+  final List<Widget>? extraSubWidgets;
   final EdgeInsetsGeometry? margin;
 
   const SummaryCard({
@@ -17,17 +25,34 @@ class SummaryCard extends StatelessWidget {
     required this.title,
     required this.mainAmountText,
     this.principalText,
-    this.profitLossWidget,
-    this.subInfoWidgets,
-    this.diffFromLastMonthWidget,
+    this.profitLoss,
+    this.profitRate,
+    this.diffFromLastMonth,
+    this.isForeign = false,
+    this.extraSubWidgets,
     this.margin,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool hasProfitSection = profitLoss != null || profitRate != null;
+    final bool hasMiddleSection = principalText != null || hasProfitSection;
+
+    final String formattedProfitLoss =
+        profitLoss == null
+            ? '-'
+            : profitLoss!.toSignedCurrency(isForeign: isForeign);
+    final String formattedProfitRate =
+        profitRate == null ? '' : ' (${profitRate!.toSignedPercent()})';
+    final String formattedDiff =
+        diffFromLastMonth == null
+            ? '-'
+            : diffFromLastMonth!.toSignedCurrency(isForeign: isForeign);
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      margin: margin,
+      padding: EdgeInsets.all(context.isDesktop ? 20 : 16),
       decoration: BoxDecoration(
         color: Colors.indigo.shade600,
         borderRadius: BorderRadius.circular(16),
@@ -35,28 +60,23 @@ class SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          JText(
             title,
-            style: const TextStyle(color: Colors.white70, fontSize: 15),
+            role: JTextRole.body,
+            color: Colors.white70,
           ),
           const SizedBox(height: 6),
 
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: JText(
-              mainAmountText,
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
+          JText(
+            mainAmountText,
+            role: JTextRole.titleLarge,
+            color: Colors.white,
+            maxLines: 1,
+            softWrap: false,
+            fitScaleDown: true,
           ),
 
-          if (principalText != null || profitLossWidget != null) ...[
+          if (hasMiddleSection) ...[
             const SizedBox(height: 12),
             const Divider(color: Colors.white24, height: 1),
             const SizedBox(height: 12),
@@ -68,18 +88,17 @@ class SummaryCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      JText(
                         '총 투자 원금',
-                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                        role: JTextRole.caption,
+                        color: Colors.white70,
                       ),
+                      const SizedBox(width: 8),
                       Flexible(
                         child: JText(
                           principalText!,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14, // 폰트 크기를 살짝 조절하여 오버플로우 방지
-                            fontWeight: FontWeight.w600,
-                          ),
+                          role: JTextRole.number,
+                          color: Colors.white,
                           maxLines: 1,
                           overflow: true,
                         ),
@@ -87,47 +106,82 @@ class SummaryCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                if (principalText != null && profitLossWidget != null)
+                if (principalText != null && hasProfitSection)
                   const SizedBox(height: 6),
 
-                if (profitLossWidget != null) ...[
+                if (hasProfitSection) ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      JText(
                         '평가손익',
-                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                        role: JTextRole.caption,
+                        color: Colors.white70,
                       ),
-
+                      const SizedBox(width: 8),
                       Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: profitLossWidget!,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (profitLoss != null)
+                              JText(
+                                formattedProfitLoss,
+                                role: JTextRole.number,
+                                signedValue: profitLoss,
+                                isDarkCard: true,
+                                maxLines: 1,
+                                fitScaleDown: true,
+                              ),
+                            if (formattedProfitRate.isNotEmpty) ...[
+                              const SizedBox(width: 4),
+                              JText(
+                                formattedProfitRate,
+                                role: JTextRole.caption,
+                                signedValue: profitRate,
+                                isDarkCard: true,
+                                maxLines: 1,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ],
                   ),
 
-                  if (subInfoWidgets != null && subInfoWidgets!.isNotEmpty) ...[
-                    Wrap(spacing: 12, runSpacing: 8, children: subInfoWidgets!),
+                  if (extraSubWidgets != null && extraSubWidgets!.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: extraSubWidgets!,
+                    ),
                   ],
                 ],
               ],
             ),
           ],
 
-          if (diffFromLastMonthWidget != null) ...[
+          if (diffFromLastMonth != null) ...[
             const SizedBox(height: 12),
             const Divider(color: Colors.white24, height: 1),
             const SizedBox(height: 12),
             Row(
               children: [
-                Text(
+                JText(
                   '전월 대비: ',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  role: JTextRole.caption,
+                  color: Colors.white70,
                 ),
-                diffFromLastMonthWidget!,
+                Flexible(
+                  child: JText(
+                    formattedDiff,
+                    role: JTextRole.number,
+                    signedValue: diffFromLastMonth,
+                    isDarkCard: true,
+                    maxLines: 1,
+                    fitScaleDown: true,
+                  ),
+                ),
               ],
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -24,7 +25,6 @@ class StockHoldingItemScreen extends ConsumerStatefulWidget {
 
 class _StockHoldingItemScreenState
     extends ConsumerState<StockHoldingItemScreen> {
-  // 💡 선택된 증권 계좌 ID (null일 경우 '전체 증권계좌 보기')
   String? _selectedAccountId;
 
   @override
@@ -47,19 +47,28 @@ class _StockHoldingItemScreenState
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context),
                 icon: const Icon(Icons.add),
-                label: const Text('등록'),
+                label: Text(
+                  '등록',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
-
       body: accountsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('계좌를 불러오지 못했습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '계좌를 불러오지 못했습니다: $err',
+            style: AppTextStyles.body(context, color: Colors.red.shade600),
+          ),
+        ),
         data: (accounts) {
           final accountNames = accountNamesAsync.value ?? [];
           final accountNameMap = {for (var an in accountNames) an.id: an};
 
-          // 💡 계좌 타입이 '증권' 또는 '주식'인 활동 계좌만 필터링
           final targetAccounts =
               accounts.where((a) {
                   final type = a.accountType.trim().toUpperCase();
@@ -73,7 +82,6 @@ class _StockHoldingItemScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                // 계좌 필터
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
@@ -82,10 +90,10 @@ class _StockHoldingItemScreenState
                   ),
                   child: Row(
                     children: [
-                      const Text(
+                      Text(
                         '증권계좌 필터: ',
-                        style: TextStyle(
-                          fontSize: 14,
+                        style: AppTextStyles.body(
+                          context,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -97,11 +105,14 @@ class _StockHoldingItemScreenState
                             isExpanded: true,
                             icon: const Icon(Icons.arrow_drop_down),
                             items: [
-                              const DropdownMenuItem<String?>(
+                              DropdownMenuItem<String?>(
                                 value: null,
                                 child: Text(
                                   '계좌 보기',
-                                  style: TextStyle(fontWeight: FontWeight.w600),
+                                  style: AppTextStyles.body(
+                                    context,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                               ...targetAccounts.map((acc) {
@@ -113,18 +124,22 @@ class _StockHoldingItemScreenState
                                   value: acc.id,
                                   child: Row(
                                     children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(4),
-                                        child: Image.network(
-                                          acc.logoUrl!,
-                                          width: 25,
-                                          height: 25,
-                                          fit: BoxFit.cover,
+                                      if (acc.logoUrl != null &&
+                                          acc.logoUrl!.isNotEmpty)
+                                        ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(4),
+                                          child: Image.network(
+                                            acc.logoUrl!,
+                                            width: 25,
+                                            height: 25,
+                                            fit: BoxFit.cover,
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(width: 4),
+                                      const SizedBox(width: 4),
                                       Text(
                                         displayName,
+                                        style: AppTextStyles.body(context),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
@@ -143,24 +158,31 @@ class _StockHoldingItemScreenState
                     ],
                   ),
                 ),
-
-                SizedBox(height: 16),
-
-                // 💡 2. 선택된 증권계좌의 보유 종목 목록 영역
+                const SizedBox(height: 16),
                 Expanded(
                   child: holdingItemsState.when(
                     loading:
                         () => const Center(child: CircularProgressIndicator()),
                     error:
-                        (e, st) =>
-                            Center(child: Text('데이터를 불러오는 중 오류가 발생했습니다:\n$e')),
+                        (e, st) => Center(
+                          child: Text(
+                            '데이터를 불러오는 중 오류가 발생했습니다:\n$e',
+                            style: AppTextStyles.body(
+                              context,
+                              color: Colors.red.shade600,
+                            ),
+                          ),
+                        ),
                     data: (items) {
                       if (items.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Text(
                             '등록된 보유 주식 내역이 없습니다.\n우측 상단의 + 버튼을 눌러 추가해 보세요.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey, fontSize: 16),
+                            style: AppTextStyles.titleMedium(
+                              context,
+                              color: Colors.grey,
+                            ),
                           ),
                         );
                       }
@@ -175,7 +197,6 @@ class _StockHoldingItemScreenState
                       };
                       final stockMap = {for (var s in stockItems) s.id!: s};
 
-                      // 💡 선택한 증권 계좌가 있다면 필터링 적용
                       final filteredItems =
                           _selectedAccountId == null
                               ? items
@@ -187,15 +208,17 @@ class _StockHoldingItemScreenState
                                   .toList();
 
                       if (filteredItems.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Text(
                             '선택한 증권계좌에 등록된 보유 종목이 없습니다.',
-                            style: TextStyle(color: Colors.grey, fontSize: 15),
+                            style: AppTextStyles.body(
+                              context,
+                              color: Colors.grey,
+                            ),
                           ),
                         );
                       }
 
-                      // 계좌 정렬 순서 반영
                       final sortedItems = [...filteredItems];
                       sortedItems.sort((a, b) {
                         final accA = accountMap[a.accountId];
@@ -246,22 +269,21 @@ class _StockHoldingItemScreenState
                                           ),
                                           child: Text(
                                             market,
-                                            style: TextStyle(
-                                              fontSize: 10,
+                                            style: AppTextStyles.caption(
+                                              context,
                                               fontWeight: FontWeight.bold,
                                               color: Colors.blue.shade800,
-                                            ),
+                                            ).copyWith(fontSize: 10),
                                           ),
                                         ),
                                         const SizedBox(width: 6),
                                       ],
-                                      // 종목명
                                       Expanded(
                                         child: Text(
                                           stockName,
-                                          style: const TextStyle(
+                                          style: AppTextStyles.titleMedium(
+                                            context,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 15,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -271,30 +293,33 @@ class _StockHoldingItemScreenState
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
-                                              ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
-                                                child: Image.network(
-                                                  logoUrl!,
-                                                  width: 25,
-                                                  height: 25,
-                                                  fit: BoxFit.cover,
+                                              if (logoUrl != null &&
+                                                  logoUrl.isNotEmpty)
+                                                ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(4),
+                                                  child: Image.network(
+                                                    logoUrl,
+                                                    width: 25,
+                                                    height: 25,
+                                                    fit: BoxFit.cover,
+                                                  ),
                                                 ),
-                                              ),
-                                              SizedBox(width: 4),
+                                              const SizedBox(width: 4),
                                               Text(
                                                 accountName,
-                                                style: TextStyle(
-                                                  fontSize: 12,
+                                                style: AppTextStyles.caption(
+                                                  context,
                                                   color: Colors.grey.shade600,
                                                 ),
                                                 maxLines: 1,
@@ -304,16 +329,14 @@ class _StockHoldingItemScreenState
                                                 stockSymbol.isNotEmpty
                                                     ? ' • $stockSymbol'
                                                     : '',
-                                                style: TextStyle(
-                                                  fontSize: 12,
+                                                style: AppTextStyles.caption(
+                                                  context,
                                                   color: Colors.grey.shade600,
                                                 ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
-                                              SizedBox(width: 8),
-
-                                              // 활동여부
+                                              const SizedBox(width: 8),
                                               Container(
                                                 padding:
                                                     const EdgeInsets.symmetric(
@@ -344,8 +367,8 @@ class _StockHoldingItemScreenState
                                                   item.isActive
                                                       ? '보유중'
                                                       : '매도완료',
-                                                  style: TextStyle(
-                                                    fontSize: 10,
+                                                  style: AppTextStyles.caption(
+                                                    context,
                                                     fontWeight: FontWeight.bold,
                                                     color:
                                                         item.isActive
@@ -355,19 +378,18 @@ class _StockHoldingItemScreenState
                                                             : Colors
                                                                 .grey
                                                                 .shade600,
-                                                  ),
+                                                  ).copyWith(fontSize: 10),
                                                 ),
                                               ),
                                             ],
                                           ),
                                           const SizedBox(height: 4),
-
                                           Text(
                                             item.initialPurchaseDate != null
                                                 ? ' • 최초매수: ${item.initialPurchaseDate}'
                                                 : '',
-                                            style: TextStyle(
-                                              fontSize: 12,
+                                            style: AppTextStyles.caption(
+                                              context,
                                               color: Colors.grey.shade600,
                                             ),
                                             maxLines: 1,
@@ -375,7 +397,6 @@ class _StockHoldingItemScreenState
                                           ),
                                         ],
                                       ),
-                                      // 수정 & 삭제 버튼
                                       EditDeleteButtons(
                                         onEdit:
                                             () => _showDialog(

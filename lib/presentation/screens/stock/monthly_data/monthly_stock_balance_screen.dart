@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/edit_delete_button.dart';
@@ -53,16 +54,32 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context, yearMonth: targetMonth),
                 icon: const Icon(Icons.playlist_add),
-                label: const Text('월말입력'),
+                label: Text(
+                  '월말입력',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
       body: availableMonthsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('데이터를 불러오지 못했습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '데이터를 불러오지 못했습니다: $err',
+            style: AppTextStyles.body(context, color: Colors.red.shade600),
+          ),
+        ),
         data: (months) {
           if (months.isEmpty) {
-            return const Center(child: Text('등록된 주식 데이터가 없습니다.'));
+            return Center(
+              child: Text(
+                '등록된 주식 데이터가 없습니다.',
+                style: AppTextStyles.body(context, color: Colors.grey),
+              ),
+            );
           }
 
           final activeCurrentMonth =
@@ -148,6 +165,10 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                       child: Center(
                         child: Text(
                           '$activeCurrentMonth에 조건에 해당하는 월말 데이터가 없습니다.',
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                     )
@@ -194,10 +215,10 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                     children: [
                                       Text(
                                         displayName,
-                                        style: const TextStyle(
+                                        style: AppTextStyles.titleMedium(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                        ),
+                                        ).copyWith(fontSize: 15),
                                       ),
                                       const SizedBox(height: 6),
                                       Row(
@@ -231,8 +252,8 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                           Flexible(
                                             child: Text(
                                               accountName,
-                                              style: TextStyle(
-                                                fontSize: 12,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.grey.shade600,
                                               ),
                                               maxLines: 1,
@@ -244,8 +265,9 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                       const SizedBox(height: 4),
                                       JText(
                                         '수량: ${item.quantity.toCommaString()}주 · 현재가: ${isOverseasAccount ? item.currentPrice.toUSD() : item.currentPrice.toWon()}',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade700,
                                         ),
                                         maxLines: 1,
@@ -262,10 +284,11 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                                       isOverseasAccount
                                           ? itemBalance.toUSD()
                                           : itemBalance.toWon(),
-                                      style: const TextStyle(
+                                      role: JTextRole.number,
+                                      style: AppTextStyles.number(
+                                        context,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 15,
-                                      ),
+                                      ).copyWith(fontSize: 15),
                                     ),
                                     const SizedBox(height: 8),
                                     EditDeleteButtons(
@@ -329,12 +352,24 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
       context: context,
       builder:
           (dialogContext) => AlertDialog(
-            title: const Text('삭제 확인'),
-            content: Text('$stockName의 ${item.yearMonth} 월말 데이터를 삭제하시겠습니까?'),
+            title: Text(
+              '삭제 확인',
+              style: AppTextStyles.titleMedium(
+                dialogContext,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            content: Text(
+              '$stockName의 ${item.yearMonth} 월말 데이터를 삭제하시겠습니까?',
+              style: AppTextStyles.body(dialogContext),
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('취소'),
+                child: Text(
+                  '취소',
+                  style: AppTextStyles.body(dialogContext),
+                ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -348,7 +383,14 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                   }
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
                 },
-                child: const Text('삭제', style: TextStyle(color: Colors.white)),
+                child: Text(
+                  '삭제',
+                  style: AppTextStyles.body(
+                    dialogContext,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),

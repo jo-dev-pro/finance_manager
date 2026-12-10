@@ -1,8 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-
-import '../widgets/jtext.dart';
 
 // ==========================================
 // 1. [TextInputFormatter] 천 단위 콤마 입력 포맷터
@@ -71,7 +68,7 @@ class ThousandsSeparatorInputFormatter extends TextInputFormatter {
 }
 
 // ==========================================
-// 2. [num Extension] 숫자 포맷팅 및 Text 위젯 헬퍼
+// 2. [num Extension] 순수 숫자 포맷팅 헬퍼
 // ==========================================
 extension NumberFormatter on num {
   /// 3자리마다 콤마 포함 (예: 15000 -> "15,000", 15000.5 -> "15,000.5")
@@ -91,7 +88,7 @@ extension NumberFormatter on num {
     return '${toCommaString()}원';
   }
 
-  /// 뒤에 '달러($)' 및 앞에 기호 부착 (예: 187.05 -> "$187.05")
+  /// 앞에 기호 '$' 부착 (예: 187.05 -> "$187.05")
   String toUSD() {
     return '\$${toCommaString()}';
   }
@@ -107,6 +104,13 @@ extension NumberFormatter on num {
     return '${toSignedCommaString()}원';
   }
 
+  /// 부호 포함 달러 표시 (예: 150 -> "+$150", -50 -> "-$50", 0 -> "$0")
+  String toSignedUSD() {
+    if (this > 0) return '+\$${toCommaString()}';
+    if (this < 0) return '-\$${abs().toCommaString()}';
+    return '\$0';
+  }
+
   /// 만/억 단위 한글 변환 (예: 15000 -> "1만 5,000원", 150000000 -> "1억 5,000만원")
   String toKoreanWon() {
     if (this == 0) return '0원';
@@ -114,9 +118,9 @@ extension NumberFormatter on num {
     final isNegative = this < 0;
     final value = abs().toInt();
 
-    final uk = value ~/ 100000000; // 억
-    final man = (value % 100000000) ~/ 10000; // 만
-    final remainder = value % 10000; // 이하
+    final uk = value ~/ 100000000;
+    final man = (value % 100000000) ~/ 10000;
+    final remainder = value % 10000;
 
     final List<String> parts = [];
 
@@ -149,115 +153,30 @@ extension NumberFormatter on num {
     return toPercent(fractionDigits: fractionDigits);
   }
 
-  /// [대시보드/은행/연금 공용] 부호(+/-)에 따라 색상이 적용된 금액 Text 위젯 리턴
-  Widget toSignedPriceText({
-    TextStyle? style,
-    bool isDarkCard = false, // 💡 어두운 카드 배경인지 여부 (기본값: false = 하얀 바탕)
-    String suffix = '원',
-    bool showPlusSign = true,
-  }) {
-    final Color positiveColor =
-        isDarkCard ? const Color(0xFFFF8A80) : Colors.red.shade700;
-    final Color negativeColor =
-        isDarkCard ? const Color(0xFF82B1FF) : Colors.blue.shade700;
-    final Color zeroColor = Colors.grey;
-
-    Color textColor;
-    if (this > 0) {
-      textColor = positiveColor;
-    } else if (this < 0) {
-      textColor = negativeColor;
-    } else {
-      textColor = zeroColor;
-    }
-
-    final String formattedNumber =
-        showPlusSign ? toSignedCommaString() : toCommaString();
-
-    return JText(
-      '$formattedNumber$suffix',
-      style: (style ?? const TextStyle()).copyWith(color: textColor),
-    );
-  }
-
-  /// 부호(+/-)에 따라 색상이 적용된 퍼센트 Text 위젯 리턴
-  Widget toSignedPercentText({
-    TextStyle? style,
-    bool isDarkCard = false, // 💡 어두운 카드 배경인지 여부 추가
-    int fractionDigits = 1,
-    bool showPlusSign = true,
-    bool withParentheses = false,   // 괄호 여부
-  }) {
-    final Color positiveColor =
-        isDarkCard ? const Color(0xFFFF8A80) : Colors.red.shade700;
-    final Color negativeColor =
-        isDarkCard ? const Color(0xFF82B1FF) : Colors.blue.shade700;
-    final Color zeroColor = Colors.grey;
-
-    Color textColor;
-    if (this > 0) {
-      textColor = positiveColor;
-    } else if (this < 0) {
-      textColor = negativeColor;
-    } else {
-      textColor = zeroColor;
-    }
-
-    final String formattedPercent =
-        showPlusSign
-            ? toSignedPercent(fractionDigits: fractionDigits)
-            : toPercent(fractionDigits: fractionDigits);
-
-    final String displayText =
-        withParentheses ? '($formattedPercent)' : formattedPercent;
-
-    return JText(
-      displayText,
-      style: (style ?? const TextStyle()).copyWith(color: textColor),
-    );
-  }
-
   /// 외화 여부에 따라 원화(반올림 + 원) 또는 달러($) 문자열 반환
   String toCurrency({required bool isForeign}) {
     return isForeign ? toUSD() : round().toWon();
   }
 
-  /// 외화 여부에 따라 부호(+/-)와 색상이 적용된 금액 Text 위젯 반환
-  Widget toSignedCurrencyText({
+  /// 외화 여부에 따라 부호(+/-)가 포함된 금액 문자열 반환
+  String toSignedCurrency({
     required bool isForeign,
-    TextStyle? style,
-    bool isDarkCard = false,
     bool showPlusSign = true,
   }) {
     if (!isForeign) {
-      return round().toSignedPriceText(
-        style: style,
-        isDarkCard: isDarkCard,
-        suffix: '원',
-        showPlusSign: showPlusSign,
-      );
+      final rounded = round();
+      final numStr =
+          showPlusSign ? rounded.toSignedCommaString() : rounded.toCommaString();
+      return '$numStr원';
     }
 
-    final Color positiveColor =
-        isDarkCard ? const Color(0xFFFF8A80) : Colors.red.shade700;
-    final Color negativeColor =
-        isDarkCard ? const Color(0xFF82B1FF) : Colors.blue.shade700;
-    final Color zeroColor = Colors.grey;
-
-    final Color textColor =
-        this > 0
-            ? positiveColor
-            : this < 0
-            ? negativeColor
-            : zeroColor;
-
-    final String formattedNumber =
-        showPlusSign ? toSignedCommaString() : toCommaString();
-
-    return JText(
-      '\$$formattedNumber',
-      style: (style ?? const TextStyle()).copyWith(color: textColor),
-    );
+    if (this > 0) {
+      return showPlusSign ? '+\$${toCommaString()}' : '\$${toCommaString()}';
+    }
+    if (this < 0) {
+      return '-\$${abs().toCommaString()}';
+    }
+    return '\$0';
   }
 }
 

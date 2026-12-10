@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../models/account/account_name.dart';
@@ -87,8 +88,8 @@ class _AccountNameDialogState extends ConsumerState<AccountNameDialog> {
                 children: [
                   Text(
                     _isEditing ? '계좌명 수정' : '계좌명 등록',
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -122,7 +123,7 @@ class _AccountNameDialogState extends ConsumerState<AccountNameDialog> {
               SizedBox(
                 width: double.infinity,
                 height: 50,
-               child: ElevatedButton(
+                child: ElevatedButton(
                   onPressed: _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.indigo.shade600,
@@ -133,7 +134,11 @@ class _AccountNameDialogState extends ConsumerState<AccountNameDialog> {
                   ),
                   child: Text(
                     _isEditing ? '수정하기' : '등록하기',
-                    style: const TextStyle(fontSize: 16),
+                    style: AppTextStyles.titleMedium(
+                      context,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

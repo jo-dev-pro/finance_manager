@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../models/pension/pension_product.dart';
@@ -76,14 +77,13 @@ class _PensionProductDialogState extends ConsumerState<PensionProductDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 상단 헤더 (타이틀 + 닫기 버튼)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     _isEditing ? '연금상품 수정' : '연금상품 등록',
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -112,7 +112,6 @@ class _PensionProductDialogState extends ConsumerState<PensionProductDialog> {
               ),
               const SizedBox(height: 24),
 
-              // 하단 버튼 영역 (좌우 꽉 찬 버튼)
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -127,7 +126,11 @@ class _PensionProductDialogState extends ConsumerState<PensionProductDialog> {
                   ),
                   child: Text(
                     _isEditing ? '수정하기' : '등록하기',
-                    style: const TextStyle(fontSize: 16),
+                    style: AppTextStyles.titleMedium(
+                      context,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

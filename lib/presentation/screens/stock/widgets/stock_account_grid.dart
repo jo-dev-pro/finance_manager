@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/account_card.dart';
 import '../../../../models/monthly_data/monthly_stock_balance.dart';
@@ -55,7 +56,12 @@ class StockAccountGrid extends ConsumerWidget {
     }
 
     if (accountGroups.isEmpty) {
-      return const Center(child: Text('등록된 주식 계좌 데이터가 없습니다.'));
+      return Center(
+        child: Text(
+          '등록된 주식 계좌 데이터가 없습니다.',
+          style: AppTextStyles.body(context, color: Colors.grey),
+        ),
+      );
     }
 
     bool isGenieAccount(String accountId) {
@@ -95,7 +101,7 @@ class StockAccountGrid extends ConsumerWidget {
         crossAxisCount: context.isMobile ? 1 : 3,
         crossAxisSpacing: 16,
         mainAxisSpacing: 4,
-        mainAxisExtent: 190,
+        mainAxisExtent: 170,
       ),
       itemCount: accountIds.length,
       itemBuilder: (context, index) {
@@ -120,7 +126,6 @@ class StockAccountGrid extends ConsumerWidget {
 
         final cashBalance =
             ((accBalObj?.cashBalance ?? 0.0) * exchangeRate).roundToDouble();
-        // 계좌 원금(principal)은 이미 원화 기준으로 저장되므로 환율을 곱하지 않음
         final accountPrincipal = (accBalObj?.principal ?? 0.0).roundToDouble();
         final accountWithdrawal =
             ((accBalObj?.totalWithdrawal ?? 0.0) * exchangeRate)
@@ -147,7 +152,6 @@ class StockAccountGrid extends ConsumerWidget {
                 ? (totalProfitOrLoss / accountPrincipal) * 100
                 : 0.0;
 
-        // 전월 대비 계산
         final lastRawBalance = lastItems.fold<double>(
           0.0,
           (sum, item) => sum + (item.quantity * item.currentPrice),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -24,8 +25,32 @@ class PensionHoldingProductScreen extends ConsumerStatefulWidget {
 
 class _PensionHoldingProductScreenState
     extends ConsumerState<PensionHoldingProductScreen> {
-  // 선택된 계좌 ID (null일 경우 '전체 계좌 보기')
   String? _selectedAccountId;
+
+  Widget _buildAccountLogo(String? logoUrl) {
+    if (logoUrl != null && logoUrl.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: Image.network(
+          logoUrl,
+          width: 24,
+          height: 24,
+          fit: BoxFit.cover,
+          errorBuilder:
+              (_, __, ___) => const Icon(
+                Icons.account_balance,
+                size: 16,
+                color: Colors.grey,
+              ),
+        ),
+      );
+    }
+    return const Icon(
+      Icons.account_balance,
+      size: 16,
+      color: Colors.indigo,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,19 +72,28 @@ class _PensionHoldingProductScreenState
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context),
                 icon: const Icon(Icons.add),
-                label: const Text('등록'),
+                label: Text(
+                  '등록',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
-
       body: accountsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('계좌를 불러오지 못했습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '계좌를 불러오지 못했습니다: $err',
+            style: AppTextStyles.body(context, color: context.errorColor),
+          ),
+        ),
         data: (accounts) {
           final accountNames = accountNamesAsync.value ?? [];
           final accountNameMap = {for (var an in accountNames) an.id: an};
 
-          // 💡 accountType이 '연금' 또는 'IRP'인 활동 계좌만 정확히 필터링
           final pensionAccounts =
               accounts.where((a) {
                   final type = a.accountType.trim().toUpperCase();
@@ -73,7 +107,6 @@ class _PensionHoldingProductScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
@@ -82,10 +115,10 @@ class _PensionHoldingProductScreenState
                   ),
                   child: Row(
                     children: [
-                      const Text(
+                      Text(
                         '연금계좌 필터: ',
-                        style: TextStyle(
-                          fontSize: 14,
+                        style: AppTextStyles.body(
+                          context,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -97,11 +130,14 @@ class _PensionHoldingProductScreenState
                             isExpanded: true,
                             icon: const Icon(Icons.arrow_drop_down),
                             items: [
-                              const DropdownMenuItem<String?>(
+                              DropdownMenuItem<String?>(
                                 value: null,
                                 child: Text(
                                   '계좌 보기',
-                                  style: TextStyle(fontWeight: FontWeight.w600),
+                                  style: AppTextStyles.body(
+                                    context,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                               ...pensionAccounts.map((acc) {
@@ -113,19 +149,14 @@ class _PensionHoldingProductScreenState
                                   value: acc.id,
                                   child: Row(
                                     children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(4),
-                                        child: Image.network(
-                                          acc.logoUrl!,
-                                          width: 25,
-                                          height: 25,
-                                          fit: BoxFit.cover,
+                                      _buildAccountLogo(acc.logoUrl),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          displayName,
+                                          style: AppTextStyles.body(context),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                      ),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        displayName,
-                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
                                   ),
@@ -143,34 +174,35 @@ class _PensionHoldingProductScreenState
                     ],
                   ),
                 ),
-                SizedBox(height: 16),
-
-                // 💡 2. 선택된 연금계좌의 상품 목록 영역
+                const SizedBox(height: 16),
                 Expanded(
                   child: accountProductsAsync.when(
                     loading:
                         () => const Center(child: CircularProgressIndicator()),
-                    error:
-                        (e, st) =>
-                            Center(child: Text('데이터를 불러오는 중 오류가 발생했습니다:\n$e')),
+                    error: (e, st) => Center(
+                      child: Text(
+                        '데이터를 불러오는 중 오류가 발생했습니다:\n$e',
+                        style: AppTextStyles.body(
+                          context,
+                          color: context.errorColor,
+                        ),
+                      ),
+                    ),
                     data: (accountProducts) {
                       if (accountProducts.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Text(
                             '등록된 계좌별 연금상품이 없습니다.\n상단의 + 버튼을 눌러 추가해 보세요.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey, fontSize: 16),
+                            style: AppTextStyles.body(
+                              context,
+                              color: Colors.grey,
+                            ),
                           ),
                         );
                       }
 
-                      final accounts = accountsAsync.value ?? [];
-                      final accountNames = accountNamesAsync.value ?? [];
                       final products = productsAsync.value ?? [];
-
-                      final accountNameMap = {
-                        for (var an in accountNames) an.id: an,
-                      };
                       final accountMap = {
                         for (var acc in accounts) acc.id!: acc,
                       };
@@ -178,7 +210,6 @@ class _PensionHoldingProductScreenState
                         for (var prod in products) prod.id!: prod.productName,
                       };
 
-                      // 선택한 연금 계좌가 있다면 필터링 적용
                       final filteredAccountProducts =
                           _selectedAccountId == null
                               ? accountProducts
@@ -190,10 +221,13 @@ class _PensionHoldingProductScreenState
                                   .toList();
 
                       if (filteredAccountProducts.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Text(
                             '선택한 연금계좌에 등록된 보유 상품이 없습니다.',
-                            style: TextStyle(color: Colors.grey, fontSize: 15),
+                            style: AppTextStyles.body(
+                              context,
+                              color: Colors.grey,
+                            ),
                           ),
                         );
                       }
@@ -236,103 +270,100 @@ class _PensionHoldingProductScreenState
                                 children: [
                                   Text(
                                     productName,
-                                    style: const TextStyle(
+                                    style: AppTextStyles.titleMedium(
+                                      context,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 16,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
-
+                                  const SizedBox(height: 6),
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          // 로고 계좌명
-                                          Row(
-                                            children: [
-                                              ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
-                                                child: Image.network(
-                                                  logoUrl!,
-                                                  width: 25,
-                                                  height: 25,
-                                                  fit: BoxFit.cover,
-                                                ),
-                                              ),
-                                              SizedBox(width: 4),
-                                              Text(
-                                                accountName,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.grey.shade600,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                              SizedBox(width: 8),
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 6,
-                                                      vertical: 2,
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                _buildAccountLogo(logoUrl),
+                                                const SizedBox(width: 6),
+                                                Flexible(
+                                                  child: Text(
+                                                    accountName,
+                                                    style: AppTextStyles.caption(
+                                                      context,
+                                                      color: Colors.grey.shade600,
                                                     ),
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      item.isActive
-                                                          ? Colors.green.shade50
-                                                          : Colors
-                                                              .grey
-                                                              .shade100,
-                                                  borderRadius:
-                                                      BorderRadius.circular(4),
-                                                  border: Border.all(
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 2,
+                                                      ),
+                                                  decoration: BoxDecoration(
                                                     color:
                                                         item.isActive
                                                             ? Colors
                                                                 .green
-                                                                .shade200
+                                                                .shade50
                                                             : Colors
                                                                 .grey
-                                                                .shade300,
+                                                                .shade100,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          4,
+                                                        ),
+                                                    border: Border.all(
+                                                      color:
+                                                          item.isActive
+                                                              ? Colors
+                                                                  .green
+                                                                  .shade200
+                                                              : Colors
+                                                                  .grey
+                                                                  .shade300,
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    item.isActive
+                                                        ? '활동중'
+                                                        : '비활동',
+                                                    style: AppTextStyles.caption(
+                                                      context,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color:
+                                                          item.isActive
+                                                              ? Colors
+                                                                  .green
+                                                                  .shade700
+                                                              : Colors
+                                                                  .grey
+                                                                  .shade600,
+                                                    ).copyWith(fontSize: 10),
                                                   ),
                                                 ),
-                                                child: Text(
-                                                  item.isActive ? '활동중' : '비활동',
-                                                  style: TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.bold,
-                                                    color:
-                                                        item.isActive
-                                                            ? Colors
-                                                                .green
-                                                                .shade700
-                                                            : Colors
-                                                                .grey
-                                                                .shade600,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 4),
-
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            '최초 매수일: ${item.initialPurchaseDate ?? '미입력'}',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.grey.shade600,
+                                              ],
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              '최초 매수일: ${item.initialPurchaseDate ?? '미입력'}',
+                                              style: AppTextStyles.caption(
+                                                context,
+                                                color: Colors.grey.shade600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-
-                                      // 수정 & 삭제 버튼
                                       EditDeleteButtons(
                                         onEdit:
                                             () => _showDialog(

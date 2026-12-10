@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_snackbar.dart';
@@ -32,13 +33,24 @@ class AccountNameScreen extends ConsumerWidget {
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context),
                 icon: const Icon(Icons.add),
-                label: const Text('등록'),
+                label: Text(
+                  '등록',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
       body: accountNameAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('오류가 발생했습니다: $err')),
+        error: (err, stack) => Center(
+          child: Text(
+            '오류가 발생했습니다: $err',
+            style: AppTextStyles.body(context, color: context.errorColor),
+          ),
+        ),
         data: (accountNames) {
           return MainConstrainedBox(
             child: Column(
@@ -49,13 +61,13 @@ class AccountNameScreen extends ConsumerWidget {
                 Expanded(
                   child:
                       accountNames.isEmpty
-                          ? const Center(
+                          ? Center(
                             child: Text(
                               '등록된 계좌가 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: AppTextStyles.body(
+                                context,
                                 color: Colors.grey,
-                                fontSize: 16,
                               ),
                             ),
                           )
@@ -94,9 +106,10 @@ class AccountNameScreen extends ConsumerWidget {
                                       Expanded(
                                         child: JText(
                                           accountName.accountName,
-                                          style: const TextStyle(
+                                          role: JTextRole.titleMedium,
+                                          style: AppTextStyles.titleMedium(
+                                            context,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 15,
                                           ),
                                         ),
                                       ),

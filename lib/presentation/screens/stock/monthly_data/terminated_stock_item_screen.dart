@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
@@ -115,7 +116,15 @@ class _TerminatedStockItemsScreenState
             Expanded(
               child:
                   terminatedHoldings.isEmpty
-                      ? const Center(child: Text('해지된 주식 종목이 없습니다.'))
+                      ? Center(
+                        child: Text(
+                          '해지된 주식 종목이 없습니다.',
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      )
                       : ListView.separated(
                         itemCount: terminatedHoldings.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -189,10 +198,10 @@ class _TerminatedStockItemsScreenState
                                   // 1번째 줄: 종목명만 표시
                                   Text(
                                     stockName,
-                                    style: const TextStyle(
-                                      fontSize: 15,
+                                    style: AppTextStyles.titleMedium(
+                                      context,
                                       fontWeight: FontWeight.bold,
-                                    ),
+                                    ).copyWith(fontSize: 15),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -239,8 +248,8 @@ class _TerminatedStockItemsScreenState
                                             Expanded(
                                               child: Text(
                                                 accountName,
-                                                style: TextStyle(
-                                                  fontSize: 12,
+                                                style: AppTextStyles.caption(
+                                                  context,
                                                   color: Colors.grey.shade600,
                                                 ),
                                                 maxLines: 1,
@@ -262,8 +271,8 @@ class _TerminatedStockItemsScreenState
                                         ),
                                         child: Text(
                                           '해지 $closedMonth',
-                                          style: TextStyle(
-                                            fontSize: 12,
+                                          style: AppTextStyles.caption(
+                                            context,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.indigo.shade700,
                                           ),
@@ -271,18 +280,20 @@ class _TerminatedStockItemsScreenState
                                       ),
                                     ],
                                   ),
-                                  const Divider(height: 16), 
+                                  const Divider(height: 16),
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       JText(
                                         '투자금: ${formatAmt(principal)}',
-                                        style: const TextStyle(fontSize: 12),
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(context),
                                       ),
                                       JText(
                                         '매도액: ${formatAmt(totalWithdrawal)}',
-                                        style: const TextStyle(fontSize: 12),
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(context),
                                       ),
                                     ],
                                   ),
@@ -290,8 +301,9 @@ class _TerminatedStockItemsScreenState
                                     const SizedBox(height: 4),
                                     JText(
                                       '배당금: ${formatAmt(totalPayout)}',
-                                      style: TextStyle(
-                                        fontSize: 12,
+                                      role: JTextRole.caption,
+                                      style: AppTextStyles.caption(
+                                        context,
                                         color: Colors.teal.shade700,
                                       ),
                                     ),
@@ -303,26 +315,32 @@ class _TerminatedStockItemsScreenState
                                     children: [
                                       Text(
                                         '손익',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          profit.toSignedCurrencyText(
-                                            isForeign: isForeign,
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.bold,
+                                          JText(
+                                            profit.toSignedCurrency(
+                                              isForeign: isForeign,
                                             ),
+                                            role: JTextRole.number,
+                                            signedValue: profit,
+                                            style: AppTextStyles.number(
+                                              context,
+                                              fontWeight: FontWeight.bold,
+                                            ).copyWith(fontSize: 14),
                                           ),
                                           const SizedBox(width: 4),
-                                          returnRate.toSignedPercentText(
-                                            withParentheses: true,
-                                            style: const TextStyle(
-                                              fontSize: 12,
+                                          JText(
+                                            ' (${returnRate.toSignedPercent()})',
+                                            role: JTextRole.caption,
+                                            signedValue: returnRate,
+                                            style: AppTextStyles.caption(
+                                              context,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),

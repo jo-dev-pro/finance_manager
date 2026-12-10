@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/utils/toss_direct_api_service.dart';
@@ -174,6 +175,7 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
   }
 
   Widget _buildAccountLogoAndName({
+    required BuildContext context,
     required String? logoUrl,
     required String accountName,
   }) {
@@ -185,8 +187,8 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
         Flexible(
           child: Text(
             accountName,
-            style: TextStyle(
-              fontSize: 12,
+            style: AppTextStyles.caption(
+              context,
               color: Colors.grey.shade700,
               fontWeight: FontWeight.w500,
             ),
@@ -198,7 +200,7 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
     );
   }
 
-  Widget _buildDbPriceFallbackBadge() {
+  Widget _buildDbPriceFallbackBadge(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -208,11 +210,11 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
       ),
       child: Text(
         'DB 단가 적용 중',
-        style: TextStyle(
-          fontSize: 11,
+        style: AppTextStyles.caption(
+          context,
           fontWeight: FontWeight.bold,
           color: Colors.amber.shade900,
-        ),
+        ).copyWith(fontSize: 11),
       ),
     );
   }
@@ -281,7 +283,10 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                 padding: const EdgeInsets.only(right: 4),
                 child: Text(
                   DateFormat('HH:mm:ss').format(_lastUpdatedAt!),
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  style: AppTextStyles.caption(
+                    context,
+                    color: Colors.grey.shade600,
+                  ),
                 ),
               ),
             ),
@@ -301,10 +306,20 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
       ),
       body: availableMonthsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text('데이터 로드 실패: $err')),
+        error: (err, _) => Center(
+          child: Text(
+            '데이터 로드 실패: $err',
+            style: AppTextStyles.body(context, color: Colors.red.shade600),
+          ),
+        ),
         data: (months) {
           if (months.isEmpty) {
-            return const Center(child: Text('기준 보유 수량 데이터가 없습니다.'));
+            return Center(
+              child: Text(
+                '기준 보유 수량 데이터가 없습니다.',
+                style: AppTextStyles.body(context, color: Colors.grey),
+              ),
+            );
           }
 
           final baseMonth = months.first;
@@ -465,15 +480,15 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                         children: [
                           Text(
                             '수량 기준월: $baseMonth',
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: AppTextStyles.caption(
+                              context,
                               color: Colors.indigo.shade600,
                             ),
                           ),
                           Text(
                             '환율: $formattedRate원(기준일:$rateBaseDateStr)',
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: AppTextStyles.caption(
+                              context,
                               fontWeight: FontWeight.bold,
                               color: Colors.indigo.shade700,
                             ),
@@ -485,15 +500,15 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                         children: [
                           Text(
                             '수량 기준월: $baseMonth',
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: AppTextStyles.caption(
+                              context,
                               color: Colors.grey.shade600,
                             ),
                           ),
                           Text(
                             '환율: $formattedRate원(기준일:$rateBaseDateStr)',
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: AppTextStyles.caption(
+                              context,
                               fontWeight: FontWeight.bold,
                               color: Colors.indigo.shade700,
                             ),
@@ -506,8 +521,8 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 2),
                       child: Text(
                         '※ 지니 계좌는 제외',
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: AppTextStyles.caption(
+                          context,
                           color: Colors.red.shade600,
                         ),
                       ),
@@ -517,15 +532,15 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        _buildDbPriceFallbackBadge(),
+                        _buildDbPriceFallbackBadge(context),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             '실시간 시세를 불러오지 못해 DB 단가로 계산 중입니다.',
-                            style: TextStyle(
-                              fontSize: 11,
+                            style: AppTextStyles.caption(
+                              context,
                               color: Colors.amber.shade900,
-                            ),
+                            ).copyWith(fontSize: 11),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -545,19 +560,23 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           '실시간 평가액',
-                          style: TextStyle(color: Colors.white70, fontSize: 15),
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.white70,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         JText(
                           totalAssetDisplayText,
+                          role: JTextRole.number,
                           softWrap: false,
-                          style: TextStyle(
+                          style: AppTextStyles.number(
+                            context,
                             color: Colors.white,
-                            fontSize: 26,
                             fontWeight: FontWeight.bold,
-                          ),
+                          ).copyWith(fontSize: 26),
                         ),
                         const SizedBox(height: 12),
 
@@ -566,18 +585,19 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               '총 투자 원금',
-                              style: TextStyle(
+                              style: AppTextStyles.caption(
+                                context,
                                 color: Colors.white70,
-                                fontSize: 12,
                               ),
                             ),
                             JText(
                               totalPrincipal.round().toWon(),
-                              style: const TextStyle(
+                              role: JTextRole.number,
+                              style: AppTextStyles.number(
+                                context,
                                 color: Colors.white,
-                                fontSize: 14,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -588,29 +608,32 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               '실시간 손익',
-                              style: TextStyle(
+                              style: AppTextStyles.caption(
+                                context,
                                 color: Colors.white70,
-                                fontSize: 12,
                               ),
                             ),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                totalProfit.round().toSignedPriceText(
-                                  isDarkCard: true,
-                                  style: const TextStyle(
-                                    fontSize: 14,
+                                JText(
+                                  totalProfit.round().toSignedWon(),
+                                  role: JTextRole.number,
+                                  signedValue: totalProfit,
+                                  style: AppTextStyles.number(
+                                    context,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                totalReturnRate.toSignedPercentText(
-                                  isDarkCard: true,
-                                  withParentheses: true,
-                                  style: const TextStyle(
-                                    fontSize: 12,
+                                JText(
+                                  ' (${totalReturnRate.toSignedPercent()})',
+                                  role: JTextRole.caption,
+                                  signedValue: totalReturnRate,
+                                  style: AppTextStyles.caption(
+                                    context,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -624,19 +647,21 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                         const SizedBox(height: 12),
                         Row(
                           children: [
-                            const Text(
+                            Text(
                               '전일대비: ',
-                              style: TextStyle(
+                              style: AppTextStyles.caption(
+                                context,
                                 color: Colors.white70,
-                                fontSize: 12,
                               ),
                             ),
-                            totalDailyDiff.round().toSignedPriceText(
-                              isDarkCard: true,
-                              style: const TextStyle(
-                                fontSize: 13,
+                            JText(
+                              totalDailyDiff.round().toSignedWon(),
+                              role: JTextRole.number,
+                              signedValue: totalDailyDiff,
+                              style: AppTextStyles.number(
+                                context,
                                 fontWeight: FontWeight.bold,
-                              ),
+                              ).copyWith(fontSize: 13),
                             ),
                           ],
                         ),
@@ -645,14 +670,18 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                           children: [
                             Text(
                               '전월(${baseMonth.split('-')[1]})대비: ',
-                              style: const TextStyle(
+                              style: AppTextStyles.caption(
+                                context,
                                 color: Colors.white70,
-                                fontSize: 12,
                               ),
                             ),
-                            monthlyDiff.round().toSignedPriceText(
-                              isDarkCard: true,
-                              style: const TextStyle(fontSize: 13),
+                            JText(
+                              monthlyDiff.round().toSignedWon(),
+                              role: JTextRole.number,
+                              signedValue: monthlyDiff,
+                              style: AppTextStyles.number(
+                                context,
+                              ).copyWith(fontSize: 13),
                             ),
                           ],
                         ),
@@ -661,7 +690,7 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                   ),
 
                   const SizedBox(height: 12),
-                  SectionTitle('보유 종목 평가 내역'),
+                  const SectionTitle('보유 종목 평가 내역'),
 
                   if (filteredItems.isEmpty)
                     Padding(
@@ -669,7 +698,10 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                       child: Center(
                         child: Text(
                           '선택한 조건에 해당하는 보유 종목이 없습니다.',
-                          style: TextStyle(color: Colors.grey.shade600),
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey.shade600,
+                          ),
                         ),
                       ),
                     )
@@ -700,7 +732,6 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
 
                         final livePrice =
                             quote?.currentPrice ?? item.currentPrice;
-                        final dailyChangeUnit = quote?.changePrice ?? 0.0;
 
                         final prevMonthItem = prevMonthBalances
                             .firstWhereOrNull(
@@ -712,7 +743,6 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                             prevMonthItem?.currentPrice ?? item.currentPrice;
 
                         final liveBalance = item.quantity * livePrice;
-                        final dailyDiff = item.quantity * dailyChangeUnit;
                         final monthlyDiffItem =
                             (livePrice - prevMonthUnitPrice) * item.quantity;
 
@@ -728,6 +758,11 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
 
                         String fmtMoney(double val) =>
                             isForeign ? val.toUSD() : val.round().toWon();
+
+                        String fmtSignedMoney(double val) =>
+                            isForeign
+                                ? '${val > 0 ? '+' : ''}${val.toUSD()}'
+                                : val.round().toSignedWon();
 
                         return Card(
                           color: Colors.white,
@@ -819,17 +854,17 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                       Expanded(
                                         child: Text(
                                           displayName,
-                                          style: const TextStyle(
+                                          style: AppTextStyles.titleMedium(
+                                            context,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 15,
-                                          ),
+                                          ).copyWith(fontSize: 15),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                       if (isUsingDbPrice) ...[
                                         const SizedBox(width: 8),
-                                        _buildDbPriceFallbackBadge(),
+                                        _buildDbPriceFallbackBadge(context),
                                       ],
                                     ],
                                   ),
@@ -840,13 +875,15 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       _buildAccountLogoAndName(
+                                        context: context,
                                         logoUrl: acc?.logoUrl,
                                         accountName: accountName,
                                       ),
                                       JText(
                                         '원금: ${fmtMoney(item.principal)}',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
@@ -865,14 +902,17 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                     children: [
                                       Text(
                                         '평가액',
-                                        style: TextStyle(fontSize: 13),
+                                        style: AppTextStyles.body(
+                                          context,
+                                        ).copyWith(fontSize: 13),
                                       ),
                                       JText(
                                         fmtMoney(liveBalance),
-                                        style: const TextStyle(
+                                        role: JTextRole.number,
+                                        style: AppTextStyles.number(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 13,
-                                        ),
+                                        ).copyWith(fontSize: 13),
                                       ),
                                     ],
                                   ),
@@ -884,40 +924,31 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                     children: [
                                       Text(
                                         '총 손익',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade600,
                                         ),
                                       ),
                                       Row(
                                         children: [
-                                          isForeign
-                                              ? JText(
-                                                '${itemProfit > 0 ? '+' : ''}${itemProfit.toUSD()}',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                  color:
-                                                      itemProfit >= 0
-                                                          ? Colors.red.shade700
-                                                          : Colors
-                                                              .blue
-                                                              .shade700,
-                                                ),
-                                              )
-                                              : itemProfit
-                                                  .round()
-                                                  .toSignedPriceText(
-                                                    style: const TextStyle(
-                                                      fontSize: 13,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                                  ),
-                                          itemReturnRate.toSignedPercentText(
-                                            withParentheses: true,
-                                            style: const TextStyle(
-                                              fontSize: 12,
+                                          JText(
+                                            fmtSignedMoney(itemProfit),
+                                            role: JTextRole.number,
+                                            signedValue: itemProfit,
+                                            style: AppTextStyles.number(
+                                              context,
+                                              fontWeight: FontWeight.bold,
+                                            ).copyWith(
+                                              fontSize: isForeign ? 12 : 13,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          JText(
+                                            ' (${itemReturnRate.toSignedPercent()})',
+                                            role: JTextRole.caption,
+                                            signedValue: itemReturnRate,
+                                            style: AppTextStyles.caption(
+                                              context,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
@@ -936,16 +967,18 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                     children: [
                                       JText(
                                         '현재가: ${fmtMoney(livePrice)}',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
                                       const SizedBox(width: 8),
                                       JText(
                                         '수량: ${item.quantity.toCommaString()}',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
@@ -957,14 +990,19 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
                                     children: [
                                       Text(
                                         '전월대비: ',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade600,
                                         ),
                                       ),
-                                      _buildSignedMoney(
-                                        monthlyDiffItem,
-                                        isForeign: isForeign,
+                                      JText(
+                                        fmtSignedMoney(monthlyDiffItem),
+                                        role: JTextRole.number,
+                                        signedValue: monthlyDiffItem,
+                                        style: AppTextStyles.number(
+                                          context,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -981,27 +1019,6 @@ class _RealtimeAssetScreenState extends ConsumerState<RealtimeStockScreen> {
           );
         },
       ),
-    );
-  }
-
-  Widget _buildSignedMoney(double amount, {required bool isForeign}) {
-    if (isForeign) {
-      return Text(
-        '${amount > 0 ? '+' : ''}${amount.toUSD()}',
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color:
-              amount > 0
-                  ? Colors.red.shade700
-                  : amount < 0
-                  ? Colors.blue.shade700
-                  : Colors.grey,
-        ),
-      );
-    }
-    return amount.round().toSignedPriceText(
-      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
     );
   }
 }

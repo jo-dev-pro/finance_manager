@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/providers/onpop_invoked_provider.dart';
+import '../../core/utils/app_text_styles.dart';
 import '../../core/utils/responsive_extension.dart';
 
 class ResponsiveScaffold extends ConsumerStatefulWidget {
@@ -37,6 +38,16 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
   @override
   Widget build(BuildContext context) {
     final indicatorBgColor = context.primaryColor.withValues(alpha: 0.2);
+    final selectedLabelStyle = AppTextStyles.caption(
+      context,
+      color: context.primaryColor,
+      fontWeight: FontWeight.bold,
+    );
+    final unselectedLabelStyle = AppTextStyles.caption(
+      context,
+      color: context.unselectedColor,
+      fontWeight: FontWeight.normal,
+    );
 
     final destinations = const [
       NavigationDestination(
@@ -50,8 +61,8 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
         label: '은행',
       ),
       NavigationDestination(
-        icon: Icon(Icons.show_chart_outlined),
-        selectedIcon: Icon(Icons.show_chart),
+        icon: Icon(Icons.candlestick_chart_outlined),
+        selectedIcon: Icon(Icons.candlestick_chart),
         label: '증권',
       ),
       NavigationDestination(
@@ -84,17 +95,9 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
             }),
             labelTextStyle: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {
-                return TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: context.primaryColor,
-                );
+                return selectedLabelStyle;
               }
-              return TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.normal,
-                color: context.unselectedColor,
-              );
+              return unselectedLabelStyle;
             }),
           ),
           child: NavigationBar(
@@ -111,21 +114,21 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
         children: [
           NavigationRail(
             backgroundColor: context.backgroundColor,
-            minWidth: context.isMobile ? 120 : 150,
+            minWidth: 150,
             labelType: NavigationRailLabelType.all,
             selectedIndex: widget.navigationShell.currentIndex,
             onDestinationSelected: _onDestinationSelected,
             indicatorColor: indicatorBgColor,
             leading: Padding(
-              padding: EdgeInsets.only(
-                top:32.0,
+              padding: const EdgeInsets.only(
+                top: 32.0,
                 bottom: 32.0,
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
                   width: 60,
-                  height: 60,  
+                  height: 60,
                   color: context.backgroundColor,
                   child: Image.asset(
                     'assets/logos/finance.png',
@@ -144,16 +147,8 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
               color: context.unselectedColor.withValues(alpha: 0.7),
               size: 22,
             ),
-            selectedLabelTextStyle: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: context.primaryColor,
-            ),
-            unselectedLabelTextStyle: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.normal,
-              color: context.unselectedColor,
-            ),
+            selectedLabelTextStyle: selectedLabelStyle,
+            unselectedLabelTextStyle: unselectedLabelStyle,
             destinations: destinations
                 .map(
                   (d) => NavigationRailDestination(

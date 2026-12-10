@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../models/stock/stock_holding_item.dart';
@@ -92,7 +93,6 @@ class _StockHoldingItemDialogState
     final accountNamesAsync = ref.watch(accountNameProvider);
     final stockItemsAsync = ref.watch(stockItemProvider);
 
-    // 💡 바텀시트 레이아웃 안정성 개선 (SafeArea 및 가변 높이 대응)
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(20, 20, 20, context.bottomInset + 20),
@@ -103,14 +103,13 @@ class _StockHoldingItemDialogState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 상단 타이틀 및 닫기 버튼
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       _isEditing ? '보유종목 수정' : '보유종목 등록',
-                      style: const TextStyle(
-                        fontSize: 18,
+                      style: AppTextStyles.titleMedium(
+                        context,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -122,7 +121,6 @@ class _StockHoldingItemDialogState
                 ),
                 const Divider(),
                 const SizedBox(height: 12),
-
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -130,18 +128,25 @@ class _StockHoldingItemDialogState
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: Colors.indigo.shade200),
                   ),
-                  child: const Text(
+                  child: Text(
                     '💡 안내: 이 화면에서는 계좌별 종목의 [최초 매수일]과 [종료 여부]를 설정합니다.\n'
                     '매월 발생하는 평가액, 보유 수량 및 원금 변동은 [월말 주식 평가액 입력]에서 관리하세요!',
-                    style: TextStyle(fontSize: 12, color: Colors.indigoAccent),
+                    style: AppTextStyles.caption(
+                      context,
+                      color: Colors.indigoAccent,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
-
-                // 1. 주식/증권 계좌 선택
                 accountsAsync.when(
                   loading: () => const LinearProgressIndicator(),
-                  error: (err, _) => Text('계좌 로딩 실패: $err'),
+                  error: (err, _) => Text(
+                    '계좌 로딩 실패: $err',
+                    style: AppTextStyles.body(
+                      context,
+                      color: Colors.red.shade600,
+                    ),
+                  ),
                   data: (accounts) {
                     final accountNames = accountNamesAsync.value ?? [];
 
@@ -156,7 +161,10 @@ class _StockHoldingItemDialogState
                           ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
                     if (targetAccounts.isEmpty) {
-                      return const Text('등록된 증권/주식 계좌가 없습니다.');
+                      return Text(
+                        '등록된 증권/주식 계좌가 없습니다.',
+                        style: AppTextStyles.body(context),
+                      );
                     }
 
                     final accountNameMap = {
@@ -185,6 +193,7 @@ class _StockHoldingItemDialogState
                               value: acc.id,
                               child: Text(
                                 '$institution - ${nameObj?.accountName ?? '계좌'}',
+                                style: AppTextStyles.body(context),
                               ),
                             );
                           }).toList(),
@@ -197,14 +206,21 @@ class _StockHoldingItemDialogState
                   },
                 ),
                 const SizedBox(height: 16),
-
-                // 2. 종목 마스터 선택
                 stockItemsAsync.when(
                   loading: () => const LinearProgressIndicator(),
-                  error: (err, _) => Text('종목 로딩 실패: $err'),
+                  error: (err, _) => Text(
+                    '종목 로딩 실패: $err',
+                    style: AppTextStyles.body(
+                      context,
+                      color: Colors.red.shade600,
+                    ),
+                  ),
                   data: (stockItems) {
                     if (stockItems.isEmpty) {
-                      return const Text('등록된 주식 종목이 없습니다.');
+                      return Text(
+                        '등록된 주식 종목이 없습니다.',
+                        style: AppTextStyles.body(context),
+                      );
                     }
 
                     if (_selectedStockItemId == null && stockItems.isNotEmpty) {
@@ -227,6 +243,7 @@ class _StockHoldingItemDialogState
                               value: stock.id,
                               child: Text(
                                 '${stock.itemName} (${stock.stockCode})',
+                                style: AppTextStyles.body(context),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             );
@@ -240,8 +257,6 @@ class _StockHoldingItemDialogState
                   },
                 ),
                 const SizedBox(height: 16),
-
-                // 3. 최초 매수일 입력 (마우스 오버 시 흔들림 방지 구조 보완)
                 TextFormField(
                   controller: _dateController,
                   readOnly: true,
@@ -285,11 +300,18 @@ class _StockHoldingItemDialogState
                   },
                 ),
                 const SizedBox(height: 16),
-
-                // 4. 종료 여부 스위치
                 SwitchListTile(
-                  title: const Text('보유 종목 매도 완료 (종료)'),
-                  subtitle: const Text('전량 매도하여 더 이상 보유하지 않는 경우 체크'),
+                  title: Text(
+                    '보유 종목 매도 완료 (종료)',
+                    style: AppTextStyles.body(context),
+                  ),
+                  subtitle: Text(
+                    '전량 매도하여 더 이상 보유하지 않는 경우 체크',
+                    style: AppTextStyles.caption(
+                      context,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
                   value: _isActive,
                   contentPadding: EdgeInsets.zero,
                   onChanged: (val) {
@@ -299,8 +321,6 @@ class _StockHoldingItemDialogState
                   },
                 ),
                 const SizedBox(height: 24),
-
-                // 5. 하단 등록/수정 액션 버튼
                 SizedBox(
                   width: double.infinity,
                   height: 50,
@@ -315,7 +335,11 @@ class _StockHoldingItemDialogState
                     ),
                     child: Text(
                       _isEditing ? '수정하기' : '등록하기',
-                      style: const TextStyle(fontSize: 16),
+                      style: AppTextStyles.titleMedium(
+                        context,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

@@ -9,8 +9,6 @@ import '../../providers/monthly_data/monthly_stock_balance_provider.dart';
 Future<void> printMonthlyClosePricesFromJune2026(WidgetRef ref) async {
   const startYearMonth = '2026-03';
 
-print('print');
-
   final items = await ref.read(allMonthlyStockBalancesProvider.future);
 
   // 2026-06 이후 데이터 필터링 ('YYYY-MM' 기준)

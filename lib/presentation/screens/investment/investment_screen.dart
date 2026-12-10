@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/number_formatter.dart';
 import '../../../core/utils/responsive_extension.dart';
-import '../../../core/widgets/app_dialog.dart'; // 💡 공통 삭제 다이얼로그
-import '../../../core/widgets/app_snackbar.dart'; // 💡 공통 스낵바
+import '../../../core/widgets/app_dialog.dart';
+import '../../../core/widgets/app_snackbar.dart';
 import '../../../core/widgets/edit_delete_button.dart';
 import '../../../core/widgets/jtext.dart';
 import '../../../core/widgets/main_appbar.dart';
@@ -34,14 +35,24 @@ class InvestmentScreen extends ConsumerWidget {
               : ElevatedButton.icon(
                 onPressed: () => _showDialog(context),
                 icon: const Icon(Icons.add),
-                label: const Text('등록'),
+                label: Text(
+                  '등록',
+                  style: AppTextStyles.body(
+                    context,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
         ],
       ),
-
       body: investmentState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('데이터를 불러오는 중 오류가 발생했습니다:\n$e')),
+        error: (e, st) => Center(
+          child: Text(
+            '데이터를 불러오는 중 오류가 발생했습니다:\n$e',
+            style: AppTextStyles.body(context, color: context.errorColor),
+          ),
+        ),
         data: (investments) {
           final totalAmount = investments.fold<double>(
             0,
@@ -57,17 +68,16 @@ class InvestmentScreen extends ConsumerWidget {
                   mainAmountText: totalAmount.toWon(),
                 ),
                 const SizedBox(height: 8),
-
                 Expanded(
                   child:
                       investments.isEmpty
-                          ? const Center(
+                          ? Center(
                             child: Text(
                               '등록된 투자 내역이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: AppTextStyles.body(
+                                context,
                                 color: Colors.grey,
-                                fontSize: 16,
                               ),
                             ),
                           )
@@ -88,9 +98,9 @@ class InvestmentScreen extends ConsumerWidget {
                                     children: [
                                       Text(
                                         item.description,
-                                        style: const TextStyle(
+                                        style: AppTextStyles.titleMedium(
+                                          context,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 16,
                                         ),
                                       ),
                                       if (item.createdAt != null &&
@@ -98,23 +108,24 @@ class InvestmentScreen extends ConsumerWidget {
                                         const SizedBox(height: 4),
                                         Text(
                                           item.createdAt!,
-                                          style: TextStyle(
+                                          style: AppTextStyles.caption(
+                                            context,
                                             color: Colors.grey.shade600,
-                                            fontSize: 12,
                                           ),
                                         ),
                                       ],
-                                      SizedBox(height: 8),
-
+                                      const SizedBox(height: 8),
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           JText(
                                             item.amount.toWon(),
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 16,
+                                            role: JTextRole.number,
+                                            emphasized: true,
+                                            style: AppTextStyles.number(
+                                              context,
+                                              emphasized: true,
                                               color: Colors.blueAccent,
                                             ),
                                           ),
@@ -122,8 +133,7 @@ class InvestmentScreen extends ConsumerWidget {
                                             onEdit:
                                                 () => _showDialog(
                                                   context,
-                                                  investment:
-                                                      item, // 💡 수정 모드 호출
+                                                  investment: item,
                                                 ),
                                             onDelete:
                                                 () => _confirmDelete(
@@ -149,7 +159,6 @@ class InvestmentScreen extends ConsumerWidget {
     );
   }
 
-  // 💡 추가와 수정을 하나로 통합한 공통 다이얼로그 호출 함수
   void _showDialog(BuildContext context, {Investment? investment}) {
     showModalBottomSheet(
       context: context,
@@ -161,7 +170,6 @@ class InvestmentScreen extends ConsumerWidget {
     );
   }
 
-  // 💡 공통 삭제 다이얼로그 + 스낵바 + mounted 가드 적용
   void _confirmDelete(
     BuildContext context,
     WidgetRef ref,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../core/utils/app_text_styles.dart';
 import '../../../../../core/utils/number_formatter.dart';
 import '../../../../../core/utils/responsive_extension.dart';
 import '../../../../../core/widgets/app_snackbar.dart';
@@ -42,7 +43,6 @@ class _DecimalCommaFormatter extends TextInputFormatter {
       );
     }
 
-    // 숫자와 소수점(.)만 허용
     if (!RegExp(r'^[0-9]*\.?[0-9]*$').hasMatch(raw)) {
       return oldValue;
     }
@@ -332,8 +332,8 @@ class _MonthlyPensionBalanceDialogState
                 children: [
                   Text(
                     _isEditing ? '월말내용 수정' : '월말내용 등록',
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -377,7 +377,10 @@ class _MonthlyPensionBalanceDialogState
 
               accountsAsync.when(
                 loading: () => const LinearProgressIndicator(),
-                error: (err, _) => Text('계좌 로딩 실패: $err'),
+                error: (err, _) => Text(
+                  '계좌 로딩 실패: $err',
+                  style: AppTextStyles.body(context, color: Colors.red.shade600),
+                ),
                 data: (accounts) {
                   final accountNames = accountNamesAsync.value ?? [];
                   final accountNameMap = {
@@ -400,11 +403,14 @@ class _MonthlyPensionBalanceDialogState
                               .toList();
 
                   if (pensionAccounts.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
                         '등록된 연금 계좌가 없습니다. 계좌 관리에서 연금 계좌를 먼저 추가해 주세요.',
-                        style: TextStyle(color: Colors.red),
+                        style: AppTextStyles.body(
+                          context,
+                          color: Colors.red.shade600,
+                        ),
                       ),
                     );
                   }
@@ -430,7 +436,13 @@ class _MonthlyPensionBalanceDialogState
                         () => const Center(
                           child: CircularProgressIndicator(),
                         ),
-                    error: (err, _) => Text('보유 상품 로딩 실패: $err'),
+                    error: (err, _) => Text(
+                      '보유 상품 로딩 실패: $err',
+                      style: AppTextStyles.body(
+                        context,
+                        color: Colors.red.shade600,
+                      ),
+                    ),
                     data: (holdingProducts) {
                       final pensionProducts = pensionProductsAsync.value ?? [];
                       final productMap = {
@@ -535,9 +547,9 @@ class _MonthlyPensionBalanceDialogState
                                       Expanded(
                                         child: Text(
                                           '계좌 공통 현금성 자산 및 입금/인출 관리',
-                                          style: TextStyle(
+                                          style: AppTextStyles.body(
+                                            context,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 14,
                                             color: Colors.indigo.shade900,
                                           ),
                                           maxLines: 1,
@@ -593,19 +605,22 @@ class _MonthlyPensionBalanceDialogState
                           ),
                           const SizedBox(height: 16),
 
-                          const Text(
+                          Text(
                             '보유 상품별 상세 입력',
-                            style: TextStyle(
-                              fontSize: 16,
+                            style: AppTextStyles.titleMedium(
+                              context,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 8),
 
                           if (matchedHoldings.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 20),
-                              child: Text('해당 연금 계좌에 등록된 보유 상품이 없습니다.'),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: Text(
+                                '해당 연금 계좌에 등록된 보유 상품이 없습니다.',
+                                style: AppTextStyles.body(context),
+                              ),
                             )
                           else
                             ListView.separated(
@@ -687,34 +702,32 @@ class _MonthlyPensionBalanceDialogState
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        // 1번째 줄: 상품명
                                         Text(
                                           productName,
-                                          style: const TextStyle(
+                                          style: AppTextStyles.titleMedium(
+                                            context,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 15,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         const SizedBox(height: 4),
-                                        // 2번째 줄: 누적원금(좌) · 누적환매액(우)
                                         Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
                                               '누적원금: ${cumulativePrincipal.toWon()}',
-                                              style: TextStyle(
-                                                fontSize: 12,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.grey.shade700,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
                                             Text(
                                               '누적환매액: ${cumulativeSale.toWon()}',
-                                              style: TextStyle(
-                                                fontSize: 12,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.grey.shade700,
                                                 fontWeight: FontWeight.w500,
                                               ),
@@ -753,8 +766,8 @@ class _MonthlyPensionBalanceDialogState
                                             alignment: Alignment.centerRight,
                                             child: Text(
                                               '환매 산출액: ${calculatedSaleAmount.toWon()}',
-                                              style: TextStyle(
-                                                fontSize: 12,
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.indigo.shade700,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -811,9 +824,11 @@ class _MonthlyPensionBalanceDialogState
                                             contentPadding: EdgeInsets.zero,
                                             controlAffinity:
                                                 ListTileControlAffinity.leading,
-                                            title: const Text(
+                                            title: Text(
                                               '해지 처리 (다음 달부터 입력 목록에서 제외)',
-                                              style: TextStyle(fontSize: 12),
+                                              style: AppTextStyles.caption(
+                                                context,
+                                              ),
                                             ),
                                             value:
                                                 _terminateCheckedMap[key] ??
@@ -854,7 +869,11 @@ class _MonthlyPensionBalanceDialogState
                   ),
                   child: Text(
                     _isEditing ? '수정하기' : '저장하기',
-                    style: const TextStyle(fontSize: 16),
+                    style: AppTextStyles.titleMedium(
+                      context,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -952,7 +971,6 @@ class _MonthlyPensionBalanceDialogState
         final calculatedSale =
             (qty > 0 && basePrice > 0) ? (qty * basePrice) / 1000.0 : 0.0;
 
-        // 당월 평가액은 입력된 값 그대로 사용
         final finalBalance = _parseFormattedNumber(
           _balanceControllers[key]?.text,
         );

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
+import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_appbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/month_account_selector_header.dart';
@@ -126,7 +128,15 @@ class _TerminatedPensionProductsScreenState
             Expanded(
               child:
                   terminatedHoldings.isEmpty
-                      ? const Center(child: Text('해지된 연금 상품이 없습니다.'))
+                      ? Center(
+                        child: Text(
+                          '해지된 연금 상품이 없습니다.',
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      )
                       : ListView.separated(
                         itemCount: terminatedHoldings.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -147,7 +157,6 @@ class _TerminatedPensionProductsScreenState
                           String closedMonth = '-';
                           MonthlyPensionBalance? closedRecord;
 
-                          // 평가액이 0이 되면서 당월매도액(monthlySale > 0)이 발생한 월을 해지월로 탐색
                           for (final ym in months) {
                             final list = monthBalancesMap[ym] ?? const [];
                             for (final item in list) {
@@ -163,7 +172,6 @@ class _TerminatedPensionProductsScreenState
                             if (closedRecord != null) break;
                           }
 
-                          // 만약 balance == 0 && monthlySale > 0 조건의 기록이 없다면 마지막 기록으로 폴백
                           if (closedRecord == null) {
                             for (final ym in months) {
                               final list = monthBalancesMap[ym] ?? const [];
@@ -194,19 +202,19 @@ class _TerminatedPensionProductsScreenState
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // 1번째 줄: 상품명 (최대 2줄, 글자수 기반 폰트 크기 조절)
                                   Text(
                                     productName,
-                                    style: TextStyle(
-                                      fontSize: productFontSize,
+                                    style: AppTextStyles.titleMedium(
+                                      context,
                                       fontWeight: FontWeight.bold,
+                                    ).copyWith(
+                                      fontSize: productFontSize,
                                       height: 1.3,
                                     ),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   const SizedBox(height: 6),
-                                  // 2번째 줄: [금융기관 로고 + 계좌명] ... [해지 YYYY-MM]
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
@@ -248,8 +256,8 @@ class _TerminatedPensionProductsScreenState
                                             Expanded(
                                               child: Text(
                                                 accountName,
-                                                style: TextStyle(
-                                                  fontSize: 12,
+                                                style: AppTextStyles.caption(
+                                                  context,
                                                   color: Colors.grey.shade600,
                                                 ),
                                                 maxLines: 1,
@@ -273,8 +281,8 @@ class _TerminatedPensionProductsScreenState
                                         ),
                                         child: Text(
                                           '해지 $closedMonth',
-                                          style: TextStyle(
-                                            fontSize: 12,
+                                          style: AppTextStyles.caption(
+                                            context,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.indigo.shade700,
                                           ),
@@ -287,13 +295,15 @@ class _TerminatedPensionProductsScreenState
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
+                                      JText(
                                         '원금: ${principal.toWon()}',
-                                        style: const TextStyle(fontSize: 12),
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(context),
                                       ),
-                                      Text(
+                                      JText(
                                         '매도액: ${totalSale.toWon()}',
-                                        style: const TextStyle(fontSize: 12),
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(context),
                                       ),
                                     ],
                                   ),
@@ -304,25 +314,30 @@ class _TerminatedPensionProductsScreenState
                                     children: [
                                       Text(
                                         '손익',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey.shade700,
                                         ),
                                       ),
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          profit.toSignedPriceText(
-                                            style: const TextStyle(
-                                              fontSize: 14,
+                                          JText(
+                                            profit.toSignedWon(),
+                                            role: JTextRole.number,
+                                            signedValue: profit,
+                                            style: AppTextStyles.number(
+                                              context,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
                                           const SizedBox(width: 4),
-                                          returnRate.toSignedPercentText(
-                                            withParentheses: true,
-                                            style: const TextStyle(
-                                              fontSize: 12,
+                                          JText(
+                                            ' (${returnRate.toSignedPercent()})',
+                                            role: JTextRole.caption,
+                                            signedValue: returnRate,
+                                            style: AppTextStyles.caption(
+                                              context,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),

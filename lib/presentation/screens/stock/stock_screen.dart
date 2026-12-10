@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/providers/onpop_invoked_provider.dart';
 import '../../../core/router/app_router_path.dart';
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/number_formatter.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/jcomment.dart';
@@ -94,7 +95,6 @@ class _StockScreenState extends ConsumerState<StockScreen> {
               icon: const Icon(Icons.candlestick_chart),
               color: Colors.red,
             ),
-
             context.isMobile
                 ? IconButton(
                   onPressed: () {
@@ -114,16 +114,32 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                     );
                   },
                   icon: const Icon(Icons.calendar_month_outlined),
-                  label: const Text('월말주식'),
+                  label: Text(
+                    '월말주식',
+                    style: AppTextStyles.body(
+                      context,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
           ],
         ),
         body: availableMonthsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(child: Text('데이터 실패: $err')),
+          error: (err, _) => Center(
+            child: Text(
+              '데이터 실패: $err',
+              style: AppTextStyles.body(context, color: Colors.red.shade600),
+            ),
+          ),
           data: (months) {
             if (months.isEmpty) {
-              return const Center(child: Text('등록된 주식 데이터가 없습니다.'));
+              return Center(
+                child: Text(
+                  '등록된 주식 데이터가 없습니다.',
+                  style: AppTextStyles.body(context, color: Colors.grey),
+                ),
+              );
             }
 
             final activeCurrentMonth =
@@ -174,13 +190,18 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // 1. 상단 전체 요약 카드 ("지니" 계좌 제외)
                           balancesAsync.when(
                             loading:
                                 () => const Center(
                                   child: CircularProgressIndicator(),
                                 ),
-                            error: (err, _) => Text('오류: $err'),
+                            error: (err, _) => Text(
+                              '오류: $err',
+                              style: AppTextStyles.body(
+                                context,
+                                color: Colors.red.shade600,
+                              ),
+                            ),
                             data: (balances) {
                               final accountBalances =
                                   accountBalancesAsync.value ?? [];
@@ -339,96 +360,43 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                                   title: '주식 자산',
                                   mainAmountText: totalBalance.round().toWon(),
                                   principalText: totalPrincipal.round().toWon(),
-                                  profitLossWidget: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerRight,
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        totalProfitOrLoss
-                                            .round()
-                                            .toSignedPriceText(
-                                              isDarkCard: true,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                        totalReturnRate.toSignedPercentText(
-                                          isDarkCard: true,
-                                          withParentheses: true,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  subInfoWidgets: [
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        if (totalPayoutSum > 0 ||
-                                            totalAccountWithdrawalSum > 0) ...[
-                                          const SizedBox(height: 12),
-                                          const Divider(
-                                            color: Colors.white24,
-                                            height: 1,
-                                          ),
-                                          const SizedBox(height: 12),
-
-                                          if (totalPayoutSum > 0) ...[
-                                            JText(
-                                              '누적 배당: ${totalPayoutSum.round().toWon()}',
-                                              style: const TextStyle(
-                                                color: Colors.white70,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 6),
-                                          ],
-
-                                          if (totalAccountWithdrawalSum >
-                                              0) ...[
-                                            JText(
-                                              '누적 인출: ${totalAccountWithdrawalSum.round().toWon()}',
-                                              style: const TextStyle(
-                                                color: Colors.white70,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ],
-                                    ),
-                                  ],
-                                  diffFromLastMonthWidget: (totalBalance -
-                                          lastTotalBalance)
-                                      .round()
-                                      .toSignedPriceText(
-                                        isDarkCard: true,
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.bold,
+                                  profitLoss: totalProfitOrLoss.round(),
+                                  profitRate: totalReturnRate,
+                                  extraSubWidgets: [
+                                    if (totalPayoutSum > 0)
+                                      JText(
+                                        '누적 배당: ${totalPayoutSum.round().toWon()}',
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(
+                                          context,
+                                          color: Colors.white70,
                                         ),
                                       ),
+                                    if (totalAccountWithdrawalSum > 0)
+                                      JText(
+                                        '누적 인출: ${totalAccountWithdrawalSum.round().toWon()}',
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(
+                                          context,
+                                          color: Colors.white70,
+                                        ),
+                                      ),
+                                  ],
+                                  diffFromLastMonth:
+                                      (totalBalance - lastTotalBalance).round(),
                                 ),
                               );
                             },
                           ),
                           JComment(
                             '※ 지니 계좌는 제외',
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: AppTextStyles.caption(
+                              context,
                               color: Colors.red.shade600,
                             ),
                           ),
-                          // 2. 주식 계좌 목록 그리드 ("지니" 계좌 맨 마지막 배치)
                           const SizedBox(height: 12),
                           const SectionTitle('계좌 목록'),
-
                           StockAccountGrid(
                             currentMonth: activeCurrentMonth,
                             lastMonth: lastMonth,
@@ -448,20 +416,14 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                               );
                             },
                           ),
-
-                          // 3. 계좌별 평가 비중
                           const SizedBox(height: 12),
                           const SectionTitle('계좌별 평가 비중'),
-
                           StockPortionSection(
                             currentMonth: activeCurrentMonth,
                             chartColors: _chartColors,
                           ),
-
-                          // 4. 계좌별 월말 수익률 추이
                           const SizedBox(height: 12),
                           const SectionTitle('계좌별 월말 수익률 추이 (%)'),
-
                           StockReturnRateChart(
                             currentMonth: activeCurrentMonth,
                             months: months,

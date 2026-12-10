@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
+import '../../../../core/widgets/jtext.dart';
 import '../../../../models/monthly_data/monthly_stock_balance.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
@@ -20,7 +22,6 @@ class StockPortionSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // 💡 필요한 데이터를 위젯 내부에서 직접 구독
     final balances =
         ref.watch(monthlyStockBalanceProvider(currentMonth)).value ?? [];
     final accountBalances =
@@ -57,10 +58,9 @@ class StockPortionSection extends ConsumerWidget {
 
     final accountIds = accountGroups.keys.toList();
 
-    // 전체 비중 계산용 총합 (종목 + 예수금 환율 반영)
     double calcTotalStock = 0;
     double calcTotalCash = 0;
-   for (var item in balances) {
+    for (var item in balances) {
       final rate = accountExchangeRateMap[item.accountId] ?? 1.0;
       calcTotalStock += (item.quantity * item.currentPrice) * rate;
     }
@@ -146,8 +146,8 @@ class StockPortionSection extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 accountName,
-                                style: const TextStyle(
-                                  fontSize: 14,
+                                style: AppTextStyles.body(
+                                  context,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -155,10 +155,11 @@ class StockPortionSection extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      Text(
+                      JText(
                         '${accountTotal.round().toWon()} (${ratio.toStringAsFixed(1)}%)',
-                        style: const TextStyle(
-                          fontSize: 14,
+                        role: JTextRole.number,
+                        style: AppTextStyles.number(
+                          context,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

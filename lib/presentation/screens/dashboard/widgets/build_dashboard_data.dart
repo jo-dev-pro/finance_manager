@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/jcomment.dart';
@@ -41,35 +42,16 @@ class BuildDashboardData extends StatelessWidget {
             title: '총 자산 평가액',
             mainAmountText: totalValuation.toWon(),
             principalText: totalInvested.toWon(),
-            profitLossWidget: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                profitOrLoss.toSignedPriceText(
-                  isDarkCard: true,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                returnRate.toSignedPercentText(
-                  isDarkCard: true,
-                  withParentheses: true,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            diffFromLastMonthWidget: diffFromLastMonth.toSignedPriceText(
-              isDarkCard: true,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-            ),
+            profitLoss: profitOrLoss,
+            profitRate: returnRate,
+            diffFromLastMonth: diffFromLastMonth,
           ),
           JComment(
             '※ 주식 합계에서 지니 계좌는 제외',
-            style: TextStyle(fontSize: 12, color: Colors.red.shade600),
+            style: AppTextStyles.caption(
+              context,
+              color: Colors.red.shade600,
+            ),
           ),
 
           const SizedBox(height: 12),
@@ -112,13 +94,13 @@ class BuildDashboardData extends StatelessWidget {
 
           const SizedBox(height: 12),
           const SectionTitle('자산 비중'),
-          _buildAssetRatioChartCard(summary),
+          _buildAssetRatioChartCard(context, summary),
         ],
       ),
     );
   }
 
-  Widget _buildAssetRatioChartCard(dynamic summary) {
+  Widget _buildAssetRatioChartCard(BuildContext context, dynamic summary) {
     final double bank = ((summary.bankBalance ?? 0) as num).toDouble();
     final double stock = ((summary.stockBalance ?? 0) as num).toDouble();
     final double pension = ((summary.pensionBalance ?? 0) as num).toDouble();
@@ -127,9 +109,14 @@ class BuildDashboardData extends StatelessWidget {
     if (total <= 0) {
       return Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        child: const Padding(
-          padding: EdgeInsets.all(24.0),
-          child: Center(child: Text('자산 데이터가 존재하지 않습니다.')),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Center(
+            child: Text(
+              '자산 데이터가 존재하지 않습니다.',
+              style: AppTextStyles.body(context, color: Colors.grey),
+            ),
+          ),
         ),
       );
     }
@@ -137,6 +124,12 @@ class BuildDashboardData extends StatelessWidget {
     final double bankRatio = (bank / total) * 100;
     final double stockRatio = (stock / total) * 100;
     final double pensionRatio = (pension / total) * 100;
+
+    final pieTitleStyle = AppTextStyles.caption(
+      context,
+      color: Colors.white,
+      fontWeight: FontWeight.bold,
+    ).copyWith(fontSize: 11);
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -160,11 +153,7 @@ class BuildDashboardData extends StatelessWidget {
                                 ? bankRatio.toPercent(fractionDigits: 1)
                                 : '',
                         radius: 40,
-                        titleStyle: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                        titleStyle: pieTitleStyle,
                       ),
                     if (stock > 0)
                       PieChartSectionData(
@@ -175,11 +164,7 @@ class BuildDashboardData extends StatelessWidget {
                                 ? stockRatio.toPercent(fractionDigits: 1)
                                 : '',
                         radius: 40,
-                        titleStyle: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                        titleStyle: pieTitleStyle,
                       ),
                     if (pension > 0)
                       PieChartSectionData(
@@ -190,11 +175,7 @@ class BuildDashboardData extends StatelessWidget {
                                 ? pensionRatio.toPercent(fractionDigits: 1)
                                 : '',
                         radius: 40,
-                        titleStyle: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                        titleStyle: pieTitleStyle,
                       ),
                   ],
                 ),
@@ -205,16 +186,19 @@ class BuildDashboardData extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _buildLegendItem(
+                  context: context,
                   color: Colors.blue.shade600,
                   label: '은행',
                   percentageRatio: bankRatio,
                 ),
                 _buildLegendItem(
+                  context: context,
                   color: Colors.orange.shade600,
                   label: '증권',
                   percentageRatio: stockRatio,
                 ),
                 _buildLegendItem(
+                  context: context,
                   color: Colors.green.shade600,
                   label: '연금',
                   percentageRatio: pensionRatio,
@@ -228,6 +212,7 @@ class BuildDashboardData extends StatelessWidget {
   }
 
   Widget _buildLegendItem({
+    required BuildContext context,
     required Color color,
     required String label,
     required double percentageRatio,
@@ -242,11 +227,17 @@ class BuildDashboardData extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           '$label ',
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          style: AppTextStyles.body(
+            context,
+            fontWeight: FontWeight.w500,
+          ),
         ),
         Text(
           percentageRatio.toPercent(fractionDigits: 1),
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+          style: AppTextStyles.number(
+            context,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ],
     );

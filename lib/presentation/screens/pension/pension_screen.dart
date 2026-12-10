@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/providers/onpop_invoked_provider.dart';
 import '../../../core/router/app_router_path.dart';
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/number_formatter.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/jtext.dart';
@@ -99,16 +100,33 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
                     );
                   },
                   icon: const Icon(Icons.calendar_month_outlined),
-                  label: const Text('월말연금'),
+                  label: Text(
+                    '월말연금',
+                    style: AppTextStyles.body(
+                      context,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
           ],
         ),
         body: availableMonthsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(child: Text('데이터 실패: $err')),
+          error:
+              (err, _) => Center(
+                child: Text(
+                  '데이터 실패: $err',
+                  style: AppTextStyles.body(context, color: context.errorColor),
+                ),
+              ),
           data: (months) {
             if (months.isEmpty) {
-              return const Center(child: Text('등록된 연금 데이터가 없습니다.'));
+              return Center(
+                child: Text(
+                  '등록된 연금 데이터가 없습니다.',
+                  style: AppTextStyles.body(context, color: Colors.grey),
+                ),
+              );
             }
 
             final activeCurrentMonth =
@@ -146,13 +164,19 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // 1. 전체 요약 카드
                           balancesAsync.when(
                             loading:
                                 () => const Center(
                                   child: CircularProgressIndicator(),
                                 ),
-                            error: (err, _) => Text('오류: $err'),
+                            error:
+                                (err, _) => Text(
+                                  '오류: $err',
+                                  style: AppTextStyles.body(
+                                    context,
+                                    color: context.errorColor,
+                                  ),
+                                ),
                             data: (balances) {
                               final accountBalances =
                                   accountBalancesAsync.value ?? [];
@@ -227,69 +251,23 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
                                   title: '연금 자산',
                                   mainAmountText: totalBalance.toWon(),
                                   principalText: totalPrincipal.toWon(),
-                                  profitLossWidget: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerRight,
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        totalProfitOrLoss.toSignedPriceText(
-                                          isDarkCard: true,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        totalReturnRate.toSignedPercentText(
-                                          isDarkCard: true,
-                                          withParentheses: true,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  subInfoWidgets: [
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        if (totalAccountWithdrawalSum > 0) ...[
-                                          const SizedBox(height: 12),
-                                          const Divider(
-                                            color: Colors.white24,
-                                            height: 1,
-                                          ),
-                                          const SizedBox(height: 12),
-
-                                          JText(
-                                            '누적 인출: ${totalAccountWithdrawalSum.round().toWon()}',
-                                            style: const TextStyle(
-                                              color: Colors.white70,
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ],
-                                  diffFromLastMonthWidget: (totalBalance -
-                                          lastTotalBalance)
-                                      .toSignedPriceText(
-                                        isDarkCard: true,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                  profitLoss: totalProfitOrLoss,
+                                  profitRate: totalReturnRate,
+                                  diffFromLastMonth:
+                                      totalBalance - lastTotalBalance,
+                                  extraSubWidgets: [
+                                    if (totalAccountWithdrawalSum > 0)
+                                      JText(
+                                        '누적 인출: ${totalAccountWithdrawalSum.round().toWon()}',
+                                        role: JTextRole.caption,
+                                        color: Colors.white70,
                                       ),
+                                  ],
                                 ),
                               );
                             },
                           ),
 
-                          // 2. 계좌 목록 그리드
                           const SizedBox(height: 12),
                           const SectionTitle('계좌 목록'),
 
@@ -313,7 +291,6 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
                             },
                           ),
 
-                          // 3. 계좌별 평가 비중 섹션
                           const SizedBox(height: 12),
                           const SectionTitle('계좌별 평가 비중'),
 
@@ -322,7 +299,6 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
                             chartColors: _chartColors,
                           ),
 
-                          // 4. 계좌별 월말 수익률 추이 차트
                           const SizedBox(height: 12),
                           const SectionTitle('계좌별 월말 수익률 추이 (%)'),
 

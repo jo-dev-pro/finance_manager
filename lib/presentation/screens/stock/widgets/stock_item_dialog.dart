@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../models/stock/stock_item.dart';
@@ -20,12 +22,10 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
   late TextEditingController _nameController;
   late TextEditingController _otherNameController;
 
-  // 💡 야후 파이낸스 접미사 기준에 맞춘 시장 구분 값 설정 (KS: 코스피, KQ: 코스닥, 빈값: 미국/기타)
   String _selectedYahooName = 'KS';
 
   bool get _isEditing => widget.initialData != null;
 
-  // 야후 파이낸스 티커 접미사 매핑용 목록 (label: 화면 표시명, value: 실제 yahooName 저장값)
   final List<Map<String, String>> _yahooMarkets = [
     {'label': '코스피 (KS)', 'value': 'KS'},
     {'label': '코스닥 (KQ)', 'value': 'KQ'},
@@ -46,7 +46,6 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
     );
 
     if (widget.initialData != null && widget.initialData!.yahooName != null) {
-      // 기존 저장된 값이 목록에 있다면 반영, 없으면 기본값 유지
       final match = _yahooMarkets.any(
         (m) => m['value'] == widget.initialData!.yahooName,
       );
@@ -110,14 +109,13 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 상단 헤더
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     _isEditing ? '종목 수정' : '종목 등록',
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -129,8 +127,6 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
               ),
               const Divider(),
               const SizedBox(height: 12),
-
-              // 1. 종목코드 입력
               TextFormField(
                 controller: _codeController,
                 decoration: const InputDecoration(
@@ -146,8 +142,6 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
                 },
               ),
               const SizedBox(height: 12),
-
-              // 2. 종목명 입력
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
@@ -163,8 +157,6 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
                 },
               ),
               const SizedBox(height: 12),
-
-              // 3. 야후 시장 구분 (yahooName) 선택
               DropdownButtonFormField<String>(
                 initialValue: _selectedYahooName,
                 decoration: const InputDecoration(
@@ -177,7 +169,10 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
                     _yahooMarkets.map((market) {
                       return DropdownMenuItem(
                         value: market['value'],
-                        child: Text(market['label']!),
+                        child: Text(
+                          market['label']!,
+                          style: AppTextStyles.body(context),
+                        ),
                       );
                     }).toList(),
                 onChanged: (val) {
@@ -185,8 +180,6 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
                 },
               ),
               const SizedBox(height: 12),
-
-              // 4. 기타 이름 / 메모 입력 (otherName)
               TextFormField(
                 controller: _otherNameController,
                 decoration: const InputDecoration(
@@ -196,8 +189,6 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
                 ),
               ),
               const SizedBox(height: 24),
-
-              // 하단 버튼 영역
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -212,7 +203,11 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
                   ),
                   child: Text(
                     _isEditing ? '수정하기' : '등록하기',
-                    style: const TextStyle(fontSize: 16),
+                    style: AppTextStyles.titleMedium(
+                      context,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

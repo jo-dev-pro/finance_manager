@@ -15,10 +15,9 @@ class MainConstrainedBox extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: context.desktopWidthSize),
         child: Padding(
           padding: EdgeInsets.only(
-            top:
-                context.isWindowsExe
-                    ? 32.0
-                    : context.isMobile
+            top: context.isWindowsExe
+                ? 32.0
+                : context.isMobile
                     ? 0
                     : 32.0,
             left: 12,

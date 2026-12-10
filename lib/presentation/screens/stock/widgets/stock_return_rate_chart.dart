@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/monthly_data/monthly_stock_account_balance_provider.dart';
@@ -48,7 +49,6 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
 
   @override
   Widget build(BuildContext context) {
-    // 💡 프로바이더를 통한 데이터 직접 구독
     final allBalances = ref.watch(allMonthlyStockBalancesProvider).value ?? [];
     final currentBalances =
         ref.watch(monthlyStockBalanceProvider(widget.currentMonth)).value ?? [];
@@ -60,7 +60,6 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
     final accounts = ref.watch(accountProvider).value ?? [];
     final accountNames = ref.watch(accountNameProvider).value ?? [];
 
-    // 현재 선택 월 기준 계좌 ID 목록 동적 추출
     final accountIdSet = <String>{
       for (var item in currentBalances) item.accountId,
       for (var ab in currentAccountBalances) ab.accountId,
@@ -118,8 +117,8 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                         const SizedBox(width: 4),
                         Text(
                           name,
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style: AppTextStyles.caption(
+                            context,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
                           ),
@@ -136,7 +135,6 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                   final hasTooltip =
                       _touchedSpots.isNotEmpty && _touchLocalPosition != null;
 
-                  // 툴팁이 차트 영역 밖으로 넘어가지 않도록 위치 보정
                   double tooltipLeft = (_touchLocalPosition?.dx ?? 0) + 12;
                   if (tooltipLeft + 175 > constraints.maxWidth) {
                     tooltipLeft = ((_touchLocalPosition?.dx ?? 0) - 185).clamp(
@@ -188,7 +186,6 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                               });
                             },
                             touchTooltipData: LineTouchTooltipData(
-                              // 커스텀 툴팁 박스를 사용하므로 기본 텍스트 툴팁은 숨김
                               getTooltipItems:
                                   (spots) => spots.map((_) => null).toList(),
                             ),
@@ -202,11 +199,11 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                                 getTitlesWidget: (value, meta) {
                                   return Text(
                                     '${value.toInt()}%',
-                                    style: const TextStyle(
-                                      fontSize: 11,
+                                    style: AppTextStyles.caption(
+                                      context,
                                       color: Colors.grey,
                                       fontWeight: FontWeight.w500,
-                                    ),
+                                    ).copyWith(fontSize: 11),
                                   );
                                 },
                               ),
@@ -234,10 +231,10 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                                       padding: const EdgeInsets.only(top: 8.0),
                                       child: Text(
                                         sortedMonths[idx],
-                                        style: const TextStyle(
-                                          fontSize: 11,
+                                        style: AppTextStyles.caption(
+                                          context,
                                           color: Colors.grey,
-                                        ),
+                                        ).copyWith(fontSize: 11),
                                       ),
                                     );
                                   }
@@ -261,7 +258,7 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                                             b.balanceItem.yearMonth == ym &&
                                             b.balanceItem.accountId == accId,
                                       );
-                                     final totalBal = items.fold<double>(
+                                      final totalBal = items.fold<double>(
                                         0.0,
                                         (s, item) =>
                                             s +
@@ -365,17 +362,17 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                                             const SizedBox(width: 6),
                                             Text(
                                               '$accName ',
-                                              style: const TextStyle(
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.white,
-                                                fontSize: 12,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                             Text(
                                               rateText,
-                                              style: const TextStyle(
+                                              style: AppTextStyles.caption(
+                                                context,
                                                 color: Colors.white,
-                                                fontSize: 12,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),

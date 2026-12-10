@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../core/utils/number_formatter.dart';
+
+import '../utils/app_text_styles.dart';
+import '../utils/number_formatter.dart';
 import '../utils/responsive_extension.dart';
 import 'jtext.dart';
 
@@ -49,40 +51,40 @@ class AccountCard extends StatelessWidget {
               // 1. 헤더 (로고, 기관명, 계좌명, 잔액)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         if (logoUrl != null && logoUrl!.isNotEmpty)
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: Image.network(
                               logoUrl!,
-                              width: 25,
-                              height: 25,
+                              width: 22,
+                              height: 22,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.account_balance,
-                                size: 20,
-                                color: Colors.grey,
-                              ),
+                              errorBuilder:
+                                  (_, __, ___) => const Icon(
+                                    Icons.account_balance,
+                                    size: 18,
+                                    color: Colors.grey,
+                                  ),
                             ),
                           )
                         else
                           const Icon(
                             Icons.account_balance,
-                            size: 20,
+                            size: 18,
                             color: Colors.indigo,
                           ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: JText(
                             accountName,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
-                            ),
+                            role: JTextRole.titleMedium,
+                            color: Colors.black87,
                             maxLines: 1,
                             overflow: true,
                           ),
@@ -90,15 +92,13 @@ class AccountCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   JText(
                     totalBalance.toWon(),
+                    role: JTextRole.number,
+                    emphasized: true,
+                    color: context.primaryColor,
                     maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: context.primaryColor,
-                    ),
                   ),
                 ],
               ),
@@ -110,20 +110,15 @@ class AccountCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      JText(
                         '투자원금',
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 12,
-                        ),
+                        role: JTextRole.caption,
+                        color: Colors.grey.shade600,
                       ),
                       JText(
                         totalPrincipal!.toWon(),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
+                        role: JTextRole.number,
+                        color: Colors.black87,
                       ),
                     ],
                   ),
@@ -135,36 +130,28 @@ class AccountCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      JText(
                         '평가손익',
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 12,
-                        ),
+                        role: JTextRole.caption,
+                        color: Colors.grey.shade600,
                       ),
                       const SizedBox(width: 4),
                       Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              totalProfitOrLoss!.toSignedPriceText(
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              returnRate!.toSignedPercentText(
-                                withParentheses: true,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            JText(
+                              totalProfitOrLoss!.toSignedWon(),
+                              role: JTextRole.number,
+                              signedValue: totalProfitOrLoss,
+                            ),
+                            const SizedBox(width: 4),
+                            JText(
+                              '(${returnRate!.toSignedPercent()})',
+                              role: JTextRole.caption,
+                              signedValue: returnRate,
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -175,20 +162,15 @@ class AccountCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      JText(
                         '인출액',
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 12,
-                        ),
+                        role: JTextRole.caption,
+                        color: Colors.grey.shade600,
                       ),
                       JText(
                         (totalWithdrawal ?? 0).toWon(),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
+                        role: JTextRole.number,
+                        color: Colors.black87,
                       ),
                     ],
                   ),
@@ -203,14 +185,12 @@ class AccountCard extends StatelessWidget {
                   children: [
                     if (itemCount != null)
                       Flexible(
-                        child: Text(
+                        child: JText(
                           '보유종목 $itemCount개',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey.shade500,
-                          ),
+                          role: JTextRole.caption,
+                          color: Colors.grey.shade500,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: true,
                         ),
                       )
                     else if (diffFromLastMonth != null)
@@ -218,23 +198,17 @@ class AccountCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
+                            JText(
                               '전월 대비: ',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
-                              ),
+                              role: JTextRole.caption,
+                              color: Colors.grey,
                             ),
                             Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: diffFromLastMonth!.toSignedPriceText(
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                              child: JText(
+                                diffFromLastMonth!.toSignedWon(),
+                                role: JTextRole.number,
+                                signedValue: diffFromLastMonth,
+                                fitScaleDown: true,
                               ),
                             ),
                           ],

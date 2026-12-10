@@ -2,6 +2,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../utils/app_text_styles.dart';
+import '../utils/number_formatter.dart';
+import '../utils/responsive_extension.dart';
 import '../../providers/dashboard/dashboard_provider.dart';
 
 typedef MonthlyReturnRateCalculator = double Function(
@@ -78,7 +81,7 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
     );
   }
 
-  Widget _buildAccountLogoAndName() {
+  Widget _buildAccountLogoAndName(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -87,8 +90,8 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
         Flexible(
           child: Text(
             accountName,
-            style: TextStyle(
-              fontSize: 12,
+            style: AppTextStyles.caption(
+              context,
               color: Colors.grey.shade700,
               fontWeight: FontWeight.w500,
             ),
@@ -100,7 +103,7 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
     );
   }
 
-  Widget _buildTitle() {
+  Widget _buildTitle(BuildContext context) {
     if (showAccountLogoInTitleRow) {
       return Row(
         children: [
@@ -109,8 +112,8 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
           Expanded(
             child: Text(
               titleText,
-              style: const TextStyle(
-                fontSize: 16,
+              style: AppTextStyles.titleMedium(
+                context,
                 fontWeight: FontWeight.bold,
               ),
               overflow: TextOverflow.ellipsis,
@@ -126,15 +129,21 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
       children: [
         Text(
           titleText,
-          style: const TextStyle(
-            fontSize: 16,
+          style: AppTextStyles.titleMedium(
+            context,
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 4),
-        _buildAccountLogoAndName(),
+        _buildAccountLogoAndName(context),
       ],
     );
+  }
+
+  Color _tooltipRateColor(double rate) {
+    if (rate > 0) return const Color(0xFFFF8A80);
+    if (rate < 0) return const Color(0xFF82B1FF);
+    return Colors.white;
   }
 
   @override
@@ -158,17 +167,27 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
     final paddedMax = maxVal + margin;
     final paddedMin = minVal - margin;
 
+    final axisStyle = AppTextStyles.caption(
+      context,
+      color: context.unselectedColor,
+    ).copyWith(fontSize: 10);
+
     return AlertDialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      title: _buildTitle(),
+      title: _buildTitle(context),
       content: SizedBox(
         width: 420,
         height: 260,
         child:
             sortedMonths.isEmpty
-                ? Center(child: Text(emptyMessage))
+                ? Center(
+                  child: Text(
+                    emptyMessage,
+                    style: AppTextStyles.body(context),
+                  ),
+                )
                 : LineChart(
                   LineChartData(
                     minY: paddedMin,
@@ -196,14 +215,23 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
                                 (idx >= 0 && idx < sortedMonths.length)
                                     ? sortedMonths[idx]
                                     : '';
-                            final rateStr = spot.y.toStringAsFixed(1);
+                            final rateStr = spot.y.toSignedPercent();
                             return LineTooltipItem(
-                              '$ym\n$rateStr%',
-                              const TextStyle(
+                              '$ym\n',
+                              AppTextStyles.caption(
+                                context,
                                 color: Colors.white,
-                                fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
+                              children: [
+                                TextSpan(
+                                  text: rateStr,
+                                  style: AppTextStyles.number(
+                                    context,
+                                    color: _tooltipRateColor(spot.y),
+                                  ),
+                                ),
+                              ],
                             );
                           }).toList();
                         },
@@ -218,10 +246,7 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
                           getTitlesWidget: (value, meta) {
                             return Text(
                               '${value.toStringAsFixed(0)}%',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: Colors.grey,
-                              ),
+                              style: axisStyle,
                             );
                           },
                         ),
@@ -247,10 +272,7 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
                                 padding: const EdgeInsets.only(top: 6.0),
                                 child: Text(
                                   sortedMonths[idx],
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.grey,
-                                  ),
+                                  style: axisStyle,
                                 ),
                               );
                             }
@@ -273,12 +295,12 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
                                 )
                                 .toList(),
                         isCurved: true,
-                        color: Colors.indigo,
+                        color: context.primaryColor,
                         barWidth: 3,
                         dotData: const FlDotData(show: true),
                         belowBarData: BarAreaData(
                           show: true,
-                          color: Colors.indigo.withValues(alpha: 0.12),
+                          color: context.primaryColor.withValues(alpha: 0.12),
                         ),
                       ),
                     ],
@@ -288,7 +310,10 @@ class MonthlyReturnRateChartDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('닫기'),
+          child: Text(
+            '닫기',
+            style: AppTextStyles.body(context),
+          ),
         ),
       ],
     );

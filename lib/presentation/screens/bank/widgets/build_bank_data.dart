@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/account_card.dart';
@@ -35,24 +36,20 @@ class BuildBankData extends StatelessWidget {
           SummaryCard(
             title: '은행 자산',
             mainAmountText: totalCurrentBalance.toWon(),
-            // 💡 어두운 카드 배경이므로 isDarkCard: true 적용하여 가인성 확보
-            diffFromLastMonthWidget: totalDiffFromLastMonth.toSignedPriceText(
-              isDarkCard: true,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            diffFromLastMonth: totalDiffFromLastMonth,
           ),
-          
+
           const SizedBox(height: 12),
           const SectionTitle('계좌 목록'),
-      
+
           if (items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
               child: Center(
-                child: Text('등록된 은행 계좌/자산 내역이 없습니다.'),
+                child: Text(
+                  '등록된 은행 계좌/자산 내역이 없습니다.',
+                  style: AppTextStyles.body(context, color: Colors.grey),
+                ),
               ),
             )
           else
@@ -63,7 +60,7 @@ class BuildBankData extends StatelessWidget {
                 crossAxisCount: context.isMobile ? 1 : 3,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 4,
-                mainAxisExtent: 120,
+                mainAxisExtent: 90,
               ),
               itemCount: items.length,
               itemBuilder: (context, index) => _buildBankTile(items[index]),

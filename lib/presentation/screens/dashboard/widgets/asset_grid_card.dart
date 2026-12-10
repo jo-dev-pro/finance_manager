@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/jtext.dart';
@@ -14,6 +15,7 @@ class AssetGridCard extends StatelessWidget {
     required this.amountWon,
     required this.diffAmount,
     this.diffStyle,
+    this.amountColor,
   });
 
   final IconData icon;
@@ -23,6 +25,7 @@ class AssetGridCard extends StatelessWidget {
   final String amountWon;
   final double diffAmount;
   final TextStyle? diffStyle;
+  final Color? amountColor;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +36,6 @@ class AssetGridCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // 1. 상단 헤더 (아이콘, 자산명, 메인 금액)
             // 1. 상단 헤더 (아이콘, 자산명, 메인 금액)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -56,8 +58,9 @@ class AssetGridCard extends StatelessWidget {
                       Flexible(
                         child: JText(
                           title,
-                          style: const TextStyle(
-                            fontSize: 15,
+                          role: JTextRole.titleMedium,
+                          style: AppTextStyles.titleMedium(
+                            context,
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
                           ),
@@ -69,17 +72,20 @@ class AssetGridCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                // 오른쪽: 메인 금액 (JText 내부의 FittedBox가 자동으로 글자 축소)
+                // 오른쪽: 메인 금액
                 Flexible(
                   flex: 6,
                   child: JText(
                     amountWon,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: context.primaryColor,
+                    role: JTextRole.number,
+                    emphasized: true,
+                    style: AppTextStyles.number(
+                      context,
+                      emphasized: true,
+                      color: amountColor ?? context.primaryColor,
                     ),
+                    maxLines: 1,
+                    fitScaleDown: true,
                   ),
                 ),
               ],
@@ -89,20 +95,26 @@ class AssetGridCard extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                JText(
                   '전월 대비: ',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                  role: JTextRole.caption,
+                  style: AppTextStyles.caption(
+                    context,
+                    color: Colors.grey,
+                  ),
                 ),
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: diffAmount.toSignedPriceText(
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  child: JText(
+                    diffAmount.toSignedWon(),
+                    role: JTextRole.number,
+                    signedValue: diffAmount,
+                    style: diffStyle ??
+                        AppTextStyles.number(
+                          context,
+                          fontWeight: FontWeight.bold,
+                        ),
+                    maxLines: 1,
+                    fitScaleDown: true,
                   ),
                 ),
               ],

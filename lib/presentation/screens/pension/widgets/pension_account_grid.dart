@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/account_card.dart';
 import '../../../../models/monthly_data/monthly_pension_balance.dart';
@@ -23,7 +24,6 @@ class PensionAccountGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // 💡 필요한 데이터를 위젯 내부에서 직접 Provider로 구독
     final balancesAsync = ref.watch(
       monthlyPensionBalanceProvider(currentMonth),
     );
@@ -39,7 +39,6 @@ class PensionAccountGrid extends ConsumerWidget {
     final accountsAsync = ref.watch(accountProvider);
     final accountNamesAsync = ref.watch(accountNameProvider);
 
-    // 데이터 추출
     final balances = balancesAsync.value ?? [];
     final lastBalances = lastBalancesAsync.value ?? [];
     final accountBalances = accountBalancesAsync.value ?? [];
@@ -50,7 +49,6 @@ class PensionAccountGrid extends ConsumerWidget {
     final accountNameMap = {for (var an in accountNames) an.id: an};
     final accountMap = {for (var a in accounts) a.id!: a};
 
-    // 데이터 그룹화 및 맵 생성
     final Map<String, List<MonthlyPensionBalance>> accountGroups = {};
     for (var item in balances) {
       accountGroups.putIfAbsent(item.accountId, () => []).add(item);
@@ -65,12 +63,16 @@ class PensionAccountGrid extends ConsumerWidget {
     }
 
     if (accountGroups.isEmpty) {
-      return const Center(child: Text('등록된 연금 계좌 데이터가 없습니다.'));
+      return Center(
+        child: Text(
+          '등록된 연금 계좌 데이터가 없습니다.',
+          style: AppTextStyles.body(context, color: Colors.grey),
+        ),
+      );
     }
 
     final accountIds = accountGroups.keys.toList();
 
-    // 💡 월말 계좌 DB의 누적 원금 매핑[cite: 9]
     final accountPrincipalMap = {
       for (var ab in accountBalances) ab.accountId: ab.principal,
     };
@@ -107,7 +109,6 @@ class PensionAccountGrid extends ConsumerWidget {
         final accountWithdrawal = accountWithdrawalMap[accountId] ?? 0.0;
         final cashBalance = accountCashMap[accountId] ?? 0.0;
 
-        // 💡 월말 계좌 DB의 원금(principal) 사용[cite: 9]
         final totalAccountPrincipal = accountPrincipalMap[accountId] ?? 0.0;
         final totalAccountBalance = productSum + cashBalance;
 

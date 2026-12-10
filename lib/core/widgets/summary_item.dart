@@ -8,58 +8,57 @@ class SummaryItem extends StatelessWidget {
   final String label;
   final String value;
   final Color? color;
+  final num? signedValue;
+  final bool isDarkCard;
 
   const SummaryItem({
     super.key,
     required this.label,
     required this.value,
     this.color,
+    this.signedValue,
+    this.isDarkCard = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final valueWidget = JText(
+      value,
+      role: JTextRole.number,
+      color: color ?? (signedValue == null ? Colors.white : null),
+      signedValue: signedValue,
+      isDarkCard: isDarkCard,
+      maxLines: 1,
+    );
+
     return context.isMobile
         ? Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             Expanded(
-              child: Text(
+              child: JText(
                 label,
-                style: const TextStyle(fontSize: 14, color: Colors.white70),
+                role: JTextRole.body,
+                color: Colors.white70,
               ),
             ),
             Expanded(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  JText(
-                    value,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: color ?? Colors.white,
-                    ),
-                  ),
-                ],
+                children: [Flexible(child: valueWidget)],
               ),
             ),
           ],
         )
         : Column(
           children: [
-            Text(
+            JText(
               label,
-              style: const TextStyle(fontSize: 14, color: Colors.white70),
+              role: JTextRole.body,
+              color: Colors.white70,
             ),
             const SizedBox(height: 4),
-            JText(
-              value,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: color ?? Colors.white,
-              ),
-            ),
+            valueWidget,
           ],
         );
   }

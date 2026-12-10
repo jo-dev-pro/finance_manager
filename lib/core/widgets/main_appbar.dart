@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../utils/app_text_styles.dart';
 import '../utils/responsive_extension.dart';
 
 class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -52,9 +54,9 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Expanded(
                   child: Text(
                     titleText,
-                    style: const TextStyle(
+                    style: AppTextStyles.titleMedium(
+                      context,
                       fontWeight: FontWeight.bold,
-                      fontSize: 18,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

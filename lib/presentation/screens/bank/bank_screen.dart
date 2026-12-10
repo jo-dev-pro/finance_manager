@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/providers/onpop_invoked_provider.dart';
 import '../../../core/router/app_router_path.dart';
+import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/main_appbar.dart';
 import '../../../core/widgets/main_constrainedbox.dart';
@@ -79,7 +80,13 @@ class BankScreen extends ConsumerWidget {
                     );
                   },
                   icon: const Icon(Icons.calendar_month_outlined),
-                  label: const Text('월말은행'),
+                  label: Text(
+                    '월말은행',
+                    style: AppTextStyles.body(
+                      context,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
           ],
         ),
@@ -93,19 +100,31 @@ class BankScreen extends ConsumerWidget {
                     Text(
                       '기준월 정보를 불러오지 못했습니다:\n$err',
                       textAlign: TextAlign.center,
+                      style: AppTextStyles.body(
+                        context,
+                        color: context.errorColor,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed:
                           () => ref.invalidate(availableYearMonthsProvider),
-                      child: const Text('다시 시도'),
+                      child: Text(
+                        '다시 시도',
+                        style: AppTextStyles.body(context),
+                      ),
                     ),
                   ],
                 ),
               ),
           data: (months) {
             if (months.isEmpty) {
-              return const Center(child: Text('등록된 기준월 데이터가 없습니다.'));
+              return Center(
+                child: Text(
+                  '등록된 기준월 데이터가 없습니다.',
+                  style: AppTextStyles.body(context, color: Colors.grey),
+                ),
+              );
             }
 
             final String defaultTarget = months.first;
@@ -145,7 +164,15 @@ class BankScreen extends ConsumerWidget {
                       loading:
                           () =>
                               const Center(child: CircularProgressIndicator()),
-                      error: (err, _) => Center(child: Text('오류: $err')),
+                      error: (err, _) => Center(
+                        child: Text(
+                          '오류: $err',
+                          style: AppTextStyles.body(
+                            context,
+                            color: context.errorColor,
+                          ),
+                        ),
+                      ),
                       data: (rawItems) => BuildBankData(rawItems: rawItems),
                     ),
                   ),

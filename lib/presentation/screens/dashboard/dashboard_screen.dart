@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/onpop_invoked_provider.dart';
+import '../../../core/utils/app_text_styles.dart';
+import '../../../core/utils/responsive_extension.dart';
 import '../../../core/widgets/main_appbar.dart';
 import '../../../core/widgets/main_constrainedbox.dart';
 import '../../../core/widgets/month_selector_header.dart';
@@ -48,14 +50,23 @@ class DashboardScreen extends ConsumerWidget {
             .handlePopInvoked(context);
       },
       child: Scaffold(
-        appBar: MainAppBar(titleText: '대시보드'),
+        appBar: const MainAppBar(titleText: '대시보드'),
         body: monthsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error:
-              (err, stack) => Center(child: Text('기준월 정보를 불러올 수 없습니다: $err')),
+          error: (err, stack) => Center(
+            child: Text(
+              '기준월 정보를 불러올 수 없습니다: $err',
+              style: AppTextStyles.body(context, color: context.errorColor),
+            ),
+          ),
           data: (months) {
             if (months.isEmpty) {
-              return const Center(child: Text('등록된 자산/기준월 데이터가 없습니다.'));
+              return Center(
+                child: Text(
+                  '등록된 자산/기준월 데이터가 없습니다.',
+                  style: AppTextStyles.body(context, color: Colors.grey),
+                ),
+              );
             }
 
             final String activeCurrentMonth =
