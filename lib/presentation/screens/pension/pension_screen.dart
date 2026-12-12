@@ -6,21 +6,13 @@ import 'package:intl/intl.dart';
 import '../../../core/providers/onpop_invoked_provider.dart';
 import '../../../core/router/app_router_path.dart';
 import '../../../core/utils/app_text_styles.dart';
-import '../../../core/utils/number_formatter.dart';
 import '../../../core/utils/responsive_extension.dart';
-import '../../../core/widgets/jtext.dart';
-import '../../../core/widgets/main_appbar.dart';
-import '../../../core/widgets/main_constrainedbox.dart';
-import '../../../core/widgets/month_selector_header.dart';
-import '../../../core/widgets/section_title.dart';
-import '../../../core/widgets/summary_card.dart';
 import '../../../providers/dashboard/dashboard_provider.dart';
 import '../../../providers/monthly_data/monthly_pension_account_balance_provider.dart';
 import '../../../providers/monthly_data/monthly_pension_balance_provider.dart';
 import '../../../providers/pension/pension_provider.dart';
-import 'widgets/pension_account_grid.dart';
-import 'widgets/pension_portion_section.dart';
-import 'widgets/pension_return_rate_chart.dart';
+import 'responsive_screens/desktop_pension_screen.dart';
+import 'responsive_screens/mobile_pension_screen.dart';
 
 class PensionScreen extends ConsumerStatefulWidget {
   const PensionScreen({super.key});
@@ -42,9 +34,9 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
   String _getLastYearMonth(String currentYearMonth) {
     try {
       final parts = currentYearMonth.split('-');
-      int year = int.parse(parts[0]);
-      int month = int.parse(parts[1]);
-      DateTime lastMonthDate = DateTime(year, month - 1, 1);
+      final int year = int.parse(parts[0]);
+      final int month = int.parse(parts[1]);
+      final DateTime lastMonthDate = DateTime(year, month - 1, 1);
       return DateFormat('yyyy-MM').format(lastMonthDate);
     } catch (_) {
       return currentYearMonth;
@@ -77,245 +69,175 @@ class _PensionScreenState extends ConsumerState<PensionScreen> {
             .read(jOnPopInvokedProvider.notifier)
             .handlePopInvoked(context);
       },
-      child: Scaffold(
-        appBar: MainAppBar(
-          titleText: '연금 자산 현황',
-          actions: [
-            context.isMobile
-                ? IconButton(
-                  onPressed: () {
-                    context.push(
-                      AppRoutePath.monthlyPensionBalance,
-                      extra: selectedMonth,
-                    );
-                  },
-                  icon: const Icon(Icons.calendar_month_outlined),
-                  color: context.primaryColor,
-                )
-                : ElevatedButton.icon(
-                  onPressed: () {
-                    context.push(
-                      AppRoutePath.monthlyPensionBalance,
-                      extra: selectedMonth,
-                    );
-                  },
-                  icon: const Icon(Icons.calendar_month_outlined),
-                  label: Text(
-                    '월말연금',
-                    style: AppTextStyles.body(
-                      context,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-          ],
+      child: availableMonthsAsync.when(
+        loading: () => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
         ),
-        body: availableMonthsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error:
-              (err, _) => Center(
-                child: Text(
-                  '데이터 실패: $err',
-                  style: AppTextStyles.body(context, color: context.errorColor),
-                ),
-              ),
-          data: (months) {
-            if (months.isEmpty) {
-              return Center(
+        error: (err, _) => Scaffold(
+          body: Center(
+            child: Text(
+              '데이터 실패: $err',
+              style: AppTextStyles.body(context, color: context.errorColor),
+            ),
+          ),
+        ),
+        data: (months) {
+          if (months.isEmpty) {
+            return Scaffold(
+              body: Center(
                 child: Text(
                   '등록된 연금 데이터가 없습니다.',
                   style: AppTextStyles.body(context, color: Colors.grey),
                 ),
-              );
-            }
-
-            final activeCurrentMonth =
-                (selectedMonth != null && months.contains(selectedMonth))
-                    ? selectedMonth
-                    : months.first;
-
-            final lastMonth = _getLastYearMonth(activeCurrentMonth);
-
-            final balancesAsync = ref.watch(
-              monthlyPensionBalanceProvider(activeCurrentMonth),
-            );
-            final lastBalancesAsync = ref.watch(
-              monthlyPensionBalanceProvider(lastMonth),
-            );
-
-            final accountBalancesAsync = ref.watch(
-              monthlyPensionAccountBalanceProvider(activeCurrentMonth),
-            );
-            final lastAccountBalancesAsync = ref.watch(
-              monthlyPensionAccountBalanceProvider(lastMonth),
-            );
-
-            return MainConstrainedBox(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  MonthSelectorHeader(
-                    months: months,
-                    currentMonth: activeCurrentMonth,
-                  ),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          balancesAsync.when(
-                            loading:
-                                () => const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                            error:
-                                (err, _) => Text(
-                                  '오류: $err',
-                                  style: AppTextStyles.body(
-                                    context,
-                                    color: context.errorColor,
-                                  ),
-                                ),
-                            data: (balances) {
-                              final accountBalances =
-                                  accountBalancesAsync.value ?? [];
-                              final lastBalances =
-                                  lastBalancesAsync.value ?? [];
-                              final lastAccountBalances =
-                                  lastAccountBalancesAsync.value ?? [];
-
-                              final productBalanceSum = balances.fold<double>(
-                                0.0,
-                                (sum, item) => sum + item.balance,
-                              );
-
-                              final accountPrincipalSum = accountBalances
-                                  .fold<double>(
-                                    0.0,
-                                    (sum, item) => sum + item.principal,
-                                  );
-
-                              final totalAccountWithdrawalSum = accountBalances
-                                  .fold<double>(
-                                    0.0,
-                                    (sum, item) => sum + item.totalWithdrawal,
-                                  );
-
-                              final accountCashSum = accountBalances
-                                  .fold<double>(
-                                    0.0,
-                                    (sum, item) => sum + item.cashBalance,
-                                  );
-
-                              final totalBalance =
-                                  productBalanceSum + accountCashSum;
-                              final totalPrincipal = accountPrincipalSum;
-
-                              final totalProfitOrLoss =
-                                  (totalBalance + totalAccountWithdrawalSum) -
-                                  totalPrincipal;
-
-                              final totalReturnRate =
-                                  totalPrincipal > 0
-                                      ? (totalProfitOrLoss / totalPrincipal) *
-                                          100
-                                      : 0.0;
-
-                              final lastProductSum = lastBalances.fold<double>(
-                                0.0,
-                                (sum, item) => sum + item.balance,
-                              );
-                              final lastCashSum = lastAccountBalances
-                                  .fold<double>(
-                                    0.0,
-                                    (sum, item) => sum + item.cashBalance,
-                                  );
-                              final lastTotalBalance =
-                                  lastProductSum + lastCashSum;
-
-                              return InkWell(
-                                onTap: () {
-                                  ref
-                                      .read(
-                                        selectedPensionAccountFilterProvider
-                                            .notifier,
-                                      )
-                                      .clear();
-                                  context.push(
-                                    AppRoutePath.monthlyPensionSummary,
-                                    extra: activeCurrentMonth,
-                                  );
-                                },
-                                child: SummaryCard(
-                                  title: '연금 자산',
-                                  mainAmountText: totalBalance.toWon(),
-                                  principalText: totalPrincipal.toWon(),
-                                  profitLoss: totalProfitOrLoss,
-                                  profitRate: totalReturnRate,
-                                  diffFromLastMonth:
-                                      totalBalance - lastTotalBalance,
-                                  extraSubWidgets: [
-                                    if (totalAccountWithdrawalSum > 0)
-                                      JText(
-                                        '누적 인출: ${totalAccountWithdrawalSum.round().toWon()}',
-                                        role: JTextRole.caption,
-                                        color: Colors.white70,
-                                      ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-
-                          const SizedBox(height: 12),
-                          const SectionTitle('계좌 목록'),
-
-                          PensionAccountGrid(
-                            currentMonth: activeCurrentMonth,
-                            lastMonth: lastMonth,
-                            onAccountTap: (accountId) {
-                              ref
-                                  .read(
-                                    selectedPensionAccountFilterProvider
-                                        .notifier,
-                                  )
-                                  .setFilter(accountId);
-                              context.push(
-                                AppRoutePath.monthlyPensionSummary,
-                                extra: {
-                                  'yearMonth': activeCurrentMonth,
-                                  'accountId': accountId,
-                                },
-                              );
-                            },
-                          ),
-
-                          const SizedBox(height: 12),
-                          const SectionTitle('계좌별 평가 비중'),
-
-                          PensionPortionSection(
-                            currentMonth: activeCurrentMonth,
-                            chartColors: _chartColors,
-                          ),
-
-                          const SizedBox(height: 12),
-                          const SectionTitle('계좌별 월말 수익률 추이 (%)'),
-
-                          PensionReturnRateChart(
-                            currentMonth: activeCurrentMonth,
-                            months: months,
-                            chartColors: _chartColors,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
               ),
             );
-          },
-        ),
+          }
+
+          final activeCurrentMonth =
+              (selectedMonth != null && months.contains(selectedMonth))
+                  ? selectedMonth
+                  : months.first;
+
+          final lastMonth = _getLastYearMonth(activeCurrentMonth);
+
+          final balancesAsync = ref.watch(
+            monthlyPensionBalanceProvider(activeCurrentMonth),
+          );
+          final lastBalancesAsync = ref.watch(
+            monthlyPensionBalanceProvider(lastMonth),
+          );
+
+          final accountBalancesAsync = ref.watch(
+            monthlyPensionAccountBalanceProvider(activeCurrentMonth),
+          );
+          final lastAccountBalancesAsync = ref.watch(
+            monthlyPensionAccountBalanceProvider(lastMonth),
+          );
+
+          return balancesAsync.when(
+            loading: () => const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            ),
+            error: (err, _) => Scaffold(
+              body: Center(
+                child: Text(
+                  '오류: $err',
+                  style: AppTextStyles.body(context, color: context.errorColor),
+                ),
+              ),
+            ),
+            data: (balances) {
+              final accountBalances = accountBalancesAsync.value ?? [];
+              final lastBalances = lastBalancesAsync.value ?? [];
+              final lastAccountBalances = lastAccountBalancesAsync.value ?? [];
+
+              final productBalanceSum = balances.fold<double>(
+                0.0,
+                (sum, item) => sum + item.balance,
+              );
+
+              final accountPrincipalSum = accountBalances.fold<double>(
+                0.0,
+                (sum, item) => sum + item.principal,
+              );
+
+              final totalAccountWithdrawalSum = accountBalances.fold<double>(
+                0.0,
+                (sum, item) => sum + item.totalWithdrawal,
+              );
+
+              final accountCashSum = accountBalances.fold<double>(
+                0.0,
+                (sum, item) => sum + item.cashBalance,
+              );
+
+              final totalBalance = productBalanceSum + accountCashSum;
+              final totalPrincipal = accountPrincipalSum;
+
+              final totalProfitOrLoss =
+                  (totalBalance + totalAccountWithdrawalSum) - totalPrincipal;
+
+              final totalReturnRate =
+                  totalPrincipal > 0
+                      ? (totalProfitOrLoss / totalPrincipal) * 100
+                      : 0.0;
+
+              final lastProductSum = lastBalances.fold<double>(
+                0.0,
+                (sum, item) => sum + item.balance,
+              );
+              final lastCashSum = lastAccountBalances.fold<double>(
+                0.0,
+                (sum, item) => sum + item.cashBalance,
+              );
+              final lastTotalBalance = lastProductSum + lastCashSum;
+
+              void onMonthlyPensionTap() {
+                context.push(
+                  AppRoutePath.monthlyPensionBalance,
+                  extra: activeCurrentMonth,
+                );
+              }
+
+              void onSummaryTap() {
+                ref
+                    .read(selectedPensionAccountFilterProvider.notifier)
+                    .clear();
+                context.push(
+                  AppRoutePath.monthlyPensionSummary,
+                  extra: activeCurrentMonth,
+                );
+              }
+
+              void onAccountTap(String accountId) {
+                ref
+                    .read(selectedPensionAccountFilterProvider.notifier)
+                    .setFilter(accountId);
+                context.push(
+                  AppRoutePath.monthlyPensionSummary,
+                  extra: {
+                    'yearMonth': activeCurrentMonth,
+                    'accountId': accountId,
+                  },
+                );
+              }
+
+              if (context.isMobile) {
+                return MobilePensionScreen(
+                  months: months,
+                  currentMonth: activeCurrentMonth,
+                  lastMonth: lastMonth,
+                  totalBalance: totalBalance,
+                  totalPrincipal: totalPrincipal,
+                  totalProfitOrLoss: totalProfitOrLoss,
+                  totalReturnRate: totalReturnRate,
+                  diffFromLastMonth: totalBalance - lastTotalBalance,
+                  totalAccountWithdrawalSum: totalAccountWithdrawalSum,
+                  chartColors: _chartColors,
+                  onMonthlyPensionTap: onMonthlyPensionTap,
+                  onSummaryTap: onSummaryTap,
+                  onAccountTap: onAccountTap,
+                );
+              }
+
+              return DesktopPensionScreen(
+                months: months,
+                currentMonth: activeCurrentMonth,
+                lastMonth: lastMonth,
+                totalBalance: totalBalance,
+                totalPrincipal: totalPrincipal,
+                totalProfitOrLoss: totalProfitOrLoss,
+                totalReturnRate: totalReturnRate,
+                diffFromLastMonth: totalBalance - lastTotalBalance,
+                totalAccountWithdrawalSum: totalAccountWithdrawalSum,
+                chartColors: _chartColors,
+                onMonthlyPensionTap: onMonthlyPensionTap,
+                onSummaryTap: onSummaryTap,
+                onAccountTap: onAccountTap,
+              );
+            },
+          );
+        },
       ),
     );
   }

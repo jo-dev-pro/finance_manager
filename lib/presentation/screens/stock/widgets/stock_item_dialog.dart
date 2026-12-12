@@ -72,10 +72,9 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
         stockCode: _codeController.text.trim(),
         itemName: _nameController.text.trim(),
         yahooName: _selectedYahooName,
-        otherName:
-            _otherNameController.text.trim().isEmpty
-                ? ''
-                : _otherNameController.text.trim(),
+        otherName: _otherNameController.text.trim().isEmpty
+            ? ''
+            : _otherNameController.text.trim(),
       );
 
       final notifier = ref.read(stockItemProvider.notifier);
@@ -165,16 +164,15 @@ class _StockItemDialogState extends ConsumerState<StockItemDialog> {
                   helperText: '야후 파이낸스 자동 시세 조회 시 티커 뒤에 붙는 구분자입니다.',
                   helperMaxLines: 2,
                 ),
-                items:
-                    _yahooMarkets.map((market) {
-                      return DropdownMenuItem(
-                        value: market['value'],
-                        child: Text(
-                          market['label']!,
-                          style: AppTextStyles.body(context),
-                        ),
-                      );
-                    }).toList(),
+                items: _yahooMarkets.map((market) {
+                  return DropdownMenuItem(
+                    value: market['value'],
+                    child: Text(
+                      market['label']!,
+                      style: AppTextStyles.body(context),
+                    ),
+                  );
+                }).toList(),
                 onChanged: (val) {
                   if (val != null) setState(() => _selectedYahooName = val);
                 },

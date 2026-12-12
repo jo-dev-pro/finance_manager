@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,8 +8,8 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../models/account/account.dart';
-import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/account/account_name_provider.dart';
+import '../../../../providers/account/account_provider.dart';
 
 class AccountDialog extends ConsumerStatefulWidget {
   final Account? initialAccount;
@@ -28,13 +29,13 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
   String? _selectedAccountNameId;
   String? _selectedAccountName;
   late String _selectedType;
-  late String _selectedCurrency; // 선택된 통화 상태
+  late String _selectedCurrency;
 
   XFile? _selectedImage;
   Uint8List? _imageBytes;
 
   final List<String> _accountTypes = ['은행', '연금', '증권', '기타'];
-  final List<String> _currencies = ['KRW', 'USD']; // 지원 통화 리스트
+  final List<String> _currencies = ['KRW', 'USD'];
 
   bool get _isEditing => widget.initialAccount != null;
 
@@ -59,7 +60,6 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
       _selectedType = '기타';
     }
 
-    // 초기 통화 설정 (기본값 KRW)
     _selectedCurrency = widget.initialAccount?.currency ?? 'KRW';
     if (!_currencies.contains(_selectedCurrency)) {
       _selectedCurrency = 'KRW';
@@ -153,6 +153,25 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
     final existingLogoUrl = widget.initialAccount?.logoUrl;
     final accountNamesAsync = ref.watch(accountNameProvider);
 
+    final fieldTextStyle = AppTextStyles.body(context);
+    final labelStyle = AppTextStyles.caption(
+      context,
+      color: Colors.grey.shade700,
+    );
+    final floatingLabelStyle = AppTextStyles.caption(
+      context,
+      color: Colors.indigo.shade700,
+      fontWeight: FontWeight.w600,
+    );
+    final hintStyle = AppTextStyles.body(
+      context,
+      color: Colors.grey.shade500,
+    );
+    final errorStyle = AppTextStyles.caption(
+      context,
+      color: context.errorColor,
+    );
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, 20, 20, context.bottomInset + 20),
@@ -215,7 +234,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                                   style: AppTextStyles.caption(
                                     context,
                                     color: Colors.grey[800],
-                                  ).copyWith(fontSize: 10),
+                                  ),
                                 ),
                               ],
                             )
@@ -230,9 +249,13 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                 controller: _institutionController,
                 enableSuggestions: false,
                 autocorrect: false,
-                decoration: const InputDecoration(
+                style: fieldTextStyle,
+                decoration: InputDecoration(
                   labelText: '금융기관 (예: 국민은행)',
-                  border: OutlineInputBorder(),
+                  labelStyle: labelStyle,
+                  floatingLabelStyle: floatingLabelStyle,
+                  errorStyle: errorStyle,
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (v) => v == null || v.isEmpty ? '금융기관을 입력하세요' : null,
               ),
@@ -241,14 +264,23 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
               // 계좌구분 선택
               DropdownButtonFormField<String>(
                 initialValue: _selectedType,
-                decoration: const InputDecoration(
+                style: fieldTextStyle,
+                decoration: InputDecoration(
                   labelText: '계좌구분',
-                  border: OutlineInputBorder(),
+                  labelStyle: labelStyle,
+                  floatingLabelStyle: floatingLabelStyle,
+                  errorStyle: errorStyle,
+                  border: const OutlineInputBorder(),
                 ),
                 icon: const Icon(Icons.arrow_drop_down),
                 items:
                     _accountTypes
-                        .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                        .map(
+                          (t) => DropdownMenuItem(
+                            value: t,
+                            child: Text(t, style: fieldTextStyle),
+                          ),
+                        )
                         .toList(),
                 onChanged: (val) {
                   if (val != null) setState(() => _selectedType = val);
@@ -259,14 +291,23 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
               // 통화 선택 드롭다운
               DropdownButtonFormField<String>(
                 initialValue: _selectedCurrency,
-                decoration: const InputDecoration(
+                style: fieldTextStyle,
+                decoration: InputDecoration(
                   labelText: '통화 구분',
-                  border: OutlineInputBorder(),
+                  labelStyle: labelStyle,
+                  floatingLabelStyle: floatingLabelStyle,
+                  errorStyle: errorStyle,
+                  border: const OutlineInputBorder(),
                 ),
                 icon: const Icon(Icons.arrow_drop_down),
                 items:
                     _currencies
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                        .map(
+                          (c) => DropdownMenuItem(
+                            value: c,
+                            child: Text(c, style: fieldTextStyle),
+                          ),
+                        )
                         .toList(),
                 onChanged: (val) {
                   if (val != null) setState(() => _selectedCurrency = val);
@@ -277,30 +318,42 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
               // 계좌명 선택
               accountNamesAsync.when(
                 data: (accountNames) {
+                  final validAccountNameId =
+                      accountNames.any((an) => an.id == _selectedAccountNameId)
+                          ? _selectedAccountNameId
+                          : null;
+
                   return DropdownButtonFormField<String>(
-                    initialValue: _selectedAccountNameId,
-                    decoration: const InputDecoration(
+                    initialValue: validAccountNameId,
+                    style: fieldTextStyle,
+                    decoration: InputDecoration(
                       labelText: '계좌명 선택',
-                      border: OutlineInputBorder(),
+                      labelStyle: labelStyle,
+                      floatingLabelStyle: floatingLabelStyle,
+                      errorStyle: errorStyle,
+                      border: const OutlineInputBorder(),
                     ),
-                    hint: const Text('계좌명을 선택하세요'),
+                    hint: Text('계좌명을 선택하세요', style: hintStyle),
                     icon: const Icon(Icons.arrow_drop_down),
                     items:
                         accountNames
                             .map(
                               (accountName) => DropdownMenuItem<String>(
                                 value: accountName.id,
-                                child: Text(accountName.accountName),
+                                child: Text(
+                                  accountName.accountName,
+                                  style: fieldTextStyle,
+                                ),
                               ),
                             )
                             .toList(),
                     onChanged: (val) {
-                      final selected = accountNames.firstWhere(
+                      final selected = accountNames.firstWhereOrNull(
                         (element) => element.id == val,
                       );
                       setState(() {
                         _selectedAccountNameId = val;
-                        _selectedAccountName = selected.accountName;
+                        _selectedAccountName = selected?.accountName;
                       });
                     },
                     validator:
@@ -311,8 +364,10 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                 error:
                     (err, _) => TextFormField(
                       enabled: false,
+                      style: AppTextStyles.body(context, color: context.errorColor),
                       decoration: InputDecoration(
                         labelText: '계좌명 목록 로드 실패 ($err)',
+                        labelStyle: errorStyle,
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -325,10 +380,15 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                 enableSuggestions: false,
                 autocorrect: false,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
+                style: fieldTextStyle,
+                decoration: InputDecoration(
                   labelText: '계좌번호 (선택)',
+                  labelStyle: labelStyle,
+                  floatingLabelStyle: floatingLabelStyle,
                   hintText: '예: 123-456-7890',
-                  border: OutlineInputBorder(),
+                  hintStyle: hintStyle,
+                  errorStyle: errorStyle,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -338,10 +398,15 @@ class _AccountDialogState extends ConsumerState<AccountDialog> {
                 controller: _sortOrderController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(
+                style: AppTextStyles.number(context),
+                decoration: InputDecoration(
                   labelText: '출력 순서 (숫자가 낮을수록 상단)',
+                  labelStyle: labelStyle,
+                  floatingLabelStyle: floatingLabelStyle,
                   hintText: '예: 1, 2, 3...',
-                  border: OutlineInputBorder(),
+                  hintStyle: hintStyle,
+                  errorStyle: errorStyle,
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (v) => v == null || v.isEmpty ? '순서를 입력하세요' : null,
               ),

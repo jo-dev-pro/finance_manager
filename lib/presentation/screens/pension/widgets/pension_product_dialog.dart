@@ -98,10 +98,28 @@ class _PensionProductDialogState extends ConsumerState<PensionProductDialog> {
 
               TextFormField(
                 controller: _productNameController,
-                decoration: const InputDecoration(
+                style: AppTextStyles.body(context),
+                decoration: InputDecoration(
                   labelText: '상품명',
+                  labelStyle: AppTextStyles.caption(
+                    context,
+                    color: Colors.grey.shade700,
+                  ),
+                  floatingLabelStyle: AppTextStyles.caption(
+                    context,
+                    color: Colors.indigo.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
                   hintText: '예: TIGER 미국S&P500, 현금성 자산',
-                  border: OutlineInputBorder(),
+                  hintStyle: AppTextStyles.body(
+                    context,
+                    color: Colors.grey.shade500,
+                  ),
+                  errorStyle: AppTextStyles.caption(
+                    context,
+                    color: context.errorColor,
+                  ),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {

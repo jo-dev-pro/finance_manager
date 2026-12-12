@@ -38,9 +38,8 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
           width: 16,
           height: 16,
           fit: BoxFit.cover,
-          errorBuilder:
-              (_, __, ___) =>
-                  Icon(Icons.account_balance, size: 14, color: fallbackColor),
+          errorBuilder: (_, __, ___) =>
+              Icon(Icons.account_balance, size: 14, color: fallbackColor),
         ),
       );
     }
@@ -52,8 +51,7 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
     final allBalances = ref.watch(allMonthlyStockBalancesProvider).value ?? [];
     final currentBalances =
         ref.watch(monthlyStockBalanceProvider(widget.currentMonth)).value ?? [];
-    final currentAccountBalances =
-        ref
+    final currentAccountBalances = ref
             .watch(monthlyStockAccountBalanceProvider(widget.currentMonth))
             .value ??
         [];
@@ -70,18 +68,22 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
     final accountNameMap = {for (var an in accountNames) an.id: an};
     final accountMap = {for (var a in accounts) a.id!: a};
 
-    final seriesAccountNames =
-        accountIds.map((accId) {
-          final matchedAcc = accountMap[accId];
-          final matchedName =
-              matchedAcc != null
-                  ? accountNameMap[matchedAcc.accountNameId]
-                  : null;
-          return matchedName?.accountName ?? accId;
-        }).toList();
+    final seriesAccountNames = accountIds.map((accId) {
+      final matchedAcc = accountMap[accId];
+      final matchedName = matchedAcc != null
+          ? accountNameMap[matchedAcc.accountNameId]
+          : null;
+      return matchedName?.accountName ?? accId;
+    }).toList();
 
     final seriesLogoUrls =
         accountIds.map((accId) => accountMap[accId]?.logoUrl).toList();
+
+    final axisTextStyle = AppTextStyles.caption(
+      context,
+      color: Colors.grey,
+      fontWeight: FontWeight.w500,
+    );
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -93,39 +95,38 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
             Wrap(
               spacing: 16,
               runSpacing: 8,
-              children:
-                  accountIds.asMap().entries.map((entry) {
-                    final idx = entry.key;
-                    final name = seriesAccountNames[idx];
-                    final logoUrl = seriesLogoUrls[idx];
-                    final color =
-                        widget.chartColors[idx % widget.chartColors.length];
+              children: accountIds.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final name = seriesAccountNames[idx];
+                final logoUrl = seriesLogoUrls[idx];
+                final color =
+                    widget.chartColors[idx % widget.chartColors.length];
 
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        _buildAccountLogo(logoUrl, color),
-                        const SizedBox(width: 4),
-                        Text(
-                          name,
-                          style: AppTextStyles.caption(
-                            context,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ],
-                    );
-                  }).toList(),
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    _buildAccountLogo(logoUrl, color),
+                    const SizedBox(width: 4),
+                    Text(
+                      name,
+                      style: AppTextStyles.caption(
+                        context,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                );
+              }).toList(),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -152,16 +153,14 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                           gridData: FlGridData(
                             show: true,
                             drawVerticalLine: true,
-                            getDrawingHorizontalLine:
-                                (value) => FlLine(
-                                  color: Colors.grey.shade200,
-                                  strokeWidth: 1,
-                                ),
-                            getDrawingVerticalLine:
-                                (value) => FlLine(
-                                  color: Colors.grey.shade100,
-                                  strokeWidth: 1,
-                                ),
+                            getDrawingHorizontalLine: (value) => FlLine(
+                              color: Colors.grey.shade200,
+                              strokeWidth: 1,
+                            ),
+                            getDrawingVerticalLine: (value) => FlLine(
+                              color: Colors.grey.shade100,
+                              strokeWidth: 1,
+                            ),
                           ),
                           lineTouchData: LineTouchData(
                             handleBuiltInTouches: true,
@@ -186,8 +185,8 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                               });
                             },
                             touchTooltipData: LineTouchTooltipData(
-                              getTooltipItems:
-                                  (spots) => spots.map((_) => null).toList(),
+                              getTooltipItems: (spots) =>
+                                  spots.map((_) => null).toList(),
                             ),
                           ),
                           titlesData: FlTitlesData(
@@ -199,11 +198,7 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                                 getTitlesWidget: (value, meta) {
                                   return Text(
                                     '${value.toInt()}%',
-                                    style: AppTextStyles.caption(
-                                      context,
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.w500,
-                                    ).copyWith(fontSize: 11),
+                                    style: axisTextStyle,
                                   );
                                 },
                               ),
@@ -218,12 +213,11 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                               sideTitles: SideTitles(
                                 showTitles: true,
                                 reservedSize: 30,
-                                interval:
-                                    sortedMonths.length > 12
-                                        ? (sortedMonths.length / 6)
-                                            .ceil()
-                                            .toDouble()
-                                        : 1.0,
+                                interval: sortedMonths.length > 12
+                                    ? (sortedMonths.length / 6)
+                                        .ceil()
+                                        .toDouble()
+                                    : 1.0,
                                 getTitlesWidget: (val, meta) {
                                   int idx = val.toInt();
                                   if (idx >= 0 && idx < sortedMonths.length) {
@@ -231,10 +225,9 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                                       padding: const EdgeInsets.only(top: 8.0),
                                       child: Text(
                                         sortedMonths[idx],
-                                        style: AppTextStyles.caption(
-                                          context,
-                                          color: Colors.grey,
-                                        ).copyWith(fontSize: 11),
+                                        style: axisTextStyle.copyWith(
+                                          fontWeight: FontWeight.normal,
+                                        ),
                                       ),
                                     );
                                   }
@@ -243,71 +236,62 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                               ),
                             ),
                           ),
-                          lineBarsData:
-                              accountIds.asMap().entries.map((entry) {
-                                final idx = entry.key;
-                                final accId = entry.value;
+                          lineBarsData: accountIds.asMap().entries.map((entry) {
+                            final idx = entry.key;
+                            final accId = entry.value;
 
-                                final spots =
-                                    sortedMonths.asMap().entries.map((mEntry) {
-                                      final mIdx = mEntry.key;
-                                      final ym = mEntry.value;
+                            final spots =
+                                sortedMonths.asMap().entries.map((mEntry) {
+                              final mIdx = mEntry.key;
+                              final ym = mEntry.value;
 
-                                      final items = allBalances.where(
-                                        (b) =>
-                                            b.balanceItem.yearMonth == ym &&
-                                            b.balanceItem.accountId == accId,
-                                      );
-                                      final totalBal = items.fold<double>(
-                                        0.0,
-                                        (s, item) =>
-                                            s +
-                                            (item.balanceItem.quantity *
-                                                item.balanceItem.currentPrice),
-                                      );
-                                      final totalPrin = items.fold<double>(
-                                        0.0,
-                                        (s, item) =>
-                                            s + item.balanceItem.principal,
-                                      );
-                                      final totalPayout = items.fold<double>(
-                                        0.0,
-                                        (s, item) =>
-                                            s + item.balanceItem.totalPayout,
-                                      );
-                                      final totalWithdrawal = items
-                                          .fold<double>(
-                                            0.0,
-                                            (s, item) =>
-                                                s +
-                                                item
-                                                    .balanceItem
-                                                    .totalWithdrawal,
-                                          );
+                              final items = allBalances.where(
+                                (b) =>
+                                    b.balanceItem.yearMonth == ym &&
+                                    b.balanceItem.accountId == accId,
+                              );
+                              final totalBal = items.fold<double>(
+                                0.0,
+                                (s, item) =>
+                                    s +
+                                    (item.balanceItem.quantity *
+                                        item.balanceItem.currentPrice),
+                              );
+                              final totalPrin = items.fold<double>(
+                                0.0,
+                                (s, item) => s + item.balanceItem.principal,
+                              );
+                              final totalPayout = items.fold<double>(
+                                0.0,
+                                (s, item) => s + item.balanceItem.totalPayout,
+                              );
+                              final totalWithdrawal = items.fold<double>(
+                                0.0,
+                                (s, item) =>
+                                    s + item.balanceItem.totalWithdrawal,
+                              );
 
-                                      final rate =
-                                          totalPrin > 0
-                                              ? (((totalBal +
-                                                              totalPayout +
-                                                              totalWithdrawal) -
-                                                          totalPrin) /
-                                                      totalPrin) *
-                                                  100
-                                              : 0.0;
-                                      return FlSpot(mIdx.toDouble(), rate);
-                                    }).toList();
+                              final rate = totalPrin > 0
+                                  ? (((totalBal +
+                                                  totalPayout +
+                                                  totalWithdrawal) -
+                                              totalPrin) /
+                                          totalPrin) *
+                                      100
+                                  : 0.0;
+                              return FlSpot(mIdx.toDouble(), rate);
+                            }).toList();
 
-                                return LineChartBarData(
-                                  spots: spots,
-                                  isCurved: true,
-                                  color:
-                                      widget.chartColors[idx %
-                                          widget.chartColors.length],
-                                  barWidth: 3,
-                                  dotData: const FlDotData(show: true),
-                                  belowBarData: BarAreaData(show: false),
-                                );
-                              }).toList(),
+                            return LineChartBarData(
+                              spots: spots,
+                              isCurved: true,
+                              color: widget
+                                  .chartColors[idx % widget.chartColors.length],
+                              barWidth: 3,
+                              dotData: const FlDotData(show: true),
+                              belowBarData: BarAreaData(show: false),
+                            );
+                          }).toList(),
                         ),
                       ),
                       if (hasTooltip)
@@ -327,59 +311,49 @@ class _StockReturnRateChartState extends ConsumerState<StockReturnRateChart> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisSize: MainAxisSize.min,
-                                children:
-                                    _touchedSpots.map((spot) {
-                                      final isValid =
-                                          spot.barIndex >= 0 &&
-                                          spot.barIndex <
-                                              seriesAccountNames.length;
-                                      final accName =
-                                          isValid
-                                              ? seriesAccountNames[spot
-                                                  .barIndex]
-                                              : '';
-                                      final logoUrl =
-                                          isValid
-                                              ? seriesLogoUrls[spot.barIndex]
-                                              : null;
-                                      final lineColor =
-                                          widget.chartColors[spot.barIndex %
-                                              widget.chartColors.length];
-                                      final rateText =
-                                          '${spot.y.toStringAsFixed(1)}%';
+                                children: _touchedSpots.map((spot) {
+                                  final isValid = spot.barIndex >= 0 &&
+                                      spot.barIndex < seriesAccountNames.length;
+                                  final accName = isValid
+                                      ? seriesAccountNames[spot.barIndex]
+                                      : '';
+                                  final logoUrl = isValid
+                                      ? seriesLogoUrls[spot.barIndex]
+                                      : null;
+                                  final lineColor = widget.chartColors[
+                                      spot.barIndex % widget.chartColors.length];
+                                  final rateText =
+                                      '${spot.y.toStringAsFixed(1)}%';
 
-                                      return Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 2,
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 2,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        _buildAccountLogo(logoUrl, lineColor),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          '$accName ',
+                                          style: AppTextStyles.caption(
+                                            context,
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            _buildAccountLogo(
-                                              logoUrl,
-                                              lineColor,
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              '$accName ',
-                                              style: AppTextStyles.caption(
-                                                context,
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                            Text(
-                                              rateText,
-                                              style: AppTextStyles.caption(
-                                                context,
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ],
+                                        Text(
+                                          rateText,
+                                          style: AppTextStyles.caption(
+                                            context,
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
-                                      );
-                                    }).toList(),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
                               ),
                             ),
                           ),

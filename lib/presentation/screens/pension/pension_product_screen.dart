@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/app_text_styles.dart';
 import '../../../core/utils/responsive_extension.dart';
-import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/app_snackbar.dart';
-import '../../../core/widgets/edit_delete_button.dart';
-import '../../../core/widgets/main_appbar.dart';
-import '../../../core/widgets/main_constrainedbox.dart';
+import '../../../core/widgets/desktop/desktop_app_dialog.dart';
+import '../../../core/widgets/mobile/mobile_app_dialog.dart';
 import '../../../models/pension/pension_product.dart';
 import '../../../providers/pension/pension_product_provider.dart';
+import 'responsive_screens/desktop_pension_product_screen.dart';
+import 'responsive_screens/mobile_pension_product_screen.dart';
 import 'widgets/pension_product_dialog.dart';
 
 class PensionProductScreen extends ConsumerWidget {
@@ -19,111 +19,46 @@ class PensionProductScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final productsState = ref.watch(pensionProductProvider);
 
-    return Scaffold(
-      appBar: MainAppBar(
-        titleText: '상품명 관리',
-        actions: [
-          context.isMobile
-              ? IconButton(
-                onPressed: () => _showDialog(context),
-                icon: const Icon(Icons.add),
-                color: context.primaryColor,
-              )
-              : ElevatedButton.icon(
-                onPressed: () => _showDialog(context),
-                icon: const Icon(Icons.add),
-                label: Text(
-                  '등록',
-                  style: AppTextStyles.body(
-                    context,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-        ],
+    return productsState.when(
+      loading: () => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
       ),
-      body: productsState.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(
+      error: (e, st) => Scaffold(
+        body: Center(
           child: Text(
             '데이터를 불러오는 중 오류가 발생했습니다:\n$e',
             style: AppTextStyles.body(context, color: context.errorColor),
           ),
         ),
-        data: (products) {
-          return MainConstrainedBox(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 16),
-                Expanded(
-                  child:
-                      products.isEmpty
-                          ? Center(
-                            child: Text(
-                              '등록된 연금상품이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.body(
-                                context,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          )
-                          : ListView.builder(
-                            itemCount: products.length,
-                            itemBuilder: (context, index) {
-                              final item = products[index];
-
-                              return Card(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          item.productName,
-                                          style: AppTextStyles.titleMedium(
-                                            context,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 16),
-                                      EditDeleteButtons(
-                                        onEdit:
-                                            () => _showDialog(
-                                              context,
-                                              product: item,
-                                            ),
-                                        onDelete:
-                                            () => _confirmDelete(
-                                              context,
-                                              ref,
-                                              item,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                ),
-              ],
-            ),
-          );
-        },
       ),
+      data: (products) {
+        void onAdd() => openPensionProductForm(context, null);
+        void onEdit(PensionProduct item) => openPensionProductForm(context, item);
+        void onDelete(PensionProduct item) =>
+            confirmDeletePensionProduct(context, ref, item);
+
+        if (context.isMobile) {
+          return MobilePensionProductScreen(
+            products: products,
+            onAdd: onAdd,
+            onEdit: onEdit,
+            onDelete: onDelete,
+          );
+        }
+
+        return DesktopPensionProductScreen(
+          products: products,
+          onAdd: onAdd,
+          onEdit: onEdit,
+          onDelete: onDelete,
+        );
+      },
     );
   }
+}
 
-  void _showDialog(BuildContext context, {PensionProduct? product}) {
+void openPensionProductForm(BuildContext context, PensionProduct? product) {
+  if (context.isMobile) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -132,16 +67,34 @@ class PensionProductScreen extends ConsumerWidget {
       ),
       builder: (context) => PensionProductDialog(initialData: product),
     );
+    return;
   }
 
-  void _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    PensionProduct product,
-  ) {
-    if (product.id == null) return;
+  showDialog(
+    context: context,
+    builder: (context) => Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Colors.indigo.shade100),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: PensionProductDialog(initialData: product),
+      ),
+    ),
+  );
+}
 
-    AppDialog.showDeleteConfirm(
+void confirmDeletePensionProduct(
+  BuildContext context,
+  WidgetRef ref,
+  PensionProduct product,
+) {
+  if (product.id == null) return;
+
+  if (context.isMobile) {
+    MobileAppDialog.showDeleteConfirm(
       context,
       title: '삭제 확인',
       content: '\'${product.productName}\' 연금상품을 삭제하시겠습니까?',
@@ -159,5 +112,25 @@ class PensionProductScreen extends ConsumerWidget {
         }
       },
     );
+    return;
   }
+
+  DesktopAppDialog.showDeleteConfirm(
+    context,
+    title: '삭제 확인',
+    content: '\'${product.productName}\' 연금상품을 삭제하시겠습니까?',
+    onDelete: () async {
+      try {
+        await ref
+            .read(pensionProductProvider.notifier)
+            .deletePensionProduct(product.id!);
+
+        if (!context.mounted) return;
+        AppSnackBar.showInfo(context, '연금상품이 삭제되었습니다.');
+      } catch (e) {
+        if (!context.mounted) return;
+        AppSnackBar.showError(context, '삭제 실패: $e');
+      }
+    },
+  );
 }

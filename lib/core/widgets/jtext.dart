@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_text_styles.dart';
-import '../utils/responsive_extension.dart';
 
 enum JTextRole {
   titleLarge,

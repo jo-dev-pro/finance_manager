@@ -150,15 +150,14 @@ class _StockHoldingItemDialogState
                   data: (accounts) {
                     final accountNames = accountNamesAsync.value ?? [];
 
-                    final targetAccounts =
-                        accounts
-                            .where(
-                              (a) =>
-                                  a.accountType.toUpperCase().contains('증권') ||
-                                  a.accountType.toUpperCase().contains('주식'),
-                            )
-                            .toList()
-                          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+                    final targetAccounts = accounts
+                        .where(
+                          (a) =>
+                              a.accountType.toUpperCase().contains('증권') ||
+                              a.accountType.toUpperCase().contains('주식'),
+                        )
+                        .toList()
+                      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
                     if (targetAccounts.isEmpty) {
                       return Text(
@@ -185,18 +184,17 @@ class _StockHoldingItemDialogState
                         labelText: '증권 계좌 선택',
                         border: OutlineInputBorder(),
                       ),
-                      items:
-                          targetAccounts.map((acc) {
-                            final institution = acc.financialInstitution;
-                            final nameObj = accountNameMap[acc.accountNameId];
-                            return DropdownMenuItem(
-                              value: acc.id,
-                              child: Text(
-                                '$institution - ${nameObj?.accountName ?? '계좌'}',
-                                style: AppTextStyles.body(context),
-                              ),
-                            );
-                          }).toList(),
+                      items: targetAccounts.map((acc) {
+                        final institution = acc.financialInstitution;
+                        final nameObj = accountNameMap[acc.accountNameId];
+                        return DropdownMenuItem(
+                          value: acc.id,
+                          child: Text(
+                            '$institution - ${nameObj?.accountName ?? '계좌'}',
+                            style: AppTextStyles.body(context),
+                          ),
+                        );
+                      }).toList(),
                       onChanged: (val) {
                         setState(() {
                           _selectedAccountId = val;
@@ -237,17 +235,16 @@ class _StockHoldingItemDialogState
                         labelText: '종목 선택',
                         border: OutlineInputBorder(),
                       ),
-                      items:
-                          stockItems.map((stock) {
-                            return DropdownMenuItem(
-                              value: stock.id,
-                              child: Text(
-                                '${stock.itemName} (${stock.stockCode})',
-                                style: AppTextStyles.body(context),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            );
-                          }).toList(),
+                      items: stockItems.map((stock) {
+                        return DropdownMenuItem(
+                          value: stock.id,
+                          child: Text(
+                            '${stock.itemName} (${stock.stockCode})',
+                            style: AppTextStyles.body(context),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
                       onChanged: (val) {
                         setState(() {
                           _selectedStockItemId = val;

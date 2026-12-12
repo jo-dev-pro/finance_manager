@@ -34,11 +34,10 @@ class StockPortionSection extends ConsumerWidget {
 
     final accountExchangeRateMap = {
       for (var ab in accountBalances)
-        ab.accountId:
-            ((accountMap[ab.accountId]?.isForeignCurrency ?? false) &&
-                    ab.exchangeRate > 0)
-                ? ab.exchangeRate
-                : 1.0,
+        ab.accountId: ((accountMap[ab.accountId]?.isForeignCurrency ?? false) &&
+                ab.exchangeRate > 0)
+            ? ab.exchangeRate
+            : 1.0,
     };
     final accountCashMap = {
       for (var ab in accountBalances) ab.accountId: ab.cashBalance,
@@ -76,97 +75,93 @@ class StockPortionSection extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          children:
-              accountIds.asMap().entries.map((entry) {
-                final index = entry.key;
-                final accId = entry.value;
-                final items = accountGroups[accId] ?? [];
+          children: accountIds.asMap().entries.map((entry) {
+            final index = entry.key;
+            final accId = entry.value;
+            final items = accountGroups[accId] ?? [];
 
-                final exchangeRate = accountExchangeRateMap[accId] ?? 1.0;
-                final cashBal = (accountCashMap[accId] ?? 0.0) * exchangeRate;
-                final rawBal = items.fold<double>(
-                  0.0,
-                  (sum, item) => sum + (item.quantity * item.currentPrice),
-                );
-                final accountTotal = (rawBal * exchangeRate) + cashBal;
+            final exchangeRate = accountExchangeRateMap[accId] ?? 1.0;
+            final cashBal = (accountCashMap[accId] ?? 0.0) * exchangeRate;
+            final rawBal = items.fold<double>(
+              0.0,
+              (sum, item) => sum + (item.quantity * item.currentPrice),
+            );
+            final accountTotal = (rawBal * exchangeRate) + cashBal;
 
-                final ratio =
-                    overallTotalBalance > 0
-                        ? (accountTotal / overallTotalBalance) * 100
-                        : 0.0;
+            final ratio = overallTotalBalance > 0
+                ? (accountTotal / overallTotalBalance) * 100
+                : 0.0;
 
-                final matchedAcc = accountMap[accId];
-                final matchedAccountName =
-                    matchedAcc != null
-                        ? accountNameMap[matchedAcc.accountNameId]
-                        : null;
+            final matchedAcc = accountMap[accId];
+            final matchedAccountName = matchedAcc != null
+                ? accountNameMap[matchedAcc.accountNameId]
+                : null;
 
-                final accountName = matchedAccountName?.accountName ?? accId;
-                final logoUrl = matchedAcc?.logoUrl;
+            final accountName = matchedAccountName?.accountName ?? accId;
+            final logoUrl = matchedAcc?.logoUrl;
 
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6.0),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: chartColors[index % chartColors.length],
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            if (logoUrl != null && logoUrl.isNotEmpty)
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: Image.network(
-                                  logoUrl,
-                                  width: 25,
-                                  height: 25,
-                                  fit: BoxFit.cover,
-                                  errorBuilder:
-                                      (_, __, ___) => const Icon(
-                                        Icons.account_balance,
-                                        size: 16,
-                                        color: Colors.grey,
-                                      ),
-                                ),
-                              )
-                            else
-                              const Icon(
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6.0),
+              child: Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: chartColors[index % chartColors.length],
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        if (logoUrl != null && logoUrl.isNotEmpty)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: Image.network(
+                              logoUrl,
+                              width: 25,
+                              height: 25,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(
                                 Icons.account_balance,
                                 size: 16,
-                                color: Colors.indigo,
-                              ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                accountName,
-                                style: AppTextStyles.body(
-                                  context,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                color: Colors.grey,
                               ),
                             ),
-                          ],
+                          )
+                        else
+                          const Icon(
+                            Icons.account_balance,
+                            size: 16,
+                            color: Colors.indigo,
+                          ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            accountName,
+                            style: AppTextStyles.body(
+                              context,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         ),
-                      ),
-                      JText(
-                        '${accountTotal.round().toWon()} (${ratio.toStringAsFixed(1)}%)',
-                        role: JTextRole.number,
-                        style: AppTextStyles.number(
-                          context,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                );
-              }).toList(),
+                  JText(
+                    '${accountTotal.round().toWon()} (${ratio.toStringAsFixed(1)}%)',
+                    role: JTextRole.number,
+                    style: AppTextStyles.number(
+                      context,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
         ),
       ),
     );

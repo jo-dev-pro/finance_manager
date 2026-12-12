@@ -37,19 +37,21 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final indicatorBgColor = context.primaryColor.withValues(alpha: 0.2);
+    final indigoPrimary = Colors.indigo.shade600;
+    final indigoIndicator = Colors.indigo.shade600.withValues(alpha: 0.12);
+
     final selectedLabelStyle = AppTextStyles.caption(
       context,
-      color: context.primaryColor,
+      color: indigoPrimary,
       fontWeight: FontWeight.bold,
     );
     final unselectedLabelStyle = AppTextStyles.caption(
       context,
-      color: context.unselectedColor,
-      fontWeight: FontWeight.normal,
+      color: Colors.grey.shade600,
+      fontWeight: FontWeight.w500,
     );
 
-    final destinations = const [
+    const destinations = [
       NavigationDestination(
         icon: Icon(Icons.dashboard_outlined),
         selectedIcon: Icon(Icons.dashboard),
@@ -83,15 +85,12 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
         bottomNavigationBar: NavigationBarTheme(
           data: NavigationBarThemeData(
             backgroundColor: context.backgroundColor,
-            indicatorColor: indicatorBgColor,
+            indicatorColor: indigoIndicator,
             iconTheme: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {
-                return IconThemeData(color: context.primaryColor, size: 24);
+                return IconThemeData(color: indigoPrimary, size: 24);
               }
-              return IconThemeData(
-                color: context.unselectedColor.withValues(alpha: 0.7),
-                size: 22,
-              );
+              return IconThemeData(color: Colors.grey.shade600, size: 22);
             }),
             labelTextStyle: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {
@@ -113,39 +112,52 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
       body: Row(
         children: [
           NavigationRail(
-            backgroundColor: context.backgroundColor,
-            minWidth: 150,
+            backgroundColor:context.backgroundColor,
+            minWidth: 168,
             labelType: NavigationRailLabelType.all,
             selectedIndex: widget.navigationShell.currentIndex,
             onDestinationSelected: _onDestinationSelected,
-            indicatorColor: indicatorBgColor,
+            indicatorColor: indigoIndicator,
             leading: Padding(
-              padding: const EdgeInsets.only(
-                top: 32.0,
-                bottom: 32.0,
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  color: context.backgroundColor,
-                  child: Image.asset(
-                    'assets/logos/finance.png',
-                    width: 60,
-                    height: 60,
-                    fit: BoxFit.cover,
+              padding: const EdgeInsets.only(top: 28.0, bottom: 24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.indigo.shade100),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/logos/finance.png',
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'FINANCE',
+                    style: AppTextStyles.caption(
+                      context,
+                      color: Colors.indigo.shade800,
+                      fontWeight: FontWeight.bold,
+                    ).copyWith(letterSpacing: 1.1, fontSize: 11),
+                  ),
+                ],
               ),
             ),
             selectedIconTheme: IconThemeData(
-              color: context.primaryColor,
-              size: 24,
+              color: indigoPrimary,
+              size: 23,
             ),
             unselectedIconTheme: IconThemeData(
-              color: context.unselectedColor.withValues(alpha: 0.7),
-              size: 22,
+              color: Colors.grey.shade600,
+              size: 21,
             ),
             selectedLabelTextStyle: selectedLabelStyle,
             unselectedLabelTextStyle: unselectedLabelStyle,
@@ -154,15 +166,22 @@ class _ResponsiveScaffoldState extends ConsumerState<ResponsiveScaffold> {
                   (d) => NavigationRailDestination(
                     icon: d.icon,
                     selectedIcon: d.selectedIcon,
-                    label: Text(d.label),
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text(d.label),
+                    ),
                   ),
                 )
                 .toList(),
           ),
-          const VerticalDivider(thickness: 1, width: 1, color: Colors.grey),
+          VerticalDivider(
+            thickness: 1,
+            width: 1,
+            color: Colors.indigo.shade100,
+          ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(top: 32.0), // 데스크탑 메인 영역 상단 여백 통일
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
               child: widget.navigationShell,
             ),
           ),

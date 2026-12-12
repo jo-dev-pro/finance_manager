@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
 
-import '../../../presentation/screens/stock/realtime/realtime_stock_screen.dart';
+import '../../../presentation/screens/stock/realtime_stock_screen.dart';
 import '../../../presentation/screens/stock/stock_screen.dart';
-import '../../../presentation/screens/stock/monthly_data/monthly_stock_balance_screen.dart';
-import '../../../presentation/screens/stock/summary/monthly_stock_summary_screen.dart';
+import '../../../presentation/screens/stock/monthly_stock_balance_screen.dart';
+import '../../../presentation/screens/stock/monthly_stock_summary_screen.dart';
 import '../app_router_path.dart';
 
 StatefulShellBranch buildStockBranch() {

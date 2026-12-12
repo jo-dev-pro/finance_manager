@@ -105,10 +105,28 @@ class _AccountNameDialogState extends ConsumerState<AccountNameDialog> {
               TextFormField(
                 controller: _nameController,
                 autofocus: true,
-                decoration: const InputDecoration(
+                style: AppTextStyles.body(context),
+                decoration: InputDecoration(
                   labelText: '계좌명',
+                  labelStyle: AppTextStyles.caption(
+                    context,
+                    color: Colors.grey.shade700,
+                  ),
+                  floatingLabelStyle: AppTextStyles.caption(
+                    context,
+                    color: Colors.indigo.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
                   hintText: '예: 정기예금, 자유적금',
-                  border: OutlineInputBorder(),
+                  hintStyle: AppTextStyles.body(
+                    context,
+                    color: Colors.grey.shade500,
+                  ),
+                  errorStyle: AppTextStyles.caption(
+                    context,
+                    color: context.errorColor,
+                  ),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {

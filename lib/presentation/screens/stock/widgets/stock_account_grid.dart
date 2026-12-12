@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
-import '../../../../core/widgets/account_card.dart';
+import '../../../../core/widgets/desktop/desktop_account_card.dart';
+import '../../../../core/widgets/mobile/mobile_account_card.dart';
 import '../../../../models/monthly_data/monthly_stock_balance.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
@@ -14,7 +15,7 @@ class StockAccountGrid extends ConsumerWidget {
   final String currentMonth;
   final String lastMonth;
   final Set<String> lastAccountIds;
-  final Function(String accountId)? onAccountTap;
+  final ValueChanged<String>? onAccountTap;
 
   const StockAccountGrid({
     super.key,
@@ -67,10 +68,9 @@ class StockAccountGrid extends ConsumerWidget {
     bool isGenieAccount(String accountId) {
       if (lastAccountIds.contains(accountId)) return true;
       final matchedAcc = accountMap[accountId];
-      final name =
-          matchedAcc != null
-              ? accountNameMap[matchedAcc.accountNameId]?.accountName.trim()
-              : null;
+      final name = matchedAcc != null
+          ? accountNameMap[matchedAcc.accountNameId]?.accountName.trim()
+          : null;
       return name == _lastAccountName;
     }
 
@@ -79,13 +79,14 @@ class StockAccountGrid extends ConsumerWidget {
       for (var i = 0; i < rawAccountIds.length; i++) rawAccountIds[i]: i,
     };
     final accountIds = [...rawAccountIds]..sort((a, b) {
-      final aIsGenie = isGenieAccount(a);
-      final bIsGenie = isGenieAccount(b);
-      if (aIsGenie == bIsGenie) {
-        return (originalIndexMap[a] ?? 0).compareTo(originalIndexMap[b] ?? 0);
-      }
-      return aIsGenie ? 1 : -1;
-    });
+        final aIsGenie = isGenieAccount(a);
+        final bIsGenie = isGenieAccount(b);
+        if (aIsGenie == bIsGenie) {
+          return (originalIndexMap[a] ?? 0)
+              .compareTo(originalIndexMap[b] ?? 0);
+        }
+        return aIsGenie ? 1 : -1;
+      });
 
     final accountBalanceObjMap = {
       for (var ab in accountBalances) ab.accountId: ab,
@@ -94,16 +95,11 @@ class StockAccountGrid extends ConsumerWidget {
       for (var lab in lastAccountBalances) lab.accountId: lab,
     };
 
-    return GridView.builder(
+    return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: context.isMobile ? 1 : 3,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 4,
-        mainAxisExtent: 170,
-      ),
       itemCount: accountIds.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final accountId = accountIds[index];
         final items = accountGroups[accountId] ?? [];
@@ -115,10 +111,9 @@ class StockAccountGrid extends ConsumerWidget {
         final accBalObj = accountBalanceObjMap[accountId];
         final lastAccBalObj = lastAccountBalanceObjMap[accountId];
 
-        final exchangeRate =
-            (isForeign && (accBalObj?.exchangeRate ?? 0) > 0)
-                ? accBalObj!.exchangeRate
-                : 1.0;
+        final exchangeRate = (isForeign && (accBalObj?.exchangeRate ?? 0) > 0)
+            ? accBalObj!.exchangeRate
+            : 1.0;
         final lastExchangeRate =
             (isForeign && (lastAccBalObj?.exchangeRate ?? 0) > 0)
                 ? lastAccBalObj!.exchangeRate
@@ -146,11 +141,10 @@ class StockAccountGrid extends ConsumerWidget {
 
         final totalProfitOrLoss =
             (totalAccountBalance + totalPayout + accountWithdrawal) -
-            accountPrincipal;
-        final returnRate =
-            accountPrincipal > 0
-                ? (totalProfitOrLoss / accountPrincipal) * 100
-                : 0.0;
+                accountPrincipal;
+        final returnRate = accountPrincipal > 0
+            ? (totalProfitOrLoss / accountPrincipal) * 100
+            : 0.0;
 
         final lastRawBalance = lastItems.fold<double>(
           0.0,
@@ -164,17 +158,38 @@ class StockAccountGrid extends ConsumerWidget {
                 .roundToDouble();
         final diffFromLastMonth = totalAccountBalance - lastTotalAccountBalance;
 
-        final matchedAccountName =
-            matchedAcc != null
-                ? accountNameMap[matchedAcc.accountNameId]
-                : null;
+        final matchedAccountName = matchedAcc != null
+            ? accountNameMap[matchedAcc.accountNameId]
+            : null;
 
         final institution = matchedAcc?.financialInstitution ?? '기타';
         final accountName = matchedAccountName?.accountName ?? accountId;
 
-        return AccountCard(
+        void handleTap() {
+          if (onAccountTap != null) {
+            onAccountTap!(accountId);
+          }
+        }
+
+        if (context.isMobile) {
+          return MobileAccountCard(
+            logoUrl: matchedAcc?.logoUrl,
+            institution: institution,
+            accountName: accountName,
+            totalBalance: totalAccountBalance,
+            totalPrincipal: accountPrincipal,
+            totalProfitOrLoss: totalProfitOrLoss,
+            returnRate: returnRate,
+            totalWithdrawal: accountWithdrawal,
+            diffFromLastMonth: diffFromLastMonth,
+            itemCount: items.length,
+            onTap: handleTap,
+          );
+        }
+
+        return DesktopAccountCard(
           logoUrl: matchedAcc?.logoUrl,
-          institution: institution,
+          institution: matchedAcc?.accountNumber ?? institution,
           accountName: accountName,
           totalBalance: totalAccountBalance,
           totalPrincipal: accountPrincipal,
@@ -183,11 +198,7 @@ class StockAccountGrid extends ConsumerWidget {
           totalWithdrawal: accountWithdrawal,
           diffFromLastMonth: diffFromLastMonth,
           itemCount: items.length,
-          onTap: () {
-            if (onAccountTap != null) {
-              onAccountTap!(accountId);
-            }
-          },
+          onTap: handleTap,
         );
       },
     );

@@ -22,6 +22,7 @@ class MainConstrainedBox extends StatelessWidget {
                     : 32.0,
             left: 12,
             right: 12,
+            bottom: 20,
           ),
           child: child,
         ),

@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../../presentation/screens/bank/bank_screen.dart';
-import '../../../presentation/screens/bank/monthy_data/monthly_bank_balance_screen.dart';
+import '../../../presentation/screens/bank/monthly_bank_balance_screen.dart';
 import '../app_router_path.dart';
 
 StatefulShellBranch buildBankBranch() {

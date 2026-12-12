@@ -32,6 +32,6 @@ extension ResponsiveExtension on BuildContext {
   Color get unselectedColor => colorScheme.onSurfaceVariant;
   Color get errorColor => colorScheme.error;
 
-  Color get backgroundColor => Colors.grey.shade100;
+  Color get backgroundColor => Colors.grey.shade50;
   Color get borderGreyColor => Colors.grey.shade300;
 }

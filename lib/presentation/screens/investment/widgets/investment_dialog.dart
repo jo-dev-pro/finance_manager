@@ -38,10 +38,9 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
     );
 
     final formatter = NumberFormat('#,###', 'ko_KR');
-    final initialAmountText =
-        widget.initialData != null
-            ? formatter.format(widget.initialData!.amount.toInt())
-            : '';
+    final initialAmountText = widget.initialData != null
+        ? formatter.format(widget.initialData!.amount.toInt())
+        : '';
 
     _amountController = TextEditingController(text: initialAmountText);
 
@@ -117,6 +116,25 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final fieldTextStyle = AppTextStyles.body(context);
+    final labelStyle = AppTextStyles.caption(
+      context,
+      color: Colors.grey.shade700,
+    );
+    final floatingLabelStyle = AppTextStyles.caption(
+      context,
+      color: Colors.indigo.shade700,
+      fontWeight: FontWeight.w600,
+    );
+    final hintStyle = AppTextStyles.body(
+      context,
+      color: Colors.grey.shade500,
+    );
+    final errorStyle = AppTextStyles.caption(
+      context,
+      color: context.errorColor,
+    );
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, 20, 20, context.bottomInset + 20),
@@ -152,10 +170,14 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
                 child: AbsorbPointer(
                   child: TextFormField(
                     controller: _dateController,
-                    decoration: const InputDecoration(
+                    style: fieldTextStyle,
+                    decoration: InputDecoration(
                       labelText: '날짜',
-                      border: OutlineInputBorder(),
-                      suffixIcon: Icon(Icons.calendar_today_outlined),
+                      labelStyle: labelStyle,
+                      floatingLabelStyle: floatingLabelStyle,
+                      errorStyle: errorStyle,
+                      border: const OutlineInputBorder(),
+                      suffixIcon: const Icon(Icons.calendar_today_outlined),
                     ),
                   ),
                 ),
@@ -166,9 +188,13 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
               TextFormField(
                 controller: _descriptionController,
                 maxLines: null,
-                decoration: const InputDecoration(
+                style: fieldTextStyle,
+                decoration: InputDecoration(
                   labelText: '적요',
-                  border: OutlineInputBorder(),
+                  labelStyle: labelStyle,
+                  floatingLabelStyle: floatingLabelStyle,
+                  errorStyle: errorStyle,
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
@@ -187,11 +213,23 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
                   FilteringTextInputFormatter.digitsOnly,
                   ThousandsSeparatorInputFormatter(),
                 ],
-                decoration: const InputDecoration(
+                style: AppTextStyles.number(
+                  context,
+                  fontWeight: FontWeight.w600,
+                ),
+                decoration: InputDecoration(
                   labelText: '투자금액',
+                  labelStyle: labelStyle,
+                  floatingLabelStyle: floatingLabelStyle,
                   hintText: '0',
+                  hintStyle: hintStyle,
+                  errorStyle: errorStyle,
                   suffixText: '원',
-                  border: OutlineInputBorder(),
+                  suffixStyle: AppTextStyles.body(
+                    context,
+                    color: Colors.grey.shade700,
+                  ),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {

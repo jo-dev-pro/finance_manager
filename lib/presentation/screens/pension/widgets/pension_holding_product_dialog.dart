@@ -137,6 +137,25 @@ class _PensionHoldingProductDialogState
     final accountNamesAsync = ref.watch(accountNameProvider);
     final productsAsync = ref.watch(pensionProductProvider);
 
+    final fieldTextStyle = AppTextStyles.body(context);
+    final labelStyle = AppTextStyles.caption(
+      context,
+      color: Colors.grey.shade700,
+    );
+    final floatingLabelStyle = AppTextStyles.caption(
+      context,
+      color: Colors.indigo.shade700,
+      fontWeight: FontWeight.w600,
+    );
+    final hintStyle = AppTextStyles.body(
+      context,
+      color: Colors.grey.shade500,
+    );
+    final errorStyle = AppTextStyles.caption(
+      context,
+      color: context.errorColor,
+    );
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, 20, 20, context.bottomInset + 20),
@@ -144,13 +163,12 @@ class _PensionHoldingProductDialogState
         child: Form(
           key: _formKey,
           child: productsAsync.when(
-            loading:
-                () => const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(32.0),
-                    child: CircularProgressIndicator(),
-                  ),
-                ),
+            loading: () => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(32.0),
+                child: CircularProgressIndicator(),
+              ),
+            ),
             error: (err, _) => Text(
               '데이터 로딩 실패: $err',
               style: AppTextStyles.body(context, color: context.errorColor),
@@ -214,13 +232,12 @@ class _PensionHoldingProductDialogState
                     ),
                     data: (accounts) {
                       final accountNames = accountNamesAsync.value ?? [];
-                      final pensionAccounts =
-                          accounts
-                              .where((a) => a.accountType.toUpperCase() == '연금')
-                              .toList()
-                            ..sort(
-                              (a, b) => a.sortOrder.compareTo(b.sortOrder),
-                            );
+                      final pensionAccounts = accounts
+                          .where((a) => a.accountType.toUpperCase() == '연금')
+                          .toList()
+                        ..sort(
+                          (a, b) => a.sortOrder.compareTo(b.sortOrder),
+                        );
 
                       if (pensionAccounts.isEmpty) {
                         return Text(
@@ -240,21 +257,25 @@ class _PensionHoldingProductDialogState
 
                       return DropdownButtonFormField<String>(
                         initialValue: _selectedAccountId,
-                        decoration: const InputDecoration(
+                        style: fieldTextStyle,
+                        decoration: InputDecoration(
                           labelText: '연금 계좌 선택',
-                          border: OutlineInputBorder(),
+                          labelStyle: labelStyle,
+                          floatingLabelStyle: floatingLabelStyle,
+                          errorStyle: errorStyle,
+                          border: const OutlineInputBorder(),
                         ),
-                        items:
-                            pensionAccounts.map((acc) {
-                              final institution = acc.financialInstitution;
-                              final nameObj = accountNameMap[acc.accountNameId];
-                              return DropdownMenuItem(
-                                value: acc.id,
-                                child: Text(
-                                  '$institution - ${nameObj?.accountName ?? '계좌'}',
-                                ),
-                              );
-                            }).toList(),
+                        items: pensionAccounts.map((acc) {
+                          final institution = acc.financialInstitution;
+                          final nameObj = accountNameMap[acc.accountNameId];
+                          return DropdownMenuItem(
+                            value: acc.id,
+                            child: Text(
+                              '$institution - ${nameObj?.accountName ?? '계좌'}',
+                              style: fieldTextStyle,
+                            ),
+                          );
+                        }).toList(),
                         onChanged: (val) {
                           setState(() {
                             _selectedAccountId = val;
@@ -274,20 +295,24 @@ class _PensionHoldingProductDialogState
                     DropdownButtonFormField<String>(
                       initialValue: _selectedProductId,
                       isExpanded: true,
-                      decoration: const InputDecoration(
+                      style: fieldTextStyle,
+                      decoration: InputDecoration(
                         labelText: '상품 선택',
-                        border: OutlineInputBorder(),
+                        labelStyle: labelStyle,
+                        floatingLabelStyle: floatingLabelStyle,
+                        errorStyle: errorStyle,
+                        border: const OutlineInputBorder(),
                       ),
-                      items:
-                          products.map((prod) {
-                            return DropdownMenuItem(
-                              value: prod.id,
-                              child: Text(
-                                prod.productName,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            );
-                          }).toList(),
+                      items: products.map((prod) {
+                        return DropdownMenuItem(
+                          value: prod.id,
+                          child: Text(
+                            prod.productName,
+                            style: fieldTextStyle,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
                       onChanged: (val) {
                         setState(() {
                           _selectedProductId = val;
@@ -302,11 +327,17 @@ class _PensionHoldingProductDialogState
                       child: AbsorbPointer(
                         child: TextFormField(
                           controller: _dateController,
-                          decoration: const InputDecoration(
+                          style: fieldTextStyle,
+                          decoration: InputDecoration(
                             labelText: '최초 매수일',
+                            labelStyle: labelStyle,
+                            floatingLabelStyle: floatingLabelStyle,
                             hintText: 'YYYY-MM-DD',
-                            suffixIcon: Icon(Icons.calendar_today_outlined),
-                            border: OutlineInputBorder(),
+                            hintStyle: hintStyle,
+                            errorStyle: errorStyle,
+                            suffixIcon:
+                                const Icon(Icons.calendar_today_outlined),
+                            border: const OutlineInputBorder(),
                           ),
                           validator: (val) {
                             if (!isCash &&

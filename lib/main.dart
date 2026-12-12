@@ -1,3 +1,4 @@
+import 'package:finance_manager/core/utils/responsive_extension.dart';
 import 'package:finance_manager/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -57,21 +58,10 @@ class _MyAppState extends ConsumerState<MyApp> {
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: GoogleFonts.notoSansKr().fontFamily,
-        colorScheme: const ColorScheme.light(
-          primary: Colors.indigo,
-          surface: Colors.white,
+        colorScheme: ColorScheme.light(
+          primary: context.primaryColor,
         ),
-        scaffoldBackgroundColor: Colors.grey.shade100,
-        appBarTheme: AppBarTheme(
-          backgroundColor: Colors.grey.shade100,
-          elevation: 0,
-          iconTheme: const IconThemeData(color: Colors.black),
-          titleTextStyle: const TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        scaffoldBackgroundColor: context.backgroundColor,
       ),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
