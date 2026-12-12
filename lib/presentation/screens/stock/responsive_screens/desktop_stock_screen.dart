@@ -5,10 +5,10 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
+import '../../../../core/widgets/desktop/desktop_summary_card.dart';
 import '../../../../core/widgets/jcomment.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/summary_card.dart';
 import '../widgets/stock_account_grid.dart';
 import '../widgets/stock_portion_section.dart';
 import '../widgets/stock_return_rate_chart.dart';
@@ -84,7 +84,6 @@ class DesktopStockScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 16),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -121,7 +120,7 @@ class DesktopStockScreen extends StatelessWidget {
                     InkWell(
                       onTap: onSummaryTap,
                       borderRadius: BorderRadius.circular(12),
-                      child: SummaryCard(
+                      child: DesktopSummaryCard(
                         title: '주식 자산',
                         mainAmountText: totalBalance.round().toWon(),
                         principalText: totalPrincipal.round().toWon(),

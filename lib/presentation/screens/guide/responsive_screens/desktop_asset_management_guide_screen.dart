@@ -12,7 +12,7 @@ class DesktopAssetManagementGuideScreen extends StatelessWidget {
     final tabLabelStyle = AppTextStyles.caption(
       context,
       fontWeight: FontWeight.bold,
-    ).copyWith(fontSize: 12);
+    );
 
     final activeColor = Colors.indigo.shade600;
 
@@ -63,7 +63,6 @@ class DesktopAssetManagementGuideScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
@@ -446,7 +445,7 @@ class _DesktopRuleItem extends StatelessWidget {
                 context,
                 color: Colors.indigo.shade800,
                 fontWeight: FontWeight.bold,
-              ).copyWith(fontSize: 11),
+              ),
               softWrap: false,
             ),
           ),

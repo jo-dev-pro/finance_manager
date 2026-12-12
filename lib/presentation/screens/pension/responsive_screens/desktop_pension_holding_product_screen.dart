@@ -328,7 +328,7 @@ class DesktopPensionHoldingProductScreen extends StatelessWidget {
                                           color: item.isActive
                                               ? Colors.indigo.shade800
                                               : Colors.grey.shade600,
-                                        ).copyWith(fontSize: 11),
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 16),

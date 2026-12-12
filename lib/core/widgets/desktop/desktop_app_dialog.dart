@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../utils/app_text_styles.dart';
 
-class DesktopAppDialog extends StatelessWidget {
+class DesktopAppDialog extends StatelessWidget { 
   final String title;
   final String content;
   final VoidCallback onDelete;

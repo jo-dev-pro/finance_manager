@@ -92,7 +92,7 @@ class _PensionReturnRateChartState
       context,
       color: Colors.grey,
       fontWeight: FontWeight.w500,
-    ).copyWith(fontSize: 11);
+    );
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

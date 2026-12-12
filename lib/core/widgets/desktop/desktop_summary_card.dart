@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../utils/number_formatter.dart';
-import '../utils/responsive_extension.dart';
-import 'jtext.dart';
+import '../../utils/number_formatter.dart';
+import '../jtext.dart';
 
-// 각 탭별 상단의 요약 카드 (모바일/태블릿/데스크톱 반응형 대응)
-class SummaryCard extends StatelessWidget {
+// 각 탭별 상단의 요약 카드 (데스크톱)
+class DesktopSummaryCard extends StatelessWidget {
   final String title;
   final String mainAmountText;
   final String? principalText;
@@ -20,7 +19,7 @@ class SummaryCard extends StatelessWidget {
   final List<Widget>? extraSubWidgets;
   final EdgeInsetsGeometry? margin;
 
-  const SummaryCard({
+  const DesktopSummaryCard({
     super.key,
     required this.title,
     required this.mainAmountText,
@@ -38,21 +37,19 @@ class SummaryCard extends StatelessWidget {
     final bool hasProfitSection = profitLoss != null || profitRate != null;
     final bool hasMiddleSection = principalText != null || hasProfitSection;
 
-    final String formattedProfitLoss =
-        profitLoss == null
-            ? '-'
-            : profitLoss!.toSignedCurrency(isForeign: isForeign);
+    final String formattedProfitLoss = profitLoss == null
+        ? '-'
+        : profitLoss!.toSignedCurrency(isForeign: isForeign);
     final String formattedProfitRate =
         profitRate == null ? '' : ' (${profitRate!.toSignedPercent()})';
-    final String formattedDiff =
-        diffFromLastMonth == null
-            ? '-'
-            : diffFromLastMonth!.toSignedCurrency(isForeign: isForeign);
+    final String formattedDiff = diffFromLastMonth == null
+        ? '-'
+        : diffFromLastMonth!.toSignedCurrency(isForeign: isForeign);
 
     return Container(
       width: double.infinity,
       margin: margin,
-      padding: EdgeInsets.all(context.isDesktop ? 20 : 16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.indigo.shade600,
         borderRadius: BorderRadius.circular(16),
@@ -66,7 +63,6 @@ class SummaryCard extends StatelessWidget {
             color: Colors.white70,
           ),
           const SizedBox(height: 6),
-
           JText(
             mainAmountText,
             role: JTextRole.titleLarge,
@@ -75,12 +71,10 @@ class SummaryCard extends StatelessWidget {
             softWrap: false,
             fitScaleDown: true,
           ),
-
           if (hasMiddleSection) ...[
             const SizedBox(height: 12),
             const Divider(color: Colors.white24, height: 1),
             const SizedBox(height: 12),
-
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -108,7 +102,6 @@ class SummaryCard extends StatelessWidget {
                 ],
                 if (principalText != null && hasProfitSection)
                   const SizedBox(height: 6),
-
                 if (hasProfitSection) ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -147,8 +140,8 @@ class SummaryCard extends StatelessWidget {
                       ),
                     ],
                   ),
-
-                  if (extraSubWidgets != null && extraSubWidgets!.isNotEmpty) ...[
+                  if (extraSubWidgets != null &&
+                      extraSubWidgets!.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 12,
@@ -160,7 +153,6 @@ class SummaryCard extends StatelessWidget {
               ],
             ),
           ],
-
           if (diffFromLastMonth != null) ...[
             const SizedBox(height: 12),
             const Divider(color: Colors.white24, height: 1),

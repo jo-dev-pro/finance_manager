@@ -197,8 +197,7 @@ class DesktopAccountScreen extends ConsumerWidget {
                                     style: AppTextStyles.titleMedium(
                                       context,
                                       color: Colors.indigo.shade900,
-                                      fontWeight: FontWeight.bold,
-                                    ).copyWith(fontSize: 15),
+                                      fontWeight: FontWeight.bold),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -240,7 +239,7 @@ class DesktopAccountScreen extends ConsumerWidget {
                                   color: isForeign
                                       ? Colors.orange.shade800
                                       : Colors.indigo.shade700,
-                                ).copyWith(fontSize: 11),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),

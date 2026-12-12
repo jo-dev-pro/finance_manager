@@ -26,7 +26,6 @@ class MobileAllMenuScreen extends StatelessWidget {
       appBar: const MobileMainAppBar(titleText: '전체 메뉴'),
       body: MainConstrainedBox(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

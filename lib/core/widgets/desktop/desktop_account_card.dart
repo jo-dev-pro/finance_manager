@@ -16,7 +16,7 @@ class DesktopAccountCard extends StatelessWidget {
   final double? returnRate;
   final double? totalWithdrawal;
   final double? diffFromLastMonth;
-  final int? itemCount;
+  final int? itemCount; 
   final VoidCallback? onTap;
 
   const DesktopAccountCard({

@@ -7,7 +7,7 @@ import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
-import '../../../../core/widgets/summary_card.dart';
+import '../../../../core/widgets/mobile/mobile_summary_card.dart';
 import '../widgets/pension_account_list.dart';
 import '../widgets/pension_portion_section.dart';
 import '../widgets/pension_return_rate_chart.dart';
@@ -73,7 +73,7 @@ class MobilePensionScreen extends StatelessWidget {
                   children: [
                     InkWell(
                       onTap: onSummaryTap,
-                      child: SummaryCard(
+                      child: MobileSummaryCard(
                         title: '연금 자산',
                         mainAmountText: totalBalance.toWon(),
                         principalText: totalPrincipal.toWon(),

@@ -160,7 +160,7 @@ class DesktopTerminatedPensionProductsScreen extends StatelessWidget {
                                           context,
                                           color: Colors.indigo.shade900,
                                           fontWeight: FontWeight.bold,
-                                        ).copyWith(fontSize: 15),
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),

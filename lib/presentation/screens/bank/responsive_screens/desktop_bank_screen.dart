@@ -6,8 +6,8 @@ import '../../../../core/widgets/desktop/desktop_account_card.dart';
 import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
+import '../../../../core/widgets/desktop/desktop_summary_card.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/summary_card.dart';
 import '../../../../providers/bank/bank_provider.dart';
 
 class DesktopBankScreen extends StatelessWidget {
@@ -126,7 +126,7 @@ class DesktopBankScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              SummaryCard(
+              DesktopSummaryCard(
                 title: '은행 자산',
                 mainAmountText: totalCurrentBalance.toWon(),
                 diffFromLastMonth: totalDiffFromLastMonth,

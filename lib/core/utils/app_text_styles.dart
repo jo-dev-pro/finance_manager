@@ -20,6 +20,16 @@ abstract final class AppTextStyles {
     return mobile;
   }
 
+  /// 폰트크기 다르게 조정해서 사용예
+      // Text(
+      //               'FINANCE',
+      //               style: AppTextStyles.caption(
+      //                 context,
+      //                 color: Colors.indigo.shade800,
+      //                 fontWeight: FontWeight.bold,
+      //               ).copyWith(letterSpacing: 1.1, fontSize: 11),
+      //             ),
+
   /// 큰 제목 (모바일 20 / 태블릿 22 / 데스크톱 24)
   static TextStyle titleLarge(
     BuildContext context, {

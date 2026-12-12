@@ -122,7 +122,6 @@ class DesktopAllMenuScreen extends StatelessWidget {
       appBar: const DesktopMainAppBar(titleText: '전체 메뉴'),
       body: MainConstrainedBox(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -307,7 +306,7 @@ class _DesktopMenuTile extends StatelessWidget {
                       context,
                       color: Colors.indigo.shade900,
                       fontWeight: FontWeight.w600,
-                    ).copyWith(fontSize: 14),
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(

@@ -13,7 +13,7 @@ class MobileAssetManagementGuideScreen extends StatelessWidget {
     final tabLabelStyle = AppTextStyles.caption(
       context,
       fontWeight: FontWeight.bold,
-    ).copyWith(fontSize: 12);
+    );
 
     final activeColor = context.primaryColor;
 
@@ -412,7 +412,7 @@ class _MobileRuleItem extends StatelessWidget {
                     context,
                     color: accentColor,
                     fontWeight: FontWeight.bold,
-                  ).copyWith(fontSize: 11),
+                  ),
                   maxLines: 1,
                   softWrap: false,
                 ),

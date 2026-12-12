@@ -7,7 +7,7 @@ import '../../../../core/widgets/mobile/mobile_account_card.dart';
 import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
-import '../../../../core/widgets/summary_card.dart';
+import '../../../../core/widgets/mobile/mobile_summary_card.dart';
 import '../../../../providers/bank/bank_provider.dart';
 
 class MobileBankScreen extends StatelessWidget {
@@ -61,7 +61,7 @@ class MobileBankScreen extends StatelessWidget {
                 currentMonth: currentMonth,
               ),
               const SizedBox(height: 16),
-              SummaryCard(
+              MobileSummaryCard(
                 title: '은행 자산',
                 mainAmountText: totalCurrentBalance.toWon(),
                 diffFromLastMonth: totalDiffFromLastMonth,

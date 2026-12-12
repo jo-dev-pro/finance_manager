@@ -10,7 +10,7 @@ import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
-import '../../../../core/widgets/summary_card.dart';
+import '../../../../core/widgets/mobile/mobile_summary_card.dart';
 
 class MobileDashboardScreen extends StatelessWidget {
   final List<String> months;
@@ -60,7 +60,7 @@ class MobileDashboardScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SummaryCard(
+                    MobileSummaryCard(
                       title: '총 자산 평가액',
                       mainAmountText: totalValuation.toWon(),
                       principalText: totalInvested.toWon(),
@@ -263,7 +263,7 @@ class _MobileAssetRatioChartCard extends StatelessWidget {
       context,
       color: Colors.white,
       fontWeight: FontWeight.bold,
-    ).copyWith(fontSize: 11);
+    );
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

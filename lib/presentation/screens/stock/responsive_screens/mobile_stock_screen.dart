@@ -8,7 +8,7 @@ import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
-import '../../../../core/widgets/summary_card.dart';
+import '../../../../core/widgets/mobile/mobile_summary_card.dart';
 import '../widgets/stock_account_grid.dart';
 import '../widgets/stock_portion_section.dart';
 import '../widgets/stock_return_rate_chart.dart';
@@ -73,7 +73,6 @@ class MobileStockScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 16),
             MobileMonthSelectorHeader(
               months: months,
               currentMonth: currentMonth,
@@ -86,7 +85,7 @@ class MobileStockScreen extends StatelessWidget {
                   children: [
                     InkWell(
                       onTap: onSummaryTap,
-                      child: SummaryCard(
+                      child: MobileSummaryCard(
                         title: '주식 자산',
                         mainAmountText: totalBalance.round().toWon(),
                         principalText: totalPrincipal.round().toWon(),

@@ -6,7 +6,7 @@ import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_edit_delete_button.dart';
 import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
-import '../../../../core/widgets/summary_card.dart';
+import '../../../../core/widgets/mobile/mobile_summary_card.dart';
 import '../../../../models/investment/investment.dart';
 
 class MobileInvestmentScreen extends StatelessWidget {
@@ -42,7 +42,7 @@ class MobileInvestmentScreen extends StatelessWidget {
         child: Column(
           children: [
             const SizedBox(height: 16),
-            SummaryCard(
+            MobileSummaryCard(
               title: '총 투자금액',
               mainAmountText: totalAmount.toWon(),
             ),

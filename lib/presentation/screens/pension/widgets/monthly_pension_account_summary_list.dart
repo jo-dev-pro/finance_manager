@@ -204,7 +204,7 @@ class MonthlyPensionAccountSummaryList extends ConsumerWidget {
                                 context,
                                 color: Colors.indigo.shade600,
                                 fontWeight: FontWeight.bold,
-                              ).copyWith(fontSize: 11),
+                              ),
                             ),
                           ],
                         ),

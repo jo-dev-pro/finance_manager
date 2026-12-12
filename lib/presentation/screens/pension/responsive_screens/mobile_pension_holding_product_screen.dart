@@ -258,7 +258,7 @@ class MobilePensionHoldingProductScreen extends StatelessWidget {
                                                                 .green.shade700
                                                             : Colors
                                                                 .grey.shade600,
-                                                      ).copyWith(fontSize: 10),
+                                                      ),
                                                     ),
                                                   ),
                                                 ],

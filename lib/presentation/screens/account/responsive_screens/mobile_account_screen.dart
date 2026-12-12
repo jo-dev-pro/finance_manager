@@ -158,7 +158,7 @@ class MobileAccountScreen extends ConsumerWidget {
                                             color: isForeign
                                                 ? Colors.orange.shade800
                                                 : Colors.indigo.shade800,
-                                          ).copyWith(fontSize: 11),
+                                          ),
                                           maxLines: 1,
                                           softWrap: false,
                                         ),

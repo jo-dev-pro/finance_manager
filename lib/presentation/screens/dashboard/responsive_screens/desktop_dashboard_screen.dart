@@ -6,10 +6,10 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
+import '../../../../core/widgets/desktop/desktop_summary_card.dart';
 import '../../../../core/widgets/jcomment.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/summary_card.dart';
 
 class DesktopDashboardScreen extends StatelessWidget {
   final List<String> months;
@@ -74,7 +74,7 @@ class DesktopDashboardScreen extends StatelessWidget {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    SummaryCard(
+                    DesktopSummaryCard(
                       title: '총 자산 평가액',
                       mainAmountText: totalValuation.toWon(),
                       principalText: totalInvested.toWon(),
@@ -299,7 +299,7 @@ class _DesktopAssetRatioChartCard extends StatelessWidget {
       context,
       color: Colors.white,
       fontWeight: FontWeight.bold,
-    ).copyWith(fontSize: 11);
+    );
 
     return Container(
       width: double.infinity,

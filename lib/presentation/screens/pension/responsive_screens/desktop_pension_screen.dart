@@ -5,9 +5,9 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
+import '../../../../core/widgets/desktop/desktop_summary_card.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/summary_card.dart';
 import '../widgets/pension_account_list.dart';
 import '../widgets/pension_portion_section.dart';
 import '../widgets/pension_return_rate_chart.dart';
@@ -108,7 +108,7 @@ class DesktopPensionScreen extends StatelessWidget {
                     InkWell(
                       onTap: onSummaryTap,
                       borderRadius: BorderRadius.circular(12),
-                      child: SummaryCard(
+                      child: DesktopSummaryCard(
                         title: '연금 자산',
                         mainAmountText: totalBalance.toWon(),
                         principalText: totalPrincipal.toWon(),

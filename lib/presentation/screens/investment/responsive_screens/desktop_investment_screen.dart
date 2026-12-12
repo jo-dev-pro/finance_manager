@@ -4,9 +4,9 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
 import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_summary_card.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/summary_card.dart';
 import '../../../../models/investment/investment.dart';
 
 class DesktopInvestmentScreen extends StatelessWidget {
@@ -54,7 +54,7 @@ class DesktopInvestmentScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 16),
-            SummaryCard(
+            DesktopSummaryCard(
               title: '총 투자금액',
               mainAmountText: totalAmount.toWon(),
             ),
