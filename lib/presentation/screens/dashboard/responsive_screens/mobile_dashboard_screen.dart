@@ -7,7 +7,7 @@ import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/jcomment.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../core/widgets/mobile/mobile_summary_card.dart';
@@ -45,7 +45,7 @@ class MobileDashboardScreen extends StatelessWidget {
         ((summary.pensionDiffFromLastMonth ?? 0) as num).toDouble();
 
     return Scaffold(
-      appBar: const MobileMainAppBar(titleText: '대시보드'),
+      appBar: const MobileAppBar(titleText: '대시보드'),
       body: MainConstrainedBox(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +72,7 @@ class MobileDashboardScreen extends StatelessWidget {
                       '※ 주식 합계에서 지니 계좌는 제외',
                       style: AppTextStyles.caption(
                         context,
-                        color: Colors.red.shade600,
+                        color: Colors.grey.shade600,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -201,10 +201,7 @@ class _MobileAssetCard extends StatelessWidget {
                 JText(
                   '전월 대비: ',
                   role: JTextRole.caption,
-                  style: AppTextStyles.caption(
-                    context,
-                    color: Colors.grey,
-                  ),
+                  style: AppTextStyles.caption(context, color: Colors.grey),
                 ),
                 Flexible(
                   child: JText(
@@ -366,17 +363,11 @@ class _MobileLegendItem extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           '$label ',
-          style: AppTextStyles.body(
-            context,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.body(context, fontWeight: FontWeight.w500),
         ),
         Text(
           percentageRatio.toPercent(fractionDigits: 1),
-          style: AppTextStyles.number(
-            context,
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTextStyles.number(context, fontWeight: FontWeight.bold),
         ),
       ],
     );

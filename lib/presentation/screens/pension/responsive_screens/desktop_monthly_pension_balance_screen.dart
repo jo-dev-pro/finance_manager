@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_account_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
 import '../../../../core/widgets/jtext.dart';
@@ -52,7 +52,7 @@ class DesktopMonthlyPensionBalanceScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '월말연금',
         actions: [
           ElevatedButton.icon(
@@ -82,8 +82,10 @@ class DesktopMonthlyPensionBalanceScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.indigo.shade50.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(14),
@@ -171,9 +173,10 @@ class DesktopMonthlyPensionBalanceScreen extends StatelessWidget {
                     final balanceItem = filteredItems[index];
 
                     final matchedAcc = accountMap[balanceItem.accountId];
-                    final nameObj = matchedAcc != null
-                        ? accountNameMap[matchedAcc.accountNameId]
-                        : null;
+                    final nameObj =
+                        matchedAcc != null
+                            ? accountNameMap[matchedAcc.accountNameId]
+                            : null;
                     final accountName = nameObj?.accountName ?? '연금계좌';
 
                     final String displayName =
@@ -202,21 +205,23 @@ class DesktopMonthlyPensionBalanceScreen extends StatelessWidget {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: logoUrl != null && logoUrl.isNotEmpty
-                                    ? Image.network(
-                                        logoUrl,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => Icon(
+                                child:
+                                    logoUrl != null && logoUrl.isNotEmpty
+                                        ? Image.network(
+                                          logoUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (_, __, ___) => Icon(
+                                                Icons.account_balance,
+                                                size: 18,
+                                                color: Colors.indigo.shade600,
+                                              ),
+                                        )
+                                        : Icon(
                                           Icons.account_balance,
                                           size: 18,
                                           color: Colors.indigo.shade600,
                                         ),
-                                      )
-                                    : Icon(
-                                        Icons.account_balance,
-                                        size: 18,
-                                        color: Colors.indigo.shade600,
-                                      ),
                               ),
                             ),
                             const SizedBox(width: 14),
@@ -258,8 +263,8 @@ class DesktopMonthlyPensionBalanceScreen extends StatelessWidget {
                             const SizedBox(width: 16),
                             DesktopEditDeleteButtons(
                               onEdit: () => onEdit(balanceItem),
-                              onDelete: () =>
-                                  onDelete(balanceItem, displayName),
+                              onDelete:
+                                  () => onDelete(balanceItem, displayName),
                             ),
                           ],
                         ),

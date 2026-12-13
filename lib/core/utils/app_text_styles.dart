@@ -119,13 +119,13 @@ abstract final class AppTextStyles {
   static TextStyle number(
     BuildContext context, {
     Color? color,
-    bool emphasized = false,
+    bool emphasized = false,  // 강조(더 크게)
     FontWeight? fontWeight,
     bool treatWindowsAsDesktop = false,
   }) {
     final double mobileSize = emphasized ? 18 : 14;
     final double tabletSize = emphasized ? 20 : 15;
-    final double desktopSize = emphasized ? 22 : 16;
+    final double desktopSize = emphasized ? 22 : 16; 
 
     return TextStyle(
       fontSize: _pickSize(

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_account_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_evaluation_summary_card.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_return_rate_chart_dialog.dart';
@@ -81,19 +81,16 @@ class DesktopMonthlyPensionSummaryScreen extends StatelessWidget {
               width: 16,
               height: 16,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Icon(
-                Icons.account_balance,
-                size: 14,
-                color: Colors.indigo.shade600,
-              ),
+              errorBuilder:
+                  (_, __, ___) => Icon(
+                    Icons.account_balance,
+                    size: 14,
+                    color: Colors.indigo.shade600,
+                  ),
             ),
           )
         else
-          Icon(
-            Icons.account_balance,
-            size: 14,
-            color: Colors.indigo.shade600,
-          ),
+          Icon(Icons.account_balance, size: 14, color: Colors.indigo.shade600),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
@@ -114,7 +111,7 @@ class DesktopMonthlyPensionSummaryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const DesktopMainAppBar(titleText: '연금 월말평가'),
+      appBar: const DesktopAppBar(titleText: '연금 월말평가'),
       body: MainConstrainedBox(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 20),
@@ -123,8 +120,10 @@ class DesktopMonthlyPensionSummaryScreen extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.indigo.shade50.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(14),
@@ -238,80 +237,91 @@ class DesktopMonthlyPensionSummaryScreen extends StatelessWidget {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: filteredPensionItems.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
+                            separatorBuilder:
+                                (_, __) => const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final balanceItem = filteredPensionItems[index];
                               final matchedAcc =
                                   accountMap[balanceItem.accountId];
-                              final nameObj = matchedAcc != null
-                                  ? accountNameMap[matchedAcc.accountNameId]
-                                  : null;
+                              final nameObj =
+                                  matchedAcc != null
+                                      ? accountNameMap[matchedAcc.accountNameId]
+                                      : null;
                               final accountName =
                                   nameObj?.accountName ?? '연금계좌';
                               final String displayName =
                                   productMap[balanceItem.productId] ??
-                                      '알 수 없는 상품';
-                              final lastBalanceItem =
-                                  lastItems.firstWhereOrNull(
-                                (item) =>
-                                    item.accountId == balanceItem.accountId &&
-                                    item.productId == balanceItem.productId,
-                              );
+                                  '알 수 없는 상품';
+                              final lastBalanceItem = lastItems
+                                  .firstWhereOrNull(
+                                    (item) =>
+                                        item.accountId ==
+                                            balanceItem.accountId &&
+                                        item.productId == balanceItem.productId,
+                                  );
                               final lastBalance =
                                   lastBalanceItem?.balance ?? 0.0;
                               final diffFromLastMonth =
                                   balanceItem.balance - lastBalance;
                               final double returnRate = balanceItem.returnRate;
-                              final double monthlySale = balanceItem.monthlySale;
+                              final double monthlySale =
+                                  balanceItem.monthlySale;
                               final double totalSale = balanceItem.totalSale;
 
                               return Container(
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  border:
-                                      Border.all(color: Colors.indigo.shade100),
+                                  border: Border.all(
+                                    color: Colors.indigo.shade100,
+                                  ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
                                 child: InkWell(
-                                  onTap: () => DesktopMonthlyReturnRateChartDialog.show(
-                                    context,
-                                    titleText: '$displayName 월별 수익률 (%)',
-                                    accountName: accountName,
-                                    logoUrl: matchedAcc?.logoUrl,
-                                    rateCalculator: (dialogRef, ym) {
-                                      final allBalances = dialogRef
-                                              .watch(
-                                                allMonthlyPensionBalancesProvider,
-                                              )
-                                              .value ??
-                                          [];
-                                      final matchedItems = allBalances.where(
-                                        (b) =>
-                                            b.balanceItem.yearMonth == ym &&
-                                            b.balanceItem.accountId ==
-                                                balanceItem.accountId &&
-                                            b.balanceItem.productId ==
-                                                balanceItem.productId,
-                                      );
-                                      final totalBal = matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, item) =>
-                                            sum + item.balanceItem.balance,
-                                      );
-                                      final totalPrin =
-                                          matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, item) =>
-                                            sum + item.balanceItem.principal,
-                                      );
-                                      if (totalPrin <= 0) return 0.0;
-                                      return ((totalBal - totalPrin) /
-                                              totalPrin) *
-                                          100;
-                                    },
-                                  ),
+                                  onTap:
+                                      () => DesktopMonthlyReturnRateChartDialog.show(
+                                        context,
+                                        titleText: '$displayName 월별 수익률 (%)',
+                                        accountName: accountName,
+                                        logoUrl: matchedAcc?.logoUrl,
+                                        rateCalculator: (dialogRef, ym) {
+                                          final allBalances =
+                                              dialogRef
+                                                  .watch(
+                                                    allMonthlyPensionBalancesProvider,
+                                                  )
+                                                  .value ??
+                                              [];
+                                          final matchedItems = allBalances
+                                              .where(
+                                                (b) =>
+                                                    b.balanceItem.yearMonth ==
+                                                        ym &&
+                                                    b.balanceItem.accountId ==
+                                                        balanceItem.accountId &&
+                                                    b.balanceItem.productId ==
+                                                        balanceItem.productId,
+                                              );
+                                          final totalBal = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, item) =>
+                                                    sum +
+                                                    item.balanceItem.balance,
+                                              );
+                                          final totalPrin = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, item) =>
+                                                    sum +
+                                                    item.balanceItem.principal,
+                                              );
+                                          if (totalPrin <= 0) return 0.0;
+                                          return ((totalBal - totalPrin) /
+                                                  totalPrin) *
+                                              100;
+                                        },
+                                      ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Column(
@@ -327,10 +337,14 @@ class DesktopMonthlyPensionSummaryScreen extends StatelessWidget {
                                                 displayName,
                                                 style:
                                                     AppTextStyles.titleMedium(
-                                                  context,
-                                                  color: Colors.indigo.shade900,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                                      context,
+                                                      color:
+                                                          Colors
+                                                              .indigo
+                                                              .shade900,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -416,8 +430,9 @@ class DesktopMonthlyPensionSummaryScreen extends StatelessWidget {
                                           decoration: BoxDecoration(
                                             color: Colors.indigo.shade50
                                                 .withValues(alpha: 0.45),
-                                            borderRadius:
-                                                BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                             border: Border.all(
                                               color: Colors.indigo.shade100,
                                             ),
@@ -498,7 +513,8 @@ class DesktopMonthlyPensionSummaryScreen extends StatelessWidget {
                                                   diffFromLastMonth
                                                       .toSignedWon(),
                                                   role: JTextRole.number,
-                                                  signedValue: diffFromLastMonth,
+                                                  signedValue:
+                                                      diffFromLastMonth,
                                                   style: AppTextStyles.number(
                                                     context,
                                                     fontWeight: FontWeight.bold,

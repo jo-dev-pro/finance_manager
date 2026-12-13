@@ -6,7 +6,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_app_dialog.dart';
 import '../../../../core/widgets/mobile/mobile_edit_delete_button.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../models/account/account.dart';
 import '../../../../models/account/account_name.dart';
 import '../../../../providers/account/account_provider.dart';
@@ -48,7 +48,7 @@ class MobileAccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: MobileMainAppBar(
+      appBar: MobileAppBar(
         titleText: '계좌 관리',
         actions: [
           IconButton(
@@ -64,132 +64,140 @@ class MobileAccountScreen extends ConsumerWidget {
           children: [
             const SizedBox(height: 16),
             Expanded(
-              child: accounts.isEmpty
-                  ? Center(
-                      child: Text(
-                        '등록된 계좌 내역이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.body(
-                          context,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      itemCount: accounts.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final account = accounts[index];
-                        final accountNameObj =
-                            accountNameMap[account.accountNameId];
-                        final accountName =
-                            accountNameObj?.accountName ?? '지정 안됨';
-                        final status = account.status;
-                        final logoUrl = account.logoUrl;
-
-                        final isForeign = account.isForeignCurrency;
-                        final currencyLabel = isForeign ? 'USD' : 'KRW';
-
-                        return Card(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+              child:
+                  accounts.isEmpty
+                      ? Center(
+                        child: Text(
+                          '등록된 계좌 내역이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey,
                           ),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
+                        ),
+                      )
+                      : ListView.separated(
+                        itemCount: accounts.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final account = accounts[index];
+                          final accountNameObj =
+                              accountNameMap[account.accountNameId];
+                          final accountName =
+                              accountNameObj?.accountName ?? '지정 안됨';
+                          final status = account.status;
+                          final logoUrl = account.logoUrl;
+
+                          final isForeign = account.isForeignCurrency;
+                          final currencyLabel = isForeign ? 'USD' : 'KRW';
+
+                          return Card(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            leading: SizedBox(
-                              height: 30,
-                              width: 30,
-                              child: CircleAvatar(
-                                backgroundColor: Colors.indigo.shade50,
-                                backgroundImage:
-                                    (logoUrl != null && logoUrl.isNotEmpty)
-                                        ? NetworkImage(logoUrl)
-                                        : null,
-                                child: (logoUrl == null || logoUrl.isEmpty)
-                                    ? Icon(
-                                        Icons.account_balance,
-                                        color: Colors.indigo.shade600,
-                                        size: 15,
-                                      )
-                                    : null,
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
                               ),
-                            ),
-                            title: Text(
-                              accountName,
-                              style: AppTextStyles.titleMedium(
-                                context,
-                                fontWeight: FontWeight.bold,
+                              leading: SizedBox(
+                                height: 30,
+                                width: 30,
+                                child: CircleAvatar(
+                                  backgroundColor: Colors.indigo.shade50,
+                                  backgroundImage:
+                                      (logoUrl != null && logoUrl.isNotEmpty)
+                                          ? NetworkImage(logoUrl)
+                                          : null,
+                                  child:
+                                      (logoUrl == null || logoUrl.isEmpty)
+                                          ? Icon(
+                                            Icons.account_balance,
+                                            color: Colors.indigo.shade600,
+                                            size: 15,
+                                          )
+                                          : null,
+                                ),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 6),
-                              child: Row(
-                                children: [
-                                  Flexible(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerRight,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: isForeign
-                                              ? Colors.orange.shade50
-                                              : Colors.indigo.shade50,
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(
-                                            color: isForeign
-                                                ? Colors.orange.shade200
-                                                : Colors.indigo.shade200,
+                              title: Text(
+                                accountName,
+                                style: AppTextStyles.titleMedium(
+                                  context,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Row(
+                                  children: [
+                                    Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerRight,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 3,
                                           ),
-                                        ),
-                                        child: Text(
-                                          currencyLabel,
-                                          style: AppTextStyles.caption(
-                                            context,
-                                            fontWeight: FontWeight.bold,
-                                            color: isForeign
-                                                ? Colors.orange.shade800
-                                                : Colors.indigo.shade800,
+                                          decoration: BoxDecoration(
+                                            color:
+                                                isForeign
+                                                    ? Colors.orange.shade50
+                                                    : Colors.indigo.shade50,
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                            border: Border.all(
+                                              color:
+                                                  isForeign
+                                                      ? Colors.orange.shade200
+                                                      : Colors.indigo.shade200,
+                                            ),
                                           ),
-                                          maxLines: 1,
-                                          softWrap: false,
+                                          child: Text(
+                                            currencyLabel,
+                                            style: AppTextStyles.caption(
+                                              context,
+                                              fontWeight: FontWeight.bold,
+                                              color:
+                                                  isForeign
+                                                      ? Colors.orange.shade800
+                                                      : Colors.indigo.shade800,
+                                            ),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    '상태: $status',
-                                    style: AppTextStyles.caption(
-                                      context,
-                                      color: status == '활동'
-                                          ? Colors.green.shade700
-                                          : Colors.red.shade400,
-                                      fontWeight: FontWeight.w500,
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '상태: $status',
+                                      style: AppTextStyles.caption(
+                                        context,
+                                        color:
+                                            status == '활동'
+                                                ? Colors.green.shade700
+                                                : Colors.red.shade400,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      maxLines: 1,
+                                      softWrap: false,
                                     ),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                  ),
-                                ],
+                                  ],
+                                ),
+                              ),
+                              trailing: MobileEditDeleteButtons(
+                                onEdit: () => onEdit(account),
+                                onDelete:
+                                    () => _confirmDelete(context, ref, account),
                               ),
                             ),
-                            trailing: MobileEditDeleteButtons(
-                              onEdit: () => onEdit(account),
-                              onDelete: () =>
-                                  _confirmDelete(context, ref, account),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      ),
             ),
           ],
         ),

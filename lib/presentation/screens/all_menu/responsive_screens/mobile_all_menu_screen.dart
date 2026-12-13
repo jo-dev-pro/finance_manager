@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_router_path.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 
 class MobileAllMenuScreen extends StatelessWidget {
   final bool isSyncingStockBalances;
@@ -23,7 +23,7 @@ class MobileAllMenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const MobileMainAppBar(titleText: '전체 메뉴'),
+      appBar: const MobileAppBar(titleText: '전체 메뉴'),
       body: MainConstrainedBox(
         child: SingleChildScrollView(
           child: Column(
@@ -113,7 +113,8 @@ class MobileAllMenuScreen extends StatelessWidget {
                     iconColor: Colors.green.shade700,
                     title: '연금 계좌별 보유상품 관리',
                     subtitle: '연금 계좌에 보유 중인 상품 설정',
-                    onTap: () => context.push(AppRoutePath.pensionAccountProduct),
+                    onTap:
+                        () => context.push(AppRoutePath.pensionAccountProduct),
                   ),
                   _MobileMenuItemData(
                     icon: Icons.history,
@@ -145,9 +146,7 @@ class MobileAllMenuScreen extends StatelessWidget {
                     iconColor: Colors.blue.shade700,
                     title: '월말주식 현재가',
                     subtitle:
-                        isSyncingStockBalances
-                            ? '동기화 진행 중...'
-                            : '월말주식 현재가 프린트',
+                        isSyncingStockBalances ? '동기화 진행 중...' : '월말주식 현재가 프린트',
                     onTap:
                         isSyncingStockBalances
                             ? () {}
@@ -256,17 +255,11 @@ class _MobileMenuTile extends StatelessWidget {
       ),
       title: Text(
         item.title,
-        style: AppTextStyles.titleMedium(
-          context,
-          fontWeight: FontWeight.w600,
-        ),
+        style: AppTextStyles.titleMedium(context, fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
         item.subtitle,
-        style: AppTextStyles.caption(
-          context,
-          color: Colors.grey.shade600,
-        ),
+        style: AppTextStyles.caption(context, color: Colors.grey.shade600),
       ),
       trailing: Icon(Icons.chevron_right, color: Colors.grey.shade400),
       onTap: item.onTap,

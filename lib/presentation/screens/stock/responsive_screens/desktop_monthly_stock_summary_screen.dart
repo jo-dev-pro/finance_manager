@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_account_seletor_header.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_evaluation_summary_card.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_return_rate_chart_dialog.dart';
@@ -85,19 +85,16 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
               width: 18,
               height: 18,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Icon(
-                Icons.account_balance,
-                size: 15,
-                color: Colors.indigo.shade600,
-              ),
+              errorBuilder:
+                  (_, __, ___) => Icon(
+                    Icons.account_balance,
+                    size: 15,
+                    color: Colors.indigo.shade600,
+                  ),
             ),
           )
         else
-          Icon(
-            Icons.account_balance,
-            size: 15,
-            color: Colors.indigo.shade600,
-          ),
+          Icon(Icons.account_balance, size: 15, color: Colors.indigo.shade600),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
@@ -118,7 +115,7 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const DesktopMainAppBar(titleText: '주식 월말평가'),
+      appBar: const DesktopAppBar(titleText: '주식 월말평가'),
       body: MainConstrainedBox(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 20),
@@ -127,8 +124,10 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.indigo.shade50.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(14),
@@ -190,7 +189,7 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                 '※ 지니 계좌는 제외',
                 style: AppTextStyles.caption(
                   context,
-                  color: Colors.red.shade600,
+                  color: Colors.grey.shade600,
                 ),
               ),
               const SizedBox(height: 16),
@@ -253,14 +252,15 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: filteredStockItems.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
+                            separatorBuilder:
+                                (_, __) => const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final item = filteredStockItems[index];
                               final matchedAcc = accountMap[item.accountId];
-                              final nameObj = matchedAcc != null
-                                  ? accountNameMap[matchedAcc.accountNameId]
-                                  : null;
+                              final nameObj =
+                                  matchedAcc != null
+                                      ? accountNameMap[matchedAcc.accountNameId]
+                                      : null;
                               final accountName =
                                   nameObj?.accountName ?? '주식계좌';
                               final isForeign =
@@ -270,9 +270,10 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                               final stockNameOnly =
                                   stock?.itemName ?? '알 수 없는 종목';
                               final stockCode = stock?.stockCode ?? '';
-                              final displayName = stockCode.isNotEmpty
-                                  ? '$stockNameOnly ($stockCode)'
-                                  : stockNameOnly;
+                              final displayName =
+                                  stockCode.isNotEmpty
+                                      ? '$stockNameOnly ($stockCode)'
+                                      : stockNameOnly;
 
                               final itemBalance =
                                   item.quantity * item.currentPrice;
@@ -282,75 +283,91 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                                     prev.accountId == item.accountId &&
                                     prev.stockItemId == item.stockItemId,
                               );
-                              final lastBalance = lastItem != null
-                                  ? lastItem.quantity * lastItem.currentPrice
-                                  : 0.0;
+                              final lastBalance =
+                                  lastItem != null
+                                      ? lastItem.quantity *
+                                          lastItem.currentPrice
+                                      : 0.0;
                               final diffFromLastMonth =
                                   itemBalance - lastBalance;
-                              final itemProfit = (itemBalance +
+                              final itemProfit =
+                                  (itemBalance +
                                       item.totalPayout +
                                       item.totalWithdrawal) -
                                   item.principal;
-                              final itemReturnRate = item.principal > 0
-                                  ? (itemProfit / item.principal) * 100
-                                  : 0.0;
+                              final itemReturnRate =
+                                  item.principal > 0
+                                      ? (itemProfit / item.principal) * 100
+                                      : 0.0;
 
                               return Container(
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  border:
-                                      Border.all(color: Colors.indigo.shade100),
+                                  border: Border.all(
+                                    color: Colors.indigo.shade100,
+                                  ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
                                 child: InkWell(
-                                  onTap: () =>
-                                      DesktopMonthlyReturnRateChartDialog.show(
-                                    context,
-                                    titleText: '$displayName 월별 수익률 (%)',
-                                    accountName: accountName,
-                                    logoUrl: matchedAcc?.logoUrl,
-                                    rateCalculator: (dialogRef, ym) {
-                                      final monthItems = dialogRef
-                                              .watch(
-                                                monthlyStockBalanceProvider(ym),
-                                              )
-                                              .value ??
-                                          [];
-                                      final matchedItems = monthItems.where(
-                                        (prev) =>
-                                            prev.accountId == item.accountId &&
-                                            prev.stockItemId == item.stockItemId,
-                                      );
-                                      final totalBal = matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, prev) =>
-                                            sum +
-                                            (prev.quantity * prev.currentPrice),
-                                      );
-                                      final totalPayout =
-                                          matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, prev) => sum + prev.totalPayout,
-                                      );
-                                      final totalWithdrawal =
-                                          matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, prev) =>
-                                            sum + prev.totalWithdrawal,
-                                      );
-                                      final totalPrin = matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, prev) => sum + prev.principal,
-                                      );
-                                      if (totalPrin <= 0) return 0.0;
-                                      final profit = (totalBal +
-                                              totalPayout +
-                                              totalWithdrawal) -
-                                          totalPrin;
-                                      return (profit / totalPrin) * 100;
-                                    },
-                                  ),
+                                  onTap:
+                                      () => DesktopMonthlyReturnRateChartDialog.show(
+                                        context,
+                                        titleText: '$displayName 월별 수익률 (%)',
+                                        accountName: accountName,
+                                        logoUrl: matchedAcc?.logoUrl,
+                                        rateCalculator: (dialogRef, ym) {
+                                          final monthItems =
+                                              dialogRef
+                                                  .watch(
+                                                    monthlyStockBalanceProvider(
+                                                      ym,
+                                                    ),
+                                                  )
+                                                  .value ??
+                                              [];
+                                          final matchedItems = monthItems.where(
+                                            (prev) =>
+                                                prev.accountId ==
+                                                    item.accountId &&
+                                                prev.stockItemId ==
+                                                    item.stockItemId,
+                                          );
+                                          final totalBal = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, prev) =>
+                                                    sum +
+                                                    (prev.quantity *
+                                                        prev.currentPrice),
+                                              );
+                                          final totalPayout = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, prev) =>
+                                                    sum + prev.totalPayout,
+                                              );
+                                          final totalWithdrawal = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, prev) =>
+                                                    sum + prev.totalWithdrawal,
+                                              );
+                                          final totalPrin = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, prev) =>
+                                                    sum + prev.principal,
+                                              );
+                                          if (totalPrin <= 0) return 0.0;
+                                          final profit =
+                                              (totalBal +
+                                                  totalPayout +
+                                                  totalWithdrawal) -
+                                              totalPrin;
+                                          return (profit / totalPrin) * 100;
+                                        },
+                                      ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Column(
@@ -366,10 +383,14 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                                                 displayName,
                                                 style:
                                                     AppTextStyles.titleMedium(
-                                                  context,
-                                                  color: Colors.indigo.shade900,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                                      context,
+                                                      color:
+                                                          Colors
+                                                              .indigo
+                                                              .shade900,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -493,8 +514,9 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                                           decoration: BoxDecoration(
                                             color: Colors.indigo.shade50
                                                 .withValues(alpha: 0.45),
-                                            borderRadius:
-                                                BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                             border: Border.all(
                                               color: Colors.indigo.shade100,
                                             ),
@@ -531,8 +553,9 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                                           decoration: BoxDecoration(
                                             color: Colors.indigo.shade50
                                                 .withValues(alpha: 0.45),
-                                            borderRadius:
-                                                BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                             border: Border.all(
                                               color: Colors.indigo.shade100,
                                             ),
@@ -579,8 +602,8 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                                             JText(
                                               diffFromLastMonth
                                                   .toSignedCurrency(
-                                                isForeign: isForeign,
-                                              ),
+                                                    isForeign: isForeign,
+                                                  ),
                                               role: JTextRole.number,
                                               signedValue: diffFromLastMonth,
                                               style: AppTextStyles.number(

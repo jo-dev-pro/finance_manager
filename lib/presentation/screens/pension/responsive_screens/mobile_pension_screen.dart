@@ -4,7 +4,7 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../core/widgets/mobile/mobile_summary_card.dart';
@@ -47,7 +47,7 @@ class MobilePensionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: MobileMainAppBar(
+      appBar: MobileAppBar(
         titleText: '연금 자산 현황',
         actions: [
           IconButton(

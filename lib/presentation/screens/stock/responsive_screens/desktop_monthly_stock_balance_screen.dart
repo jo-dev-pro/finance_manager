@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_account_seletor_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
 import '../../../../core/widgets/jtext.dart';
@@ -61,7 +61,7 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '월말주식',
         actions: [
           ElevatedButton.icon(
@@ -69,10 +69,7 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
             icon: const Icon(Icons.playlist_add),
             label: Text(
               '월말입력',
-              style: AppTextStyles.body(
-                context,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.body(context, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -85,8 +82,10 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.indigo.shade50.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(14),
@@ -242,14 +241,15 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: filteredItems.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
+                            separatorBuilder:
+                                (_, __) => const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final item = filteredItems[index];
                               final matchedAcc = accountMap[item.accountId];
-                              final nameObj = matchedAcc != null
-                                  ? accountNameMap[matchedAcc.accountNameId]
-                                  : null;
+                              final nameObj =
+                                  matchedAcc != null
+                                      ? accountNameMap[matchedAcc.accountNameId]
+                                      : null;
                               final accountName =
                                   nameObj?.accountName ?? '주식계좌';
 
@@ -260,9 +260,10 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
                               final stockNameOnly =
                                   stock?.itemName ?? '알 수 없는 종목';
                               final stockCode = stock?.stockCode ?? '';
-                              final displayName = stockCode.isNotEmpty
-                                  ? '$stockNameOnly ($stockCode)'
-                                  : stockNameOnly;
+                              final displayName =
+                                  stockCode.isNotEmpty
+                                      ? '$stockNameOnly ($stockCode)'
+                                      : stockNameOnly;
                               final logoUrl = matchedAcc?.logoUrl;
 
                               final itemBalance =
@@ -272,8 +273,9 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  border:
-                                      Border.all(color: Colors.indigo.shade100),
+                                  border: Border.all(
+                                    color: Colors.indigo.shade100,
+                                  ),
                                 ),
                                 padding: const EdgeInsets.all(16),
                                 child: Row(
@@ -285,8 +287,7 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
                                         children: [
                                           Text(
                                             displayName,
-                                            style:
-                                                AppTextStyles.titleMedium(
+                                            style: AppTextStyles.titleMedium(
                                               context,
                                               color: Colors.indigo.shade900,
                                               fontWeight: FontWeight.bold,
@@ -302,23 +303,26 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
                                                   height: 20,
                                                   decoration:
                                                       const BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                  ),
+                                                        shape: BoxShape.circle,
+                                                      ),
                                                   child: ClipOval(
                                                     child: Image.network(
                                                       logoUrl,
                                                       fit: BoxFit.cover,
-                                                      errorBuilder: (
-                                                        context,
-                                                        error,
-                                                        stackTrace,
-                                                      ) =>
-                                                          Icon(
-                                                        Icons.account_balance,
-                                                        size: 15,
-                                                        color: Colors
-                                                            .indigo.shade600,
-                                                      ),
+                                                      errorBuilder:
+                                                          (
+                                                            context,
+                                                            error,
+                                                            stackTrace,
+                                                          ) => Icon(
+                                                            Icons
+                                                                .account_balance,
+                                                            size: 15,
+                                                            color:
+                                                                Colors
+                                                                    .indigo
+                                                                    .shade600,
+                                                          ),
                                                     ),
                                                   ),
                                                 ),
@@ -329,7 +333,8 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
                                                   accountName,
                                                   style: AppTextStyles.caption(
                                                     context,
-                                                    color: Colors.indigo.shade800,
+                                                    color:
+                                                        Colors.indigo.shade800,
                                                     fontWeight: FontWeight.w500,
                                                   ),
                                                   maxLines: 1,
@@ -372,8 +377,8 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
                                         const SizedBox(height: 8),
                                         DesktopEditDeleteButtons(
                                           onEdit: () => onEdit(item),
-                                          onDelete: () =>
-                                              onDelete(item, displayName),
+                                          onDelete:
+                                              () => onDelete(item, displayName),
                                         ),
                                       ],
                                     ),

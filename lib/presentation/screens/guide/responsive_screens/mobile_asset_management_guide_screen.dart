@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 
 class MobileAssetManagementGuideScreen extends StatelessWidget {
   const MobileAssetManagementGuideScreen({super.key});
@@ -20,7 +20,7 @@ class MobileAssetManagementGuideScreen extends StatelessWidget {
     return DefaultTabController(
       length: 4,
       child: Scaffold(
-        appBar: MobileMainAppBar(
+        appBar: MobileAppBar(
           titleText: '자산 관리 앱 사용 가이드',
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(52),
@@ -382,10 +382,7 @@ class _MobileRuleItem extends StatelessWidget {
         children: [
           Text(
             domain,
-            style: AppTextStyles.body(
-              context,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.body(context, fontWeight: FontWeight.bold),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -422,18 +419,12 @@ class _MobileRuleItem extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             '• 컬렉션: $collection',
-            style: AppTextStyles.caption(
-              context,
-              color: Colors.grey.shade700,
-            ),
+            style: AppTextStyles.caption(context, color: Colors.grey.shade700),
           ),
           const SizedBox(height: 2),
           Text(
             '• 설명: $desc',
-            style: AppTextStyles.caption(
-              context,
-              color: Colors.grey.shade600,
-            ),
+            style: AppTextStyles.caption(context, color: Colors.grey.shade600),
           ),
         ],
       ),

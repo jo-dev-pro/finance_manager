@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_router_path.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 
 class DesktopAllMenuScreen extends StatelessWidget {
@@ -104,10 +104,7 @@ class DesktopAllMenuScreen extends StatelessWidget {
       _DesktopMenuItemData(
         icon: Icons.print_outlined,
         title: '월말주식 현재가',
-        subtitle:
-            isSyncingStockBalances
-                ? '동기화 진행 중...'
-                : '월말주식 현재가 프린트',
+        subtitle: isSyncingStockBalances ? '동기화 진행 중...' : '월말주식 현재가 프린트',
         onTap: isSyncingStockBalances ? () {} : onPrintMonthlyClosePrices,
       ),
       _DesktopMenuItemData(
@@ -119,7 +116,7 @@ class DesktopAllMenuScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: const DesktopMainAppBar(titleText: '전체 메뉴'),
+      appBar: const DesktopAppBar(titleText: '전체 메뉴'),
       body: MainConstrainedBox(
         child: SingleChildScrollView(
           child: Column(
@@ -289,11 +286,7 @@ class _DesktopMenuTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Colors.indigo.shade100),
               ),
-              child: Icon(
-                item.icon,
-                color: Colors.indigo.shade700,
-                size: 19,
-              ),
+              child: Icon(item.icon, color: Colors.indigo.shade700, size: 19),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -319,11 +312,7 @@ class _DesktopMenuTile extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right,
-              color: Colors.indigo.shade300,
-              size: 20,
-            ),
+            Icon(Icons.chevron_right, color: Colors.indigo.shade300, size: 20),
           ],
         ),
       ),

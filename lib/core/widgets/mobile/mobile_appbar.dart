@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../utils/app_text_styles.dart';
 import '../../utils/responsive_extension.dart';
 
-class MobileMainAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const MobileMainAppBar({
+class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const MobileAppBar({
     super.key,
     required this.titleText,
     this.actions,
@@ -55,7 +55,7 @@ class MobileMainAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Expanded(
                   child: Text(
                     titleText,
-                    style: AppTextStyles.titleMedium(
+                    style: AppTextStyles.titleLarge(
                       context,
                       fontWeight: FontWeight.bold,
                     ),

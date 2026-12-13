@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/desktop/desktop_account_card.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
 import '../../../../core/widgets/desktop/desktop_summary_card.dart';
@@ -28,9 +28,10 @@ class DesktopBankScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = rawItems.where((item) {
-      return item.account.accountType.toUpperCase() == '은행';
-    }).toList();
+    final items =
+        rawItems.where((item) {
+          return item.account.accountType.toUpperCase() == '은행';
+        }).toList();
 
     final double totalCurrentBalance = items.fold(
       0,
@@ -42,7 +43,7 @@ class DesktopBankScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '은행 자산 현황',
         actions: [
           ElevatedButton.icon(

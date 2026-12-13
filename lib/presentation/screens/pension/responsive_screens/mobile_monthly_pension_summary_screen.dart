@@ -5,7 +5,7 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_account_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_monthly_evaluation_summary_card.dart';
 import '../../../../core/widgets/mobile/mobile_monthly_return_rate_chart_dialog.dart';
@@ -81,11 +81,12 @@ class MobileMonthlyPensionSummaryScreen extends StatelessWidget {
               width: 16,
               height: 16,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Icon(
-                Icons.account_balance,
-                size: 14,
-                color: Colors.grey.shade600,
-              ),
+              errorBuilder:
+                  (_, __, ___) => Icon(
+                    Icons.account_balance,
+                    size: 14,
+                    color: Colors.grey.shade600,
+                  ),
             ),
           )
         else
@@ -110,7 +111,7 @@ class MobileMonthlyPensionSummaryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const MobileMainAppBar(titleText: '연금 월말평가'),
+      appBar: const MobileAppBar(titleText: '연금 월말평가'),
       body: MainConstrainedBox(
         child: SingleChildScrollView(
           child: Column(
@@ -164,10 +165,7 @@ class MobileMonthlyPensionSummaryScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       '$currentMonth에 등록된 연금 월말 데이터가 없습니다.',
-                      style: AppTextStyles.body(
-                        context,
-                        color: Colors.grey,
-                      ),
+                      style: AppTextStyles.body(context, color: Colors.grey),
                     ),
                   ),
                 )
@@ -179,9 +177,10 @@ class MobileMonthlyPensionSummaryScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final balanceItem = filteredPensionItems[index];
                     final matchedAcc = accountMap[balanceItem.accountId];
-                    final nameObj = matchedAcc != null
-                        ? accountNameMap[matchedAcc.accountNameId]
-                        : null;
+                    final nameObj =
+                        matchedAcc != null
+                            ? accountNameMap[matchedAcc.accountNameId]
+                            : null;
                     final accountName = nameObj?.accountName ?? '연금계좌';
                     final String displayName =
                         productMap[balanceItem.productId] ?? '알 수 없는 상품';
@@ -203,36 +202,42 @@ class MobileMonthlyPensionSummaryScreen extends StatelessWidget {
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: () => MobileMonthlyReturnRateChartDialog.show(
-                          context,
-                          titleText: '$displayName 월별 수익률 (%)',
-                          accountName: accountName,
-                          logoUrl: matchedAcc?.logoUrl,
-                          rateCalculator: (dialogRef, ym) {
-                            final allBalances = dialogRef
-                                    .watch(allMonthlyPensionBalancesProvider)
-                                    .value ??
-                                [];
-                            final matchedItems = allBalances.where(
-                              (b) =>
-                                  b.balanceItem.yearMonth == ym &&
-                                  b.balanceItem.accountId ==
-                                      balanceItem.accountId &&
-                                  b.balanceItem.productId ==
-                                      balanceItem.productId,
-                            );
-                            final totalBal = matchedItems.fold<double>(
-                              0.0,
-                              (sum, item) => sum + item.balanceItem.balance,
-                            );
-                            final totalPrin = matchedItems.fold<double>(
-                              0.0,
-                              (sum, item) => sum + item.balanceItem.principal,
-                            );
-                            if (totalPrin <= 0) return 0.0;
-                            return ((totalBal - totalPrin) / totalPrin) * 100;
-                          },
-                        ),
+                        onTap:
+                            () => MobileMonthlyReturnRateChartDialog.show(
+                              context,
+                              titleText: '$displayName 월별 수익률 (%)',
+                              accountName: accountName,
+                              logoUrl: matchedAcc?.logoUrl,
+                              rateCalculator: (dialogRef, ym) {
+                                final allBalances =
+                                    dialogRef
+                                        .watch(
+                                          allMonthlyPensionBalancesProvider,
+                                        )
+                                        .value ??
+                                    [];
+                                final matchedItems = allBalances.where(
+                                  (b) =>
+                                      b.balanceItem.yearMonth == ym &&
+                                      b.balanceItem.accountId ==
+                                          balanceItem.accountId &&
+                                      b.balanceItem.productId ==
+                                          balanceItem.productId,
+                                );
+                                final totalBal = matchedItems.fold<double>(
+                                  0.0,
+                                  (sum, item) => sum + item.balanceItem.balance,
+                                );
+                                final totalPrin = matchedItems.fold<double>(
+                                  0.0,
+                                  (sum, item) =>
+                                      sum + item.balanceItem.principal,
+                                );
+                                if (totalPrin <= 0) return 0.0;
+                                return ((totalBal - totalPrin) / totalPrin) *
+                                    100;
+                              },
+                            ),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -258,8 +263,7 @@ class MobileMonthlyPensionSummaryScreen extends StatelessWidget {
                                     ),
                                   ),
                                   if (balanceItem.purchaseDate != null &&
-                                      balanceItem
-                                          .purchaseDate!.isNotEmpty) ...[
+                                      balanceItem.purchaseDate!.isNotEmpty) ...[
                                     const SizedBox(width: 8),
                                     Flexible(
                                       child: FittedBox(

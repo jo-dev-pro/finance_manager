@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_edit_delete_button.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../models/pension/pension_product.dart';
 
 class MobilePensionProductScreen extends StatelessWidget {
@@ -23,7 +23,7 @@ class MobilePensionProductScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: MobileMainAppBar(
+      appBar: MobileAppBar(
         titleText: '상품명 관리',
         actions: [
           IconButton(
@@ -39,53 +39,54 @@ class MobilePensionProductScreen extends StatelessWidget {
           children: [
             const SizedBox(height: 16),
             Expanded(
-              child: products.isEmpty
-                  ? Center(
-                      child: Text(
-                        '등록된 연금상품이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.body(
-                          context,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: products.length,
-                      itemBuilder: (context, index) {
-                        final item = products[index];
-
-                        return Card(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+              child:
+                  products.isEmpty
+                      ? Center(
+                        child: Text(
+                          '등록된 연금상품이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.body(
+                            context,
+                            color: Colors.grey,
                           ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
+                        ),
+                      )
+                      : ListView.builder(
+                        itemCount: products.length,
+                        itemBuilder: (context, index) {
+                          final item = products[index];
+
+                          return Card(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    item.productName,
-                                    style: AppTextStyles.titleMedium(
-                                      context,
-                                      fontWeight: FontWeight.bold,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item.productName,
+                                      style: AppTextStyles.titleMedium(
+                                        context,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 16),
-                                MobileEditDeleteButtons(
-                                  onEdit: () => onEdit(item),
-                                  onDelete: () => onDelete(item),
-                                ),
-                              ],
+                                  const SizedBox(width: 16),
+                                  MobileEditDeleteButtons(
+                                    onEdit: () => onEdit(item),
+                                    onDelete: () => onDelete(item),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      ),
             ),
           ],
         ),

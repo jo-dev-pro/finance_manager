@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../models/account/account.dart';
@@ -43,7 +43,7 @@ class DesktopStockHoldingItemScreen extends StatelessWidget {
     final activeCount = sortedItems.where((e) => e.isActive).length;
 
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '보유주식 관리',
         actions: [
           ElevatedButton.icon(
@@ -172,211 +172,216 @@ class DesktopStockHoldingItemScreen extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Expanded(
-              child: !hasAnyItems
-                  ? Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(28),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.indigo.shade100),
-                        ),
-                        child: Text(
-                          '등록된 보유 주식 내역이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.body(
-                            context,
-                            color: Colors.grey.shade600,
+              child:
+                  !hasAnyItems
+                      ? Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(28),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: Colors.indigo.shade100),
+                          ),
+                          child: Text(
+                            '등록된 보유 주식 내역이 없습니다.\n상단의 등록 버튼을 눌러 추가해 보세요.',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.body(
+                              context,
+                              color: Colors.grey.shade600,
+                            ),
                           ),
                         ),
-                      ),
-                    )
-                  : sortedItems.isEmpty
+                      )
+                      : sortedItems.isEmpty
                       ? Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(28),
+                        child: Container(
+                          padding: const EdgeInsets.all(28),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: Colors.indigo.shade100),
+                          ),
+                          child: Text(
+                            '선택한 증권계좌에 등록된 보유 종목이 없습니다.',
+                            style: AppTextStyles.body(
+                              context,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ),
+                      )
+                      : ListView.separated(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        itemCount: sortedItems.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final item = sortedItems[index];
+
+                          final matchedAcc = accountMap[item.accountId];
+                          final logoUrl = matchedAcc?.logoUrl;
+                          final nameObj =
+                              matchedAcc != null
+                                  ? accountNameMap[matchedAcc.accountNameId]
+                                  : null;
+                          final accountName = nameObj?.accountName ?? '주식계좌';
+
+                          final matchedStock = stockMap[item.stockItemId];
+                          final stockName =
+                              matchedStock?.itemName ?? '알 수 없는 종목';
+                          final stockSymbol = matchedStock?.stockCode ?? '';
+                          final market = matchedStock?.yahooName ?? '';
+
+                          return Container(
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.indigo.shade100),
                             ),
-                            child: Text(
-                              '선택한 증권계좌에 등록된 보유 종목이 없습니다.',
-                              style: AppTextStyles.body(
-                                context,
-                                color: Colors.grey.shade600,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 14,
                               ),
-                            ),
-                          ),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          itemCount: sortedItems.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, index) {
-                            final item = sortedItems[index];
-
-                            final matchedAcc = accountMap[item.accountId];
-                            final logoUrl = matchedAcc?.logoUrl;
-                            final nameObj = matchedAcc != null
-                                ? accountNameMap[matchedAcc.accountNameId]
-                                : null;
-                            final accountName = nameObj?.accountName ?? '주식계좌';
-
-                            final matchedStock = stockMap[item.stockItemId];
-                            final stockName =
-                                matchedStock?.itemName ?? '알 수 없는 종목';
-                            final stockSymbol = matchedStock?.stockCode ?? '';
-                            final market = matchedStock?.yahooName ?? '';
-
-                            return Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border:
-                                    Border.all(color: Colors.indigo.shade100),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 14,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 38,
-                                      height: 38,
-                                      decoration: BoxDecoration(
-                                        color: Colors.indigo.shade50,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: logoUrl != null &&
-                                                logoUrl.isNotEmpty
-                                            ? Image.network(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: Colors.indigo.shade50,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child:
+                                          logoUrl != null && logoUrl.isNotEmpty
+                                              ? Image.network(
                                                 logoUrl,
                                                 fit: BoxFit.cover,
-                                                errorBuilder: (_, __, ___) =>
-                                                    Icon(
-                                                  Icons.show_chart,
-                                                  size: 18,
-                                                  color: Colors.indigo.shade600,
-                                                ),
+                                                errorBuilder:
+                                                    (_, __, ___) => Icon(
+                                                      Icons.show_chart,
+                                                      size: 18,
+                                                      color:
+                                                          Colors
+                                                              .indigo
+                                                              .shade600,
+                                                    ),
                                               )
-                                            : Icon(
+                                              : Icon(
                                                 Icons.show_chart,
                                                 size: 18,
                                                 color: Colors.indigo.shade600,
                                               ),
-                                      ),
                                     ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      flex: 4,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              if (market.isNotEmpty) ...[
-                                                Container(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                    horizontal: 6,
-                                                    vertical: 2,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.indigo.shade50,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            4),
-                                                  ),
-                                                  child: Text(
-                                                    market,
-                                                    style:
-                                                        AppTextStyles.caption(
-                                                      context,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: Colors
-                                                          .indigo.shade800,
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    flex: 4,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            if (market.isNotEmpty) ...[
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 6,
+                                                      vertical: 2,
                                                     ),
-                                                  ),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.indigo.shade50,
+                                                  borderRadius:
+                                                      BorderRadius.circular(4),
                                                 ),
-                                                const SizedBox(width: 6),
-                                              ],
-                                              Expanded(
                                                 child: Text(
-                                                  stockName,
-                                                  style:
-                                                      AppTextStyles.titleMedium(
+                                                  market,
+                                                  style: AppTextStyles.caption(
                                                     context,
-                                                    color:
-                                                        Colors.indigo.shade900,
                                                     fontWeight: FontWeight.bold,
+                                                    color:
+                                                        Colors.indigo.shade800,
                                                   ),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
+                                              const SizedBox(width: 6),
                                             ],
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            '$accountName${stockSymbol.isNotEmpty ? ' • $stockSymbol' : ''}${item.initialPurchaseDate != null ? ' • 최초매수: ${item.initialPurchaseDate}' : ''}',
-                                            style: AppTextStyles.caption(
-                                              context,
-                                              color: Colors.grey.shade600,
+                                            Expanded(
+                                              child: Text(
+                                                stockName,
+                                                style:
+                                                    AppTextStyles.titleMedium(
+                                                      context,
+                                                      color:
+                                                          Colors
+                                                              .indigo
+                                                              .shade900,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                          ],
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          '$accountName${stockSymbol.isNotEmpty ? ' • $stockSymbol' : ''}${item.initialPurchaseDate != null ? ' • 최초매수: ${item.initialPurchaseDate}' : ''}',
+                                          style: AppTextStyles.caption(
+                                            context,
+                                            color: Colors.grey.shade600,
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: item.isActive
-                                            ? Colors.indigo.shade50
-                                            : Colors.grey.shade100,
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(
-                                          color: item.isActive
-                                              ? Colors.indigo.shade200
-                                              : Colors.grey.shade300,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                      ),
-                                      child: Text(
-                                        item.isActive ? '보유중' : '매도완료',
-                                        style: AppTextStyles.caption(
-                                          context,
-                                          fontWeight: FontWeight.bold,
-                                          color: item.isActive
-                                              ? Colors.indigo.shade800
-                                              : Colors.grey.shade600,
-                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          item.isActive
+                                              ? Colors.indigo.shade50
+                                              : Colors.grey.shade100,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color:
+                                            item.isActive
+                                                ? Colors.indigo.shade200
+                                                : Colors.grey.shade300,
                                       ),
                                     ),
-                                    const SizedBox(width: 16),
-                                    DesktopEditDeleteButtons(
-                                      onEdit: () => onEdit(item),
-                                      onDelete: () => onDelete(item),
+                                    child: Text(
+                                      item.isActive ? '보유중' : '매도완료',
+                                      style: AppTextStyles.caption(
+                                        context,
+                                        fontWeight: FontWeight.bold,
+                                        color:
+                                            item.isActive
+                                                ? Colors.indigo.shade800
+                                                : Colors.grey.shade600,
+                                      ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  DesktopEditDeleteButtons(
+                                    onEdit: () => onEdit(item),
+                                    onDelete: () => onDelete(item),
+                                  ),
+                                ],
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                          );
+                        },
+                      ),
             ),
           ],
         ),

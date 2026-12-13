@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../utils/app_text_styles.dart';
 import '../../utils/responsive_extension.dart';
 
-class DesktopMainAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const DesktopMainAppBar({
+class DesktopAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const DesktopAppBar({
     super.key,
     required this.titleText,
     this.actions,
@@ -55,7 +55,7 @@ class DesktopMainAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Expanded(
                   child: Text(
                     titleText,
-                    style: AppTextStyles.titleMedium(
+                    style: AppTextStyles.titleLarge(
                       context,
                       color: Colors.indigo.shade900,
                       fontWeight: FontWeight.bold,

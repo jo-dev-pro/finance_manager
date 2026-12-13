@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
 import '../../../../core/widgets/desktop/desktop_summary_card.dart';
@@ -44,7 +44,7 @@ class DesktopDashboardScreen extends StatelessWidget {
         ((summary.pensionDiffFromLastMonth ?? 0) as num).toDouble();
 
     return Scaffold(
-      appBar: const DesktopMainAppBar(titleText: '대시보드'),
+      appBar: const DesktopAppBar(titleText: '대시보드'),
       body: MainConstrainedBox(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +86,7 @@ class DesktopDashboardScreen extends StatelessWidget {
                       '※ 주식 합계에서 지니 계좌는 제외',
                       style: AppTextStyles.caption(
                         context,
-                        color: Colors.red.shade600,
+                        color: Colors.grey.shade600,
                       ),
                     ),
                     const SizedBox(height: 16),

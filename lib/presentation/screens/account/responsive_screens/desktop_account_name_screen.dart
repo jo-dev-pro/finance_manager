@@ -5,7 +5,7 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/desktop/desktop_app_dialog.dart';
 import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../models/account/account_name.dart';
@@ -53,7 +53,7 @@ class DesktopAccountNameScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '계좌명 관리',
         actions: [
           ElevatedButton.icon(

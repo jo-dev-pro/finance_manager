@@ -5,7 +5,7 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/desktop/desktop_app_dialog.dart';
 import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../models/account/account.dart';
@@ -51,7 +51,7 @@ class DesktopAccountScreen extends ConsumerWidget {
     final activeCount = accounts.where((a) => a.status == '활동').length;
 
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '계좌 관리',
         actions: [
           ElevatedButton.icon(
@@ -140,7 +140,8 @@ class DesktopAccountScreen extends ConsumerWidget {
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final account = accounts[index];
-                    final accountNameObj = accountNameMap[account.accountNameId];
+                    final accountNameObj =
+                        accountNameMap[account.accountNameId];
                     final accountName = accountNameObj?.accountName ?? '지정 안됨';
                     final status = account.status;
                     final logoUrl = account.logoUrl;
@@ -169,21 +170,23 @@ class DesktopAccountScreen extends ConsumerWidget {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: (logoUrl != null && logoUrl.isNotEmpty)
-                                    ? Image.network(
-                                        logoUrl,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => Icon(
+                                child:
+                                    (logoUrl != null && logoUrl.isNotEmpty)
+                                        ? Image.network(
+                                          logoUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (_, __, ___) => Icon(
+                                                Icons.account_balance,
+                                                color: Colors.indigo.shade600,
+                                                size: 18,
+                                              ),
+                                        )
+                                        : Icon(
                                           Icons.account_balance,
                                           color: Colors.indigo.shade600,
                                           size: 18,
                                         ),
-                                      )
-                                    : Icon(
-                                        Icons.account_balance,
-                                        color: Colors.indigo.shade600,
-                                        size: 18,
-                                      ),
                               ),
                             ),
                             const SizedBox(width: 14),
@@ -197,7 +200,8 @@ class DesktopAccountScreen extends ConsumerWidget {
                                     style: AppTextStyles.titleMedium(
                                       context,
                                       color: Colors.indigo.shade900,
-                                      fontWeight: FontWeight.bold),
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -221,14 +225,16 @@ class DesktopAccountScreen extends ConsumerWidget {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: isForeign
-                                    ? Colors.orange.shade50
-                                    : Colors.indigo.shade50,
+                                color:
+                                    isForeign
+                                        ? Colors.orange.shade50
+                                        : Colors.indigo.shade50,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: isForeign
-                                      ? Colors.orange.shade200
-                                      : Colors.indigo.shade200,
+                                  color:
+                                      isForeign
+                                          ? Colors.orange.shade200
+                                          : Colors.indigo.shade200,
                                 ),
                               ),
                               child: Text(
@@ -236,9 +242,10 @@ class DesktopAccountScreen extends ConsumerWidget {
                                 style: AppTextStyles.caption(
                                   context,
                                   fontWeight: FontWeight.bold,
-                                  color: isForeign
-                                      ? Colors.orange.shade800
-                                      : Colors.indigo.shade700,
+                                  color:
+                                      isForeign
+                                          ? Colors.orange.shade800
+                                          : Colors.indigo.shade700,
                                 ),
                               ),
                             ),
@@ -250,9 +257,10 @@ class DesktopAccountScreen extends ConsumerWidget {
                                 textAlign: TextAlign.right,
                                 style: AppTextStyles.caption(
                                   context,
-                                  color: status == '활동'
-                                      ? Colors.green.shade700
-                                      : Colors.red.shade400,
+                                  color:
+                                      status == '활동'
+                                          ? Colors.green.shade700
+                                          : Colors.red.shade400,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -260,8 +268,8 @@ class DesktopAccountScreen extends ConsumerWidget {
                             const SizedBox(width: 16),
                             DesktopEditDeleteButtons(
                               onEdit: () => onEdit(account),
-                              onDelete: () =>
-                                  _confirmDelete(context, ref, account),
+                              onDelete:
+                                  () => _confirmDelete(context, ref, account),
                             ),
                           ],
                         ),

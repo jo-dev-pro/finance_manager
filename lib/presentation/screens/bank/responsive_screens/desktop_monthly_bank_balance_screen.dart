@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_selector_header.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
@@ -41,7 +41,7 @@ class DesktopMonthlyBankBalanceScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '월말 잔액 관리',
         actions: [
           ElevatedButton.icon(
@@ -157,9 +157,10 @@ class DesktopMonthlyBankBalanceScreen extends StatelessWidget {
                     final balanceItem = items[index];
 
                     final matchedAccount = accountMap[balanceItem.accountId];
-                    final nameObj = matchedAccount?.accountNameId != null
-                        ? accountNameMap[matchedAccount!.accountNameId!]
-                        : null;
+                    final nameObj =
+                        matchedAccount?.accountNameId != null
+                            ? accountNameMap[matchedAccount!.accountNameId!]
+                            : null;
                     final accountName = nameObj?.accountName ?? '일반계좌';
                     final String? logoUrl = matchedAccount?.logoUrl;
                     final String? accountNumber = matchedAccount?.accountNumber;
@@ -186,21 +187,23 @@ class DesktopMonthlyBankBalanceScreen extends StatelessWidget {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: logoUrl != null && logoUrl.isNotEmpty
-                                    ? Image.network(
-                                        logoUrl,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => Icon(
+                                child:
+                                    logoUrl != null && logoUrl.isNotEmpty
+                                        ? Image.network(
+                                          logoUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (_, __, ___) => Icon(
+                                                Icons.account_balance,
+                                                size: 18,
+                                                color: Colors.indigo.shade600,
+                                              ),
+                                        )
+                                        : Icon(
                                           Icons.account_balance,
                                           size: 18,
                                           color: Colors.indigo.shade600,
                                         ),
-                                      )
-                                    : Icon(
-                                        Icons.account_balance,
-                                        size: 18,
-                                        color: Colors.indigo.shade600,
-                                      ),
                               ),
                             ),
                             const SizedBox(width: 14),
@@ -230,7 +233,9 @@ class DesktopMonthlyBankBalanceScreen extends StatelessWidget {
                                         ),
                                         decoration: BoxDecoration(
                                           color: Colors.indigo.shade50,
-                                          borderRadius: BorderRadius.circular(6),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                         ),
                                         child: Text(
                                           balanceItem.yearMonth,
@@ -274,7 +279,8 @@ class DesktopMonthlyBankBalanceScreen extends StatelessWidget {
                             const SizedBox(width: 16),
                             DesktopEditDeleteButtons(
                               onEdit: () => onEdit(balanceItem, accountName),
-                              onDelete: () => onDelete(balanceItem, accountName),
+                              onDelete:
+                                  () => onDelete(balanceItem, accountName),
                             ),
                           ],
                         ),

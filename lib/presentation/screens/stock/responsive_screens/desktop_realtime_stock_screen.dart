@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/toss_direct_api_service.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_account_seletor_header.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_return_rate_chart_dialog.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
@@ -76,20 +76,21 @@ class DesktopRealtimeStockScreen extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(
-            width: size,
-            height: size,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.indigo.shade50,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Icon(
-              Icons.account_balance_wallet,
-              size: size - 4,
-              color: Colors.indigo.shade700,
-            ),
-          ),
+          errorBuilder:
+              (_, __, ___) => Container(
+                width: size,
+                height: size,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.indigo.shade50,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Icon(
+                  Icons.account_balance_wallet,
+                  size: size - 4,
+                  color: Colors.indigo.shade700,
+                ),
+              ),
         ),
       );
     }
@@ -157,7 +158,7 @@ class DesktopRealtimeStockScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '실시간 주식현황',
         actions: [
           if (lastUpdatedText != null)
@@ -175,13 +176,14 @@ class DesktopRealtimeStockScreen extends StatelessWidget {
             ),
           IconButton(
             onPressed: isLoadingQuotes ? null : onRefresh,
-            icon: isLoadingQuotes
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.refresh),
+            icon:
+                isLoadingQuotes
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                    : const Icon(Icons.refresh),
             tooltip: '새로고침',
           ),
         ],
@@ -194,8 +196,10 @@ class DesktopRealtimeStockScreen extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.indigo.shade50.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(14),
@@ -450,137 +454,158 @@ class DesktopRealtimeStockScreen extends StatelessWidget {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: filteredItems.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
+                            separatorBuilder:
+                                (_, __) => const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final item = filteredItems[index];
                               final acc = accountMap[item.accountId];
-                              final accountName = acc != null
-                                  ? (accountNameMap[acc.accountNameId]
-                                          ?.accountName ??
-                                      '계좌')
-                                  : '계좌';
+                              final accountName =
+                                  acc != null
+                                      ? (accountNameMap[acc.accountNameId]
+                                              ?.accountName ??
+                                          '계좌')
+                                      : '계좌';
                               final isForeign = acc?.isForeignCurrency ?? false;
 
                               final stock = stockItemMap[item.stockItemId];
-                              final stockName =
-                                  stock?.itemName ?? '알 수 없는 종목';
+                              final stockName = stock?.itemName ?? '알 수 없는 종목';
                               final stockCode = stock?.stockCode.trim() ?? '';
                               final displayName = stockName;
 
-                              final quote = stockCode.isNotEmpty
-                                  ? quoteMap[stockCode]
-                                  : null;
+                              final quote =
+                                  stockCode.isNotEmpty
+                                      ? quoteMap[stockCode]
+                                      : null;
                               final isUsingDbPrice = quote == null;
 
                               final livePrice =
                                   quote?.currentPrice ?? item.currentPrice;
 
-                              final prevMonthItem =
-                                  prevMonthBalances.firstWhereOrNull(
-                                (prev) =>
-                                    prev.accountId == item.accountId &&
-                                    prev.stockItemId == item.stockItemId,
-                              );
+                              final prevMonthItem = prevMonthBalances
+                                  .firstWhereOrNull(
+                                    (prev) =>
+                                        prev.accountId == item.accountId &&
+                                        prev.stockItemId == item.stockItemId,
+                                  );
                               final prevMonthUnitPrice =
                                   prevMonthItem?.currentPrice ??
-                                      item.currentPrice;
+                                  item.currentPrice;
 
                               final liveBalance = item.quantity * livePrice;
                               final monthlyDiffItem =
                                   (livePrice - prevMonthUnitPrice) *
-                                      item.quantity;
+                                  item.quantity;
 
-                              final itemProfit = (liveBalance +
+                              final itemProfit =
+                                  (liveBalance +
                                       item.totalPayout +
                                       item.totalWithdrawal) -
                                   item.principal;
-                              final itemReturnRate = item.principal > 0
-                                  ? (itemProfit / item.principal) * 100
-                                  : 0.0;
+                              final itemReturnRate =
+                                  item.principal > 0
+                                      ? (itemProfit / item.principal) * 100
+                                      : 0.0;
 
-                              String fmtMoney(double val) => isForeign
-                                  ? val.toUSD()
-                                  : val.round().toWon();
+                              String fmtMoney(double val) =>
+                                  isForeign ? val.toUSD() : val.round().toWon();
 
-                              String fmtSignedMoney(double val) => isForeign
-                                  ? '${val > 0 ? '+' : ''}${val.toUSD()}'
-                                  : val.round().toSignedWon();
+                              String fmtSignedMoney(double val) =>
+                                  isForeign
+                                      ? '${val > 0 ? '+' : ''}${val.toUSD()}'
+                                      : val.round().toSignedWon();
 
                               return Container(
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  border:
-                                      Border.all(color: Colors.indigo.shade100),
+                                  border: Border.all(
+                                    color: Colors.indigo.shade100,
+                                  ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
                                 child: InkWell(
-                                  onTap: () => DesktopMonthlyReturnRateChartDialog.show(
-                                    context,
-                                    titleText: '$displayName 수익률 (%)',
-                                    accountName: accountName,
-                                    logoUrl: acc?.logoUrl,
-                                    emptyMessage: '표시할 수익률 데이터가 없습니다.',
-                                    rateCalculator: (dialogRef, ym) {
-                                      final monthsList = dialogRef
-                                              .watch(availableYearMonthsProvider)
-                                              .value ??
-                                          [];
-                                      final latestYm = monthsList.isNotEmpty
-                                          ? monthsList.reversed.toList().last
-                                          : null;
-                                      final liveQuote = stockCode.isNotEmpty
-                                          ? quoteMap[stockCode]
-                                          : null;
+                                  onTap:
+                                      () => DesktopMonthlyReturnRateChartDialog.show(
+                                        context,
+                                        titleText: '$displayName 수익률 (%)',
+                                        accountName: accountName,
+                                        logoUrl: acc?.logoUrl,
+                                        emptyMessage: '표시할 수익률 데이터가 없습니다.',
+                                        rateCalculator: (dialogRef, ym) {
+                                          final monthsList =
+                                              dialogRef
+                                                  .watch(
+                                                    availableYearMonthsProvider,
+                                                  )
+                                                  .value ??
+                                              [];
+                                          final latestYm =
+                                              monthsList.isNotEmpty
+                                                  ? monthsList.reversed
+                                                      .toList()
+                                                      .last
+                                                  : null;
+                                          final liveQuote =
+                                              stockCode.isNotEmpty
+                                                  ? quoteMap[stockCode]
+                                                  : null;
 
-                                      final monthItems = dialogRef
-                                              .watch(
-                                                monthlyStockBalanceProvider(ym),
-                                              )
-                                              .value ??
-                                          [];
-                                      final matchedItems = monthItems.where(
-                                        (b) =>
-                                            b.accountId == item.accountId &&
-                                            b.stockItemId == item.stockItemId,
-                                      );
-                                      final totalPrin = matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, b) => sum + b.principal,
-                                      );
-                                      if (totalPrin <= 0) return 0.0;
+                                          final monthItems =
+                                              dialogRef
+                                                  .watch(
+                                                    monthlyStockBalanceProvider(
+                                                      ym,
+                                                    ),
+                                                  )
+                                                  .value ??
+                                              [];
+                                          final matchedItems = monthItems.where(
+                                            (b) =>
+                                                b.accountId == item.accountId &&
+                                                b.stockItemId ==
+                                                    item.stockItemId,
+                                          );
+                                          final totalPrin = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, b) => sum + b.principal,
+                                              );
+                                          if (totalPrin <= 0) return 0.0;
 
-                                      final totalPayout =
-                                          matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, b) => sum + b.totalPayout,
-                                      );
-                                      final totalWithdrawal =
-                                          matchedItems.fold<double>(
-                                        0.0,
-                                        (sum, b) => sum + b.totalWithdrawal,
-                                      );
+                                          final totalPayout = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, b) => sum + b.totalPayout,
+                                              );
+                                          final totalWithdrawal = matchedItems
+                                              .fold<double>(
+                                                0.0,
+                                                (sum, b) =>
+                                                    sum + b.totalWithdrawal,
+                                              );
 
-                                      final evalBal =
-                                          (ym == latestYm && liveQuote != null)
-                                              ? matchedItems.fold<double>(
+                                          final evalBal =
+                                              (ym == latestYm &&
+                                                      liveQuote != null)
+                                                  ? matchedItems.fold<double>(
+                                                        0.0,
+                                                        (sum, b) =>
+                                                            sum + b.quantity,
+                                                      ) *
+                                                      liveQuote.currentPrice
+                                                  : matchedItems.fold<double>(
                                                     0.0,
-                                                    (sum, b) => sum + b.quantity,
-                                                  ) *
-                                                  liveQuote.currentPrice
-                                              : matchedItems.fold<double>(
-                                                  0.0,
-                                                  (sum, b) => sum + b.balance,
-                                                );
+                                                    (sum, b) => sum + b.balance,
+                                                  );
 
-                                      final profit = (evalBal +
-                                              totalPayout +
-                                              totalWithdrawal) -
-                                          totalPrin;
-                                      return (profit / totalPrin) * 100;
-                                    },
-                                  ),
+                                          final profit =
+                                              (evalBal +
+                                                  totalPayout +
+                                                  totalWithdrawal) -
+                                              totalPrin;
+                                          return (profit / totalPrin) * 100;
+                                        },
+                                      ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Column(
@@ -596,10 +621,14 @@ class DesktopRealtimeStockScreen extends StatelessWidget {
                                                 displayName,
                                                 style:
                                                     AppTextStyles.titleMedium(
-                                                  context,
-                                                  color: Colors.indigo.shade900,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                                      context,
+                                                      color:
+                                                          Colors
+                                                              .indigo
+                                                              .shade900,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                               ),

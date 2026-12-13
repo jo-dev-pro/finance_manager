@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
 import '../../../../core/widgets/desktop/desktop_summary_card.dart';
@@ -54,7 +54,7 @@ class DesktopStockScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: DesktopMainAppBar(
+      appBar: DesktopAppBar(
         titleText: '주식 자산 현황',
         actions: [
           IconButton(
@@ -154,7 +154,7 @@ class DesktopStockScreen extends StatelessWidget {
                       '※ 지니 계좌는 제외',
                       style: AppTextStyles.caption(
                         context,
-                        color: Colors.red.shade600,
+                        color: Colors.grey.shade600,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -190,8 +190,9 @@ class DesktopStockScreen extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(14),
-                                  border:
-                                      Border.all(color: Colors.indigo.shade100),
+                                  border: Border.all(
+                                    color: Colors.indigo.shade100,
+                                  ),
                                 ),
                                 child: StockPortionSection(
                                   currentMonth: currentMonth,
@@ -214,8 +215,9 @@ class DesktopStockScreen extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(14),
-                                  border:
-                                      Border.all(color: Colors.indigo.shade100),
+                                  border: Border.all(
+                                    color: Colors.indigo.shade100,
+                                  ),
                                 ),
                                 child: StockReturnRateChart(
                                   currentMonth: currentMonth,

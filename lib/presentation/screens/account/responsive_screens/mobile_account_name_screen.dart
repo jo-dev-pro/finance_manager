@@ -7,7 +7,7 @@ import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_app_dialog.dart';
 import '../../../../core/widgets/mobile/mobile_edit_delete_button.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../models/account/account_name.dart';
 import '../../../../providers/account/account_name_provider.dart';
 
@@ -53,7 +53,7 @@ class MobileAccountNameScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: MobileMainAppBar(
+      appBar: MobileAppBar(
         titleText: '계좌명 관리',
         actions: [
           IconButton(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 
 class DesktopAssetManagementGuideScreen extends StatelessWidget {
@@ -19,7 +19,7 @@ class DesktopAssetManagementGuideScreen extends StatelessWidget {
     return DefaultTabController(
       length: 4,
       child: Scaffold(
-        appBar: DesktopMainAppBar(
+        appBar: DesktopAppBar(
           titleText: '자산 관리 앱 사용 가이드',
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(52),

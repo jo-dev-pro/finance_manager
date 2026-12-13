@@ -6,7 +6,7 @@ import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_edit_delete_button.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_monthly_account_seletor_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../models/account/account.dart';
@@ -49,7 +49,7 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: MobileMainAppBar(
+      appBar: MobileAppBar(
         titleText: '월말주식',
         actions: [
           IconButton(
@@ -80,10 +80,7 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       '$activeCurrentMonth에 조건에 해당하는 월말 데이터가 없습니다.',
-                      style: AppTextStyles.body(
-                        context,
-                        color: Colors.grey,
-                      ),
+                      style: AppTextStyles.body(context, color: Colors.grey),
                     ),
                   ),
                 )
@@ -95,9 +92,10 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final item = filteredItems[index];
                     final matchedAcc = accountMap[item.accountId];
-                    final nameObj = matchedAcc != null
-                        ? accountNameMap[matchedAcc.accountNameId]
-                        : null;
+                    final nameObj =
+                        matchedAcc != null
+                            ? accountNameMap[matchedAcc.accountNameId]
+                            : null;
                     final accountName = nameObj?.accountName ?? '주식계좌';
 
                     final isOverseasAccount =
@@ -106,9 +104,10 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
                     final stock = stockItemMap[item.stockItemId];
                     final stockNameOnly = stock?.itemName ?? '알 수 없는 종목';
                     final stockCode = stock?.stockCode ?? '';
-                    final displayName = stockCode.isNotEmpty
-                        ? '$stockNameOnly ($stockCode)'
-                        : stockNameOnly;
+                    final displayName =
+                        stockCode.isNotEmpty
+                            ? '$stockNameOnly ($stockCode)'
+                            : stockNameOnly;
                     final logoUrl = matchedAcc?.logoUrl;
 
                     final itemBalance = item.quantity * item.currentPrice;
@@ -147,15 +146,15 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
                                             child: Image.network(
                                               logoUrl,
                                               fit: BoxFit.cover,
-                                              errorBuilder: (
-                                                context,
-                                                error,
-                                                stackTrace,
-                                              ) =>
-                                                  const Icon(
-                                                Icons.account_balance,
-                                                size: 15,
-                                              ),
+                                              errorBuilder:
+                                                  (
+                                                    context,
+                                                    error,
+                                                    stackTrace,
+                                                  ) => const Icon(
+                                                    Icons.account_balance,
+                                                    size: 15,
+                                                  ),
                                             ),
                                           ),
                                         ),
@@ -205,8 +204,7 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
                                 const SizedBox(height: 8),
                                 MobileEditDeleteButtons(
                                   onEdit: () => onEdit(item),
-                                  onDelete: () =>
-                                      onDelete(item, displayName),
+                                  onDelete: () => onDelete(item, displayName),
                                 ),
                               ],
                             ),

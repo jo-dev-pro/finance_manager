@@ -5,7 +5,7 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../core/widgets/mobile/mobile_edit_delete_button.dart';
-import '../../../../core/widgets/mobile/mobile_main_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_account_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../models/account/account.dart';
@@ -47,7 +47,7 @@ class MobileMonthlyPensionBalanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: MobileMainAppBar(
+      appBar: MobileAppBar(
         titleText: '월말연금',
         actions: [
           IconButton(
@@ -79,10 +79,7 @@ class MobileMonthlyPensionBalanceScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       '$currentMonth에 조건에 해당하는 월말 데이터가 없습니다.',
-                      style: AppTextStyles.body(
-                        context,
-                        color: Colors.grey,
-                      ),
+                      style: AppTextStyles.body(context, color: Colors.grey),
                     ),
                   ),
                 )
@@ -95,9 +92,10 @@ class MobileMonthlyPensionBalanceScreen extends StatelessWidget {
                     final balanceItem = filteredItems[index];
 
                     final matchedAcc = accountMap[balanceItem.accountId];
-                    final nameObj = matchedAcc != null
-                        ? accountNameMap[matchedAcc.accountNameId]
-                        : null;
+                    final nameObj =
+                        matchedAcc != null
+                            ? accountNameMap[matchedAcc.accountNameId]
+                            : null;
                     final accountName = nameObj?.accountName ?? '연금계좌';
 
                     final String displayName =
@@ -140,11 +138,14 @@ class MobileMonthlyPensionBalanceScreen extends StatelessWidget {
                                               logoUrl,
                                               fit: BoxFit.cover,
                                               errorBuilder:
-                                                  (context, error, stackTrace) =>
-                                                      const Icon(
-                                                Icons.account_balance,
-                                                size: 15,
-                                              ),
+                                                  (
+                                                    context,
+                                                    error,
+                                                    stackTrace,
+                                                  ) => const Icon(
+                                                    Icons.account_balance,
+                                                    size: 15,
+                                                  ),
                                             ),
                                           ),
                                         ),
@@ -181,8 +182,8 @@ class MobileMonthlyPensionBalanceScreen extends StatelessWidget {
                                 const SizedBox(height: 8),
                                 MobileEditDeleteButtons(
                                   onEdit: () => onEdit(balanceItem),
-                                  onDelete: () =>
-                                      onDelete(balanceItem, displayName),
+                                  onDelete:
+                                      () => onDelete(balanceItem, displayName),
                                 ),
                               ],
                             ),

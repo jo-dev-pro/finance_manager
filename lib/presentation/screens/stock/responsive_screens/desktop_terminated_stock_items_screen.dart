@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
-import '../../../../core/widgets/desktop/desktop_main_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_appbar.dart';
 import '../../../../core/widgets/desktop/desktop_month_account_selector_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
 import '../../../../core/widgets/jtext.dart';
@@ -65,34 +65,37 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = terminatedHoldings.map((hi) {
-      final stockName = stockNameMap[hi.stockItemId] ?? '알 수 없는 종목';
-      final acc = accountMap[hi.accountId];
-      final isForeign = acc?.isForeignCurrency ?? false;
-      final logoUrl = acc?.logoUrl;
-      final accountName =
-          acc != null ? (accountNameMap[acc.accountNameId] ?? '계좌') : '증권 계좌';
+    final rows =
+        terminatedHoldings.map((hi) {
+          final stockName = stockNameMap[hi.stockItemId] ?? '알 수 없는 종목';
+          final acc = accountMap[hi.accountId];
+          final isForeign = acc?.isForeignCurrency ?? false;
+          final logoUrl = acc?.logoUrl;
+          final accountName =
+              acc != null
+                  ? (accountNameMap[acc.accountNameId] ?? '계좌')
+                  : '증권 계좌';
 
-      final (closedMonth, closedRecord) = _resolveClosedRecord(hi);
-      final principal = closedRecord?.principal ?? 0.0;
-      final totalWithdrawal = closedRecord?.totalWithdrawal ?? 0.0;
-      final totalPayout = closedRecord?.totalPayout ?? 0.0;
-      final profit = (totalWithdrawal + totalPayout) - principal;
-      final returnRate = principal > 0 ? (profit / principal) * 100 : 0.0;
+          final (closedMonth, closedRecord) = _resolveClosedRecord(hi);
+          final principal = closedRecord?.principal ?? 0.0;
+          final totalWithdrawal = closedRecord?.totalWithdrawal ?? 0.0;
+          final totalPayout = closedRecord?.totalPayout ?? 0.0;
+          final profit = (totalWithdrawal + totalPayout) - principal;
+          final returnRate = principal > 0 ? (profit / principal) * 100 : 0.0;
 
-      return _TerminatedStockRowData(
-        stockName: stockName,
-        accountName: accountName,
-        logoUrl: logoUrl,
-        isForeign: isForeign,
-        closedMonth: closedMonth,
-        principal: principal,
-        totalWithdrawal: totalWithdrawal,
-        totalPayout: totalPayout,
-        profit: profit,
-        returnRate: returnRate,
-      );
-    }).toList();
+          return _TerminatedStockRowData(
+            stockName: stockName,
+            accountName: accountName,
+            logoUrl: logoUrl,
+            isForeign: isForeign,
+            closedMonth: closedMonth,
+            principal: principal,
+            totalWithdrawal: totalWithdrawal,
+            totalPayout: totalPayout,
+            profit: profit,
+            returnRate: returnRate,
+          );
+        }).toList();
 
     final krwTotalProfit = rows
         .where((r) => !r.isForeign)
@@ -102,7 +105,7 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
         .fold<double>(0.0, (sum, r) => sum + r.profit);
 
     return Scaffold(
-      appBar: const DesktopMainAppBar(titleText: '해지 주식 종목 내역'),
+      appBar: const DesktopAppBar(titleText: '해지 주식 종목 내역'),
       body: MainConstrainedBox(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 20),
@@ -271,8 +274,8 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: rows.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
+                            separatorBuilder:
+                                (_, __) => const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final row = rows[index];
                               String formatAmt(double value) =>
@@ -314,8 +317,9 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
                                           ),
                                           decoration: BoxDecoration(
                                             color: Colors.indigo.shade50,
-                                            borderRadius:
-                                                BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                           ),
                                           child: Text(
                                             '해지 ${row.closedMonth}',
@@ -334,18 +338,21 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
                                         if (row.logoUrl != null &&
                                             row.logoUrl!.isNotEmpty) ...[
                                           ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(4),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
                                             child: Image.network(
                                               row.logoUrl!,
                                               width: 18,
                                               height: 18,
                                               fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) => Icon(
-                                                Icons.account_balance,
-                                                size: 16,
-                                                color: Colors.indigo.shade600,
-                                              ),
+                                              errorBuilder:
+                                                  (_, __, ___) => Icon(
+                                                    Icons.account_balance,
+                                                    size: 16,
+                                                    color:
+                                                        Colors.indigo.shade600,
+                                                  ),
                                             ),
                                           ),
                                           const SizedBox(width: 6),
@@ -382,16 +389,12 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
                                         JText(
                                           '투자금: ${formatAmt(row.principal)}',
                                           role: JTextRole.caption,
-                                          style: AppTextStyles.caption(
-                                            context,
-                                          ),
+                                          style: AppTextStyles.caption(context),
                                         ),
                                         JText(
                                           '매도액: ${formatAmt(row.totalWithdrawal)}',
                                           role: JTextRole.caption,
-                                          style: AppTextStyles.caption(
-                                            context,
-                                          ),
+                                          style: AppTextStyles.caption(context),
                                         ),
                                       ],
                                     ),
