@@ -13,10 +13,10 @@ import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../models/account/account.dart';
 import '../../../../models/account/account_name.dart';
-import '../../../../models/monthly_data/monthly_stock_account_balance.dart';
-import '../../../../models/monthly_data/monthly_stock_balance.dart';
+import '../../../../models/stock/monthly_stock_account_balance.dart';
+import '../../../../models/stock/monthly_stock_balance.dart';
 import '../../../../models/stock/stock_item.dart';
-import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_balance_provider.dart';
 import '../widgets/monthly_stock_account_summary_list.dart';
 
 class DesktopMonthlyStockSummaryScreen extends StatelessWidget {

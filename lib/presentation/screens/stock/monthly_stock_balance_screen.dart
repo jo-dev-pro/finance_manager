@@ -9,16 +9,18 @@ import '../../../../core/widgets/desktop/desktop_app_dialog.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_account_seletor_header.dart';
 import '../../../../core/widgets/mobile/mobile_app_dialog.dart';
 import '../../../../core/widgets/mobile/mobile_monthly_account_seletor_header.dart';
-import '../../../../models/monthly_data/monthly_stock_balance.dart';
+import '../../../models/stock/monthly_stock_balance.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/dashboard/dashboard_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
+import '../../../providers/stock/monthly_stock_balance_provider.dart';
 import '../../../../providers/stock/stock_item_provider.dart';
 import '../../../../providers/stock/stock_provider.dart';
 import 'responsive_screens/desktop_monthly_stock_balance_screen.dart';
 import 'responsive_screens/mobile_monthly_stock_balance_screen.dart';
+import 'stock_trade_list_dialog.dart';
 import 'widgets/monthly_stock_balance_dialog.dart';
+import 'widgets/stock_trade_dialog.dart';
 
 class MonthlyStockBalanceScreen extends ConsumerWidget {
   final String? initialYearMonth;
@@ -103,6 +105,17 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
                 .toList();
 
         void handleAdd() => _showDialog(context, yearMonth: targetMonth);
+        void handleAddTrade() => _showTradeDialog(
+          context,
+          yearMonth: activeCurrentMonth,
+          accountId: currentDropdownValue,
+        );
+        void handleTradeTap(MonthlyStockBalance item) => _showTradeListDialog(
+          context,
+          yearMonth: item.yearMonth,
+          accountId: item.accountId,
+          stockItemId: item.stockItemId,
+        );
         void handleEdit(MonthlyStockBalance item) =>
             _showDialog(context, yearMonth: item.yearMonth, editItem: item);
         void handleDelete(MonthlyStockBalance item, String displayName) =>
@@ -135,6 +148,8 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
             accountNameMap: accountNameMap,
             stockItemMap: stockItemMap,
             onAdd: handleAdd,
+            onAddTrade: handleAddTrade,
+            onTradeTap: handleTradeTap,
             onMonthChanged: handleMonthChanged,
             onAccountChanged: handleAccountChanged,
             onEdit: handleEdit,
@@ -163,12 +178,94 @@ class MonthlyStockBalanceScreen extends ConsumerWidget {
           accountNameMap: accountNameMap,
           stockItemMap: stockItemMap,
           onAdd: handleAdd,
+          onAddTrade: handleAddTrade,
+          onTradeTap: handleTradeTap,
           onMonthChanged: handleMonthChanged,
           onAccountChanged: handleAccountChanged,
           onEdit: handleEdit,
           onDelete: handleDelete,
         );
       },
+    );
+  }
+
+  void _showTradeDialog(
+    BuildContext context, {
+    required String yearMonth,
+    String? accountId,
+    String? stockItemId,
+  }) {
+    final child = StockTradeDialog(
+      initialYearMonth: yearMonth,
+      initialAccountId: accountId,
+      initialStockItemId: stockItemId,
+    );
+
+    if (context.isMobile) {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (_) => child,
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: Colors.indigo.shade100),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  void _showTradeListDialog(
+    BuildContext context, {
+    required String yearMonth,
+    String? accountId,
+    String? stockItemId,
+  }) {
+    final child = StockTradeListDialog(
+      initialYearMonth: yearMonth,
+      initialAccountId: accountId,
+      initialStockItemId: stockItemId,
+    );
+
+    if (context.isMobile) {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (_) => child,
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: Colors.indigo.shade100),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600, maxHeight: 720),
+          child: child,
+        ),
+      ),
     );
   }
 

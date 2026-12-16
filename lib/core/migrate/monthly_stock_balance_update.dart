@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../models/monthly_data/monthly_stock_balance.dart';
+import '../../models/stock/monthly_stock_balance.dart';
 
 
 

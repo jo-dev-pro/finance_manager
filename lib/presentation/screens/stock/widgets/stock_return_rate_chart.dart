@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_account_balance_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_account_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_balance_provider.dart';
 
 class StockReturnRateChart extends ConsumerStatefulWidget {
   final String currentMonth;

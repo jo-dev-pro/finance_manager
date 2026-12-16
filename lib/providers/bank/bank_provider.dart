@@ -3,7 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../models/account/account.dart';
 import '../account/account_provider.dart';
 import '../account/account_name_provider.dart';
-import '../monthly_data/monthly_bank_balance_provider.dart';
+import 'monthly_bank_balance_provider.dart';
 
 part 'bank_provider.g.dart';
 

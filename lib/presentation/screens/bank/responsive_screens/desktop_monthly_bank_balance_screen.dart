@@ -9,7 +9,7 @@ import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../models/account/account.dart';
 import '../../../../models/account/account_name.dart';
-import '../../../../models/monthly_data/monthly_bank_balance.dart';
+import '../../../../models/bank/monthly_bank_balance.dart';
 
 class DesktopMonthlyBankBalanceScreen extends StatelessWidget {
   final List<String> months;

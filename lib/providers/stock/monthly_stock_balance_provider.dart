@@ -6,13 +6,13 @@ import '../../core/providers/firestore_provider.dart';
 import '../../core/utils/collection_name.dart';
 import '../../models/account/account.dart';
 import '../../models/account/account_name.dart';
-import '../../models/monthly_data/monthly_stock_balance.dart';
+import '../../models/stock/monthly_stock_balance.dart';
 import '../../models/stock/stock_holding_item.dart';
 import '../../models/stock/stock_item.dart';
 import '../account/account_provider.dart';
 import '../account/account_name_provider.dart';
-import '../stock/stock_holding_item_provider.dart';
-import '../stock/stock_item_provider.dart';
+import 'stock_holding_item_provider.dart';
+import 'stock_item_provider.dart';
 
 part 'monthly_stock_balance_provider.g.dart';
 

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../providers/monthly_data/monthly_stock_balance_provider.dart';
+import '../../providers/stock/monthly_stock_balance_provider.dart';
 
 
 /// 2026-06 이후 주식월말DB 기준 종목별 월별 종가(currentPrice)를 콘솔에 출력

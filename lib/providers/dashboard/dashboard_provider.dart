@@ -6,9 +6,9 @@ import '../../core/utils/collection_name.dart';
 import '../../core/utils/number_formatter.dart';
 import '../account/account_name_provider.dart';
 import '../account/account_provider.dart';
-import '../monthly_data/monthly_bank_balance_provider.dart';
-import '../monthly_data/monthly_pension_account_balance_provider.dart';
-import '../monthly_data/monthly_stock_account_balance_provider.dart';
+import '../bank/monthly_bank_balance_provider.dart';
+import '../pension/monthly_pension_account_balance_provider.dart';
+import '../stock/monthly_stock_account_balance_provider.dart';
 
 part 'dashboard_provider.g.dart';
 

@@ -10,7 +10,7 @@ import '../../../../core/widgets/mobile/mobile_month_account_selector_header.dar
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../models/account/account.dart';
 import '../../../../models/account/account_name.dart';
-import '../../../../models/monthly_data/monthly_pension_balance.dart';
+import '../../../../models/pension/monthly_pension_balance.dart';
 
 class MobileMonthlyPensionBalanceScreen extends StatelessWidget {
   final List<String> months;

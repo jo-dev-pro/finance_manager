@@ -119,7 +119,7 @@ final class MonthlyStockAccountBalanceNotifierProvider
 }
 
 String _$monthlyStockAccountBalanceNotifierHash() =>
-    r'ff444bf7895bcb47fb95b7c825eba6fbf52ddaf6';
+    r'335d7e538ac78840e682ed77183161e1ad815061';
 
 final class MonthlyStockAccountBalanceNotifierFamily extends $Family
     with

@@ -5,11 +5,11 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/desktop/desktop_account_card.dart';
 import '../../../../core/widgets/mobile/mobile_account_card.dart';
-import '../../../../models/monthly_data/monthly_stock_balance.dart';
+import '../../../../models/stock/monthly_stock_balance.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_account_balance_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_account_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_balance_provider.dart';
 
 class StockAccountGrid extends ConsumerWidget {
   final String currentMonth;

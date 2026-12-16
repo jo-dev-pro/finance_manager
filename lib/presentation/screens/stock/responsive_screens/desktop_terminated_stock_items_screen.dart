@@ -8,7 +8,7 @@ import '../../../../core/widgets/desktop/desktop_section_title.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../models/account/account.dart';
-import '../../../../models/monthly_data/monthly_stock_balance.dart';
+import '../../../../models/stock/monthly_stock_balance.dart';
 import '../../../../models/stock/stock_holding_item.dart';
 
 class DesktopTerminatedStockItemsScreen extends StatelessWidget {

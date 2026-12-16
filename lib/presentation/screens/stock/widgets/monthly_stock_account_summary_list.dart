@@ -9,9 +9,9 @@ import '../../../../core/widgets/desktop/desktop_monthly_return_rate_chart_dialo
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/mobile/mobile_monthly_return_rate_chart_dialog.dart';
 import '../../../../models/account/account_name.dart';
-import '../../../../models/monthly_data/monthly_stock_account_balance.dart';
-import '../../../../providers/monthly_data/monthly_stock_account_balance_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
+import '../../../../models/stock/monthly_stock_account_balance.dart';
+import '../../../../providers/stock/monthly_stock_account_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_balance_provider.dart';
 
 class MonthlyStockAccountSummaryList extends ConsumerWidget {
   final List<dynamic> stockAccounts;

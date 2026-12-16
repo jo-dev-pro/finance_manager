@@ -87,6 +87,7 @@ class StockItemNotifier extends _$StockItemNotifier {
       final collections = [
         monthlyStockBalanceDBName,
         stockHoldingItemDBName,
+        stockTradeDBName,
       ];
 
       for (final colName in collections) {

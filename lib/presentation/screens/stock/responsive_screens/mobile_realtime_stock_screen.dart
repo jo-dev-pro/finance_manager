@@ -12,10 +12,10 @@ import '../../../../core/widgets/mobile/mobile_monthly_return_rate_chart_dialog.
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../models/account/account.dart';
 import '../../../../models/account/account_name.dart';
-import '../../../../models/monthly_data/monthly_stock_balance.dart';
+import '../../../../models/stock/monthly_stock_balance.dart';
 import '../../../../models/stock/stock_item.dart';
 import '../../../../providers/dashboard/dashboard_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_balance_provider.dart';
 
 class MobileRealtimeStockScreen extends StatelessWidget {
   final String? currentAccountValue;

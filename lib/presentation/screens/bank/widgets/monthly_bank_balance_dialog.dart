@@ -9,11 +9,11 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../models/account/account.dart';
-import '../../../../models/monthly_data/monthly_bank_balance.dart';
+import '../../../../models/bank/monthly_bank_balance.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/dashboard/dashboard_provider.dart';
-import '../../../../providers/monthly_data/monthly_bank_balance_provider.dart';
+import '../../../../providers/bank/monthly_bank_balance_provider.dart';
 
 class MonthlyBankBalanceDialog extends ConsumerStatefulWidget {
   final String yearMonth;

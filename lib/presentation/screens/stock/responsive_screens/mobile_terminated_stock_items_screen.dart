@@ -8,7 +8,7 @@ import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_account_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../models/account/account.dart';
-import '../../../../models/monthly_data/monthly_stock_balance.dart';
+import '../../../../models/stock/monthly_stock_balance.dart';
 import '../../../../models/stock/stock_holding_item.dart';
 
 class MobileTerminatedStockItemsScreen extends StatelessWidget {

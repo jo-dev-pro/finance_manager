@@ -7,8 +7,8 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../models/monthly_data/monthly_stock_account_balance.dart';
-import '../../models/monthly_data/monthly_stock_balance.dart';
+import '../../models/stock/monthly_stock_account_balance.dart';
+import '../../models/stock/monthly_stock_balance.dart';
 
 class StockExcelExportService {
   static Future<String> exportAllStockDataToExcel({

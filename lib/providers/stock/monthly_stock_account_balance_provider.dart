@@ -6,7 +6,7 @@ import '../../core/providers/firestore_provider.dart';
 import '../../core/utils/collection_name.dart';
 import '../../models/account/account.dart';
 import '../../models/account/account_name.dart';
-import '../../models/monthly_data/monthly_stock_account_balance.dart';
+import '../../models/stock/monthly_stock_account_balance.dart';
 import '../account/account_name_provider.dart';
 import '../account/account_provider.dart';
 

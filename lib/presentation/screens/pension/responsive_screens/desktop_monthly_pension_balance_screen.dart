@@ -10,7 +10,7 @@ import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../../../../models/account/account.dart';
 import '../../../../models/account/account_name.dart';
-import '../../../../models/monthly_data/monthly_pension_balance.dart';
+import '../../../../models/pension/monthly_pension_balance.dart';
 
 class DesktopMonthlyPensionBalanceScreen extends StatelessWidget {
   final List<String> months;

@@ -9,7 +9,7 @@ import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_selector_header.dart';
 import '../../../../models/account/account.dart';
 import '../../../../models/account/account_name.dart';
-import '../../../../models/monthly_data/monthly_bank_balance.dart';
+import '../../../../models/bank/monthly_bank_balance.dart';
 
 class MobileMonthlyBankBalanceScreen extends StatelessWidget {
   final List<String> months;

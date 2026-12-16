@@ -11,7 +11,7 @@ import '../../../../core/widgets/mobile/mobile_monthly_account_seletor_header.da
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../models/account/account.dart';
 import '../../../../models/account/account_name.dart';
-import '../../../../models/monthly_data/monthly_stock_balance.dart';
+import '../../../../models/stock/monthly_stock_balance.dart';
 import '../../../../models/stock/stock_item.dart';
 
 class MobileMonthlyStockBalanceScreen extends StatelessWidget {
@@ -24,10 +24,12 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
   final Map<String?, AccountName> accountNameMap;
   final Map<String, StockItem> stockItemMap;
   final VoidCallback onAdd;
+  final VoidCallback? onAddTrade;
   final ValueChanged<String> onMonthChanged;
   final ValueChanged<String?> onAccountChanged;
   final ValueChanged<MonthlyStockBalance> onEdit;
   final void Function(MonthlyStockBalance item, String displayName) onDelete;
+  final ValueChanged<MonthlyStockBalance>? onTradeTap;
 
   const MobileMonthlyStockBalanceScreen({
     super.key,
@@ -40,10 +42,12 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
     required this.accountNameMap,
     required this.stockItemMap,
     required this.onAdd,
+    this.onAddTrade,
     required this.onMonthChanged,
     required this.onAccountChanged,
     required this.onEdit,
     required this.onDelete,
+    this.onTradeTap,
   });
 
   @override
@@ -52,6 +56,13 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
       appBar: MobileAppBar(
         titleText: '월말주식',
         actions: [
+          if (onAddTrade != null)
+            IconButton(
+              onPressed: onAddTrade,
+              icon: const Icon(Icons.price_change_outlined),
+              color: context.primaryColor,
+              tooltip: '매매단가 입력',
+            ),
           IconButton(
             onPressed: onAdd,
             icon: const Icon(Icons.playlist_add),
@@ -202,9 +213,37 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                MobileEditDeleteButtons(
-                                  onEdit: () => onEdit(item),
-                                  onDelete: () => onDelete(item, displayName),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (onTradeTap != null) ...[
+                                      TextButton.icon(
+                                        onPressed: () => onTradeTap!(item),
+                                        icon: const Icon(
+                                          Icons.price_change_outlined,
+                                          size: 15,
+                                        ),
+                                        label: const Text('단가'),
+                                        style: TextButton.styleFrom(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 4,
+                                          ),
+                                          minimumSize: Size.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                          foregroundColor:
+                                              Colors.indigo.shade700,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                    ],
+                                    MobileEditDeleteButtons(
+                                      onEdit: () => onEdit(item),
+                                      onDelete:
+                                          () => onDelete(item, displayName),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

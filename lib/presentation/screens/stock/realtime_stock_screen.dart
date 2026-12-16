@@ -14,8 +14,8 @@ import '../../../../core/widgets/mobile/mobile_monthly_account_seletor_header.da
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
 import '../../../../providers/dashboard/dashboard_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_account_balance_provider.dart';
-import '../../../../providers/monthly_data/monthly_stock_balance_provider.dart';
+import '../../../providers/stock/monthly_stock_account_balance_provider.dart';
+import '../../../providers/stock/monthly_stock_balance_provider.dart';
 import '../../../../providers/stock/stock_item_provider.dart';
 import 'responsive_screens/desktop_realtime_stock_screen.dart';
 import 'responsive_screens/mobile_realtime_stock_screen.dart';
