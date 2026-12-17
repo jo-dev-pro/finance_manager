@@ -207,6 +207,7 @@ class MobileMonthlyStockSummaryScreen extends StatelessWidget {
                             : stockNameOnly;
 
                     final itemBalance = item.quantity * item.currentPrice;
+                    final avgPrice = item.averagePurchasePrice;
 
                     final lastItem = lastItems.firstWhereOrNull(
                       (prev) =>
@@ -290,27 +291,19 @@ class MobileMonthlyStockSummaryScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Flexible(
-                                    child: _buildAccountLogoAndName(
-                                      context: context,
-                                      logoUrl: matchedAcc?.logoUrl,
-                                      accountName: accountName,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  JText(
-                                    '수량: ${item.quantity.toCommaString()} · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
-                                    role: JTextRole.caption,
-                                    style: AppTextStyles.caption(
-                                      context,
-                                      color: Colors.grey.shade700,
-                                    ),
-                                  ),
-                                ],
+                              _buildAccountLogoAndName(
+                                context: context,
+                                logoUrl: matchedAcc?.logoUrl,
+                                accountName: accountName,
+                              ),
+                              const SizedBox(height: 4),
+                              JText(
+                                '수량: ${item.quantity.toCommaString()} · 평단가: ${avgPrice.toCurrency(isForeign: isForeign)} · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
+                                role: JTextRole.caption,
+                                style: AppTextStyles.caption(
+                                  context,
+                                  color: Colors.grey.shade700,
+                                ),
                               ),
                               const Divider(height: 16),
                               Row(

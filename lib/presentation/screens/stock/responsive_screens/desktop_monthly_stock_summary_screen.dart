@@ -277,6 +277,7 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
 
                               final itemBalance =
                                   item.quantity * item.currentPrice;
+                              final avgPrice = item.averagePurchasePrice;
 
                               final lastItem = lastItems.firstWhereOrNull(
                                 (prev) =>
@@ -405,7 +406,7 @@ class DesktopMonthlyStockSummaryScreen extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 4),
                                         JText(
-                                          '수량: ${item.quantity.toCommaString()} · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
+                                          '수량: ${item.quantity.toCommaString()} · 평단가: ${avgPrice.toCurrency(isForeign: isForeign)} · 현재가: ${item.currentPrice.toCurrency(isForeign: isForeign)}',
                                           role: JTextRole.caption,
                                           style: AppTextStyles.caption(
                                             context,

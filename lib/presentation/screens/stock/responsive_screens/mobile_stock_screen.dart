@@ -9,9 +9,9 @@ import '../../../../core/widgets/mobile/mobile_appbar.dart';
 import '../../../../core/widgets/mobile/mobile_month_selector_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../core/widgets/mobile/mobile_summary_card.dart';
+import '../widgets/mobile_stock_return_rate_chart.dart';
 import '../widgets/stock_account_grid.dart';
 import '../widgets/stock_portion_section.dart';
-import '../widgets/stock_return_rate_chart.dart';
 
 class MobileStockScreen extends StatelessWidget {
   final List<String> months;
@@ -137,7 +137,7 @@ class MobileStockScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     const MobileSectionTitle('계좌별 월말 수익률 추이 (%)'),
-                    StockReturnRateChart(
+                    MobileStockReturnRateChart(
                       currentMonth: currentMonth,
                       months: months,
                       chartColors: chartColors,

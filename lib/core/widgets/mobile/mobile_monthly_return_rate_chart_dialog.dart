@@ -52,6 +52,16 @@ class MobileMonthlyReturnRateChartDialog extends ConsumerWidget {
     );
   }
 
+  String _formatShortYearMonth(String yearMonth) {
+    final parts = yearMonth.split('-');
+    if (parts.length >= 2 && parts[0].length >= 2) {
+      final yy = parts[0].substring(parts[0].length - 2);
+      final mm = parts[1].padLeft(2, '0');
+      return '$yy.$mm';
+    }
+    return yearMonth;
+  }
+
   Widget _buildAccountLogo({
     required String? logoUrl,
     required double size,
@@ -165,9 +175,13 @@ class MobileMonthlyReturnRateChartDialog extends ConsumerWidget {
     final axisStyle = AppTextStyles.caption(
       context,
       color: context.unselectedColor,
-    );
+    ).copyWith(fontSize: 10);
 
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+      titlePadding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+      contentPadding: const EdgeInsets.fromLTRB(12, 8, 16, 8),
+      actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: _buildTitle(context),
       content: SizedBox(
@@ -231,7 +245,7 @@ class MobileMonthlyReturnRateChartDialog extends ConsumerWidget {
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 44,
+                        reservedSize: 36,
                         getTitlesWidget: (value, meta) {
                           return Text(
                             '${value.toStringAsFixed(0)}%',
@@ -249,7 +263,7 @@ class MobileMonthlyReturnRateChartDialog extends ConsumerWidget {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 28,
+                        reservedSize: 26,
                         interval: sortedMonths.length > 6
                             ? (sortedMonths.length / 4).ceil().toDouble()
                             : 1.0,
@@ -259,7 +273,7 @@ class MobileMonthlyReturnRateChartDialog extends ConsumerWidget {
                             return Padding(
                               padding: const EdgeInsets.only(top: 6.0),
                               child: Text(
-                                sortedMonths[idx],
+                                _formatShortYearMonth(sortedMonths[idx]),
                                 style: axisStyle,
                               ),
                             );

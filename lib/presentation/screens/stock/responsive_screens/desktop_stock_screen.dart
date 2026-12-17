@@ -11,7 +11,7 @@ import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../widgets/stock_account_grid.dart';
 import '../widgets/stock_portion_section.dart';
-import '../widgets/stock_return_rate_chart.dart';
+import '../widgets/desktop_stock_return_rate_chart.dart';
 
 class DesktopStockScreen extends StatelessWidget {
   final List<String> months;
@@ -219,7 +219,7 @@ class DesktopStockScreen extends StatelessWidget {
                                     color: Colors.indigo.shade100,
                                   ),
                                 ),
-                                child: StockReturnRateChart(
+                                child: DesktopStockReturnRateChart(
                                   currentMonth: currentMonth,
                                   months: months,
                                   chartColors: chartColors,

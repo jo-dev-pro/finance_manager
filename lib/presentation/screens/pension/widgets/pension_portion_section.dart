@@ -62,9 +62,7 @@ class PensionPortionSection extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          children: accountIds.asMap().entries.map((entry) {
-            final index = entry.key;
-            final accId = entry.value;
+          children: accountIds.map((accId) {
             final items = accountGroups[accId] ?? [];
 
             final productSum = items.fold<double>(
@@ -89,15 +87,6 @@ class PensionPortionSection extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 6.0),
               child: Row(
                 children: [
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: chartColors[index % chartColors.length],
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
                   Expanded(
                     child: Row(
                       children: [
@@ -106,8 +95,8 @@ class PensionPortionSection extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(4),
                             child: Image.network(
                               logoUrl,
-                              width: 25,
-                              height: 25,
+                              width: 24,
+                              height: 24,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => const Icon(
                                 Icons.account_balance,
@@ -122,7 +111,7 @@ class PensionPortionSection extends ConsumerWidget {
                             size: 16,
                             color: Colors.indigo,
                           ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             accountName,
@@ -130,11 +119,15 @@ class PensionPortionSection extends ConsumerWidget {
                               context,
                               fontWeight: FontWeight.w500,
                             ),
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 12),
                   JText(
                     '${accountTotal.toWon()} (${ratio.toStringAsFixed(1)}%)',
                     role: JTextRole.number,

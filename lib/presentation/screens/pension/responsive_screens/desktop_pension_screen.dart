@@ -10,7 +10,7 @@ import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
 import '../widgets/pension_account_list.dart';
 import '../widgets/pension_portion_section.dart';
-import '../widgets/pension_return_rate_chart.dart';
+import '../widgets/desktop_pension_return_rate_chart.dart';
 
 class DesktopPensionScreen extends StatelessWidget {
   final List<String> months;
@@ -189,7 +189,7 @@ class DesktopPensionScreen extends StatelessWidget {
                                     color: Colors.indigo.shade100,
                                   ),
                                 ),
-                                child: PensionReturnRateChart(
+                                child: DesktopPensionReturnRateChart(
                                   currentMonth: currentMonth,
                                   months: months,
                                   chartColors: chartColors,

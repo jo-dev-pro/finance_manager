@@ -11,20 +11,20 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../models/account/account.dart';
+import '../../../../models/stock/stock_item.dart';
 import '../../../../models/stock/stock_trade.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
+import '../../../../providers/stock/stock_holding_item_provider.dart';
 import '../../../../providers/stock/stock_item_provider.dart';
 import '../../../../providers/stock/stock_trade_provider.dart';
 
 class _DecimalThousandsInputFormatter extends TextInputFormatter {
   final bool allowDecimal;
-  final int? maxDecimalDigits;
   final bool useComma;
 
   _DecimalThousandsInputFormatter({
     required this.allowDecimal,
-    this.maxDecimalDigits,
     this.useComma = true,
   });
 
@@ -86,11 +86,7 @@ class _DecimalThousandsInputFormatter extends TextInputFormatter {
 
     final parts = sanitized.split('.');
     final intPartRaw = parts[0];
-    String fracPart = parts.length > 1 ? parts[1] : '';
-
-    if (maxDecimalDigits != null && fracPart.length > maxDecimalDigits!) {
-      fracPart = fracPart.substring(0, maxDecimalDigits!);
-    }
+    final fracPart = parts.length > 1 ? parts[1] : '';
 
     final formattedInt = _formatIntegerPart(intPartRaw);
     final formatted = hasDot ? '$formattedInt.$fracPart' : formattedInt;
@@ -132,7 +128,6 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
 
   final TextEditingController _quantityController = TextEditingController();
   final TextEditingController _unitPriceController = TextEditingController();
-  final TextEditingController _adjustedPriceController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
 
   bool _isSaving = false;
@@ -151,7 +146,8 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
       _selectedStockItemId = editing.stockItemId;
     } else {
       final now = DateTime.now();
-      final defaultMonth = widget.initialYearMonth ?? DateFormat('yyyy-MM').format(now);
+      final defaultMonth =
+          widget.initialYearMonth ?? DateFormat('yyyy-MM').format(now);
       final isCurrentMonth = DateFormat('yyyy-MM').format(now) == defaultMonth;
       _tradeDate = isCurrentMonth
           ? DateFormat('yyyy-MM-dd').format(now)
@@ -165,7 +161,6 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
   void dispose() {
     _quantityController.dispose();
     _unitPriceController.dispose();
-    _adjustedPriceController.dispose();
     _noteController.dispose();
     super.dispose();
   }
@@ -178,17 +173,15 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
     if (editing == null) {
       _quantityController.text = '0';
       _unitPriceController.text = '0';
-      _adjustedPriceController.text = '';
       _noteController.text = '';
       return;
     }
 
     final int? digits = isForeign ? null : 0;
-    _quantityController.text = _formatNumberOrZero(editing.quantity, decimalDigits: null);
-    _unitPriceController.text = _formatNumberOrZero(editing.unitPrice, decimalDigits: digits);
-    _adjustedPriceController.text = editing.adjustedUnitPrice != null
-        ? _formatNumberOrZero(editing.adjustedUnitPrice!, decimalDigits: digits)
-        : '';
+    _quantityController.text =
+        _formatNumberOrZero(editing.quantity, decimalDigits: null);
+    _unitPriceController.text =
+        _formatNumberOrZero(editing.unitPrice, decimalDigits: digits);
     _noteController.text = editing.note ?? '';
   }
 
@@ -228,7 +221,7 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
   }
 
   Future<void> _pickTradeDate() async {
-    DateTime initial = DateTime.tryParse(_tradeDate) ?? DateTime.now();
+    final initial = DateTime.tryParse(_tradeDate) ?? DateTime.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -240,6 +233,29 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
         _tradeDate = DateFormat('yyyy-MM-dd').format(picked);
       });
     }
+  }
+
+  List<StockItem> _filterStocksForAccount({
+    required List<StockItem> allStockItems,
+    required List<dynamic> holdingItems,
+    required String? accountId,
+  }) {
+    if (accountId == null || accountId.isEmpty) return [];
+
+    final heldStockIds = <String>{};
+    for (final hi in holdingItems) {
+      if (hi.accountId == accountId && (hi.isActive ?? true)) {
+        heldStockIds.add(hi.stockItemId as String);
+      }
+    }
+
+    if (_isEditing && widget.editTrade!.accountId == accountId) {
+      heldStockIds.add(widget.editTrade!.stockItemId);
+    }
+
+    return allStockItems
+        .where((s) => s.id != null && heldStockIds.contains(s.id))
+        .toList();
   }
 
   Widget _buildRightAlignedNumberField({
@@ -277,6 +293,7 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
   Widget build(BuildContext context) {
     final accountsAsync = ref.watch(accountProvider);
     final accountNamesAsync = ref.watch(accountNameProvider);
+    final holdingItemsAsync = ref.watch(stockHoldingItemProvider);
     final stockItemsAsync = ref.watch(stockItemProvider);
 
     return Container(
@@ -407,43 +424,38 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
 
                   _syncInitialControllers(isForeign: isForeign);
 
-                  return stockItemsAsync.when(
+                  return holdingItemsAsync.when(
                     loading: () => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
                       child: CircularProgressIndicator(),
                     ),
                     error: (err, _) => Text(
-                      '종목 로딩 실패: $err',
+                      '보유 종목 로딩 실패: $err',
                       style: AppTextStyles.body(
                         context,
                         color: Colors.red.shade600,
                       ),
                     ),
-                    data: (stockItems) {
-                      if (stockItems.isEmpty) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(
-                            '등록된 종목이 없습니다.',
-                            style: AppTextStyles.body(context),
-                          ),
-                        );
-                      }
+                    data: (holdingItems) {
+                      final stockItems = stockItemsAsync.value ?? [];
+                      final accountStocks = _filterStocksForAccount(
+                        allStockItems: stockItems,
+                        holdingItems: holdingItems,
+                        accountId: _selectedAccountId,
+                      );
 
-                      if (_selectedStockItemId == null ||
-                          !stockItems
+                      if (accountStocks.isEmpty) {
+                        _selectedStockItemId = null;
+                      } else if (_selectedStockItemId == null ||
+                          !accountStocks
                               .any((s) => s.id == _selectedStockItemId)) {
-                        _selectedStockItemId = stockItems.first.id;
+                        _selectedStockItemId = accountStocks.first.id;
                       }
 
                       final qty = _parseFormattedNumber(_quantityController.text);
                       final unitPrice =
                           _parseFormattedNumber(_unitPriceController.text);
-                      final adjustedPrice =
-                          _parseFormattedNumber(_adjustedPriceController.text);
-                      final effectivePrice =
-                          adjustedPrice > 0 ? adjustedPrice : unitPrice;
-                      final amount = qty * effectivePrice;
+                      final amount = qty * unitPrice;
 
                       String formatAmount(double val) =>
                           isForeign ? val.toUSD() : val.toWon();
@@ -476,35 +488,63 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
                                 : (val) {
                                     setState(() {
                                       _selectedAccountId = val;
+                                      final nextStocks = _filterStocksForAccount(
+                                        allStockItems: stockItems,
+                                        holdingItems: holdingItems,
+                                        accountId: val,
+                                      );
+                                      if (!nextStocks.any(
+                                        (s) => s.id == _selectedStockItemId,
+                                      )) {
+                                        _selectedStockItemId =
+                                            nextStocks.isNotEmpty
+                                                ? nextStocks.first.id
+                                                : null;
+                                      }
                                     });
                                   },
                           ),
                           const SizedBox(height: 14),
 
-                          DropdownButtonFormField<String>(
-                            initialValue: _selectedStockItemId,
-                            decoration: const InputDecoration(
-                              labelText: '종목 선택',
-                              border: OutlineInputBorder(),
-                              isDense: true,
-                            ),
-                            items: stockItems.map((item) {
-                              return DropdownMenuItem(
-                                value: item.id,
-                                child: Text(
-                                  '${item.itemName} (${item.stockCode})',
-                                  style: AppTextStyles.body(context),
+                          if (accountStocks.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                '선택한 계좌에 등록된 보유 종목이 없습니다.',
+                                style: AppTextStyles.body(
+                                  context,
+                                  color: Colors.grey.shade600,
                                 ),
-                              );
-                            }).toList(),
-                            onChanged: _isEditing
-                                ? null
-                                : (val) {
-                                    setState(() {
-                                      _selectedStockItemId = val;
-                                    });
-                                  },
-                          ),
+                              ),
+                            )
+                          else
+                            DropdownButtonFormField<String>(
+                              initialValue: _selectedStockItemId,
+                              decoration: const InputDecoration(
+                                labelText: '보유 종목 선택',
+                                border: OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                              items: accountStocks.map((item) {
+                                return DropdownMenuItem(
+                                  value: item.id,
+                                  child: Text(
+                                    '${item.itemName} (${item.stockCode})',
+                                    style: AppTextStyles.body(context),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: _isEditing
+                                  ? null
+                                  : (val) {
+                                      setState(() {
+                                        _selectedStockItemId = val;
+                                      });
+                                    },
+                              validator: (val) => val == null || val.isEmpty
+                                  ? '종목을 선택해 주세요.'
+                                  : null,
+                            ),
                           const SizedBox(height: 14),
 
                           Row(
@@ -535,46 +575,12 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
                           ),
                           const SizedBox(height: 14),
 
-                          // 병합·감자 등 이벤트 발생 시 보정 단가 & 메모
-                          Card(
-                            color: Colors.indigo.shade50,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '병합·감자 단가 보정 및 메모 (선택)',
-                                    style: AppTextStyles.caption(
-                                      context,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.indigo.shade900,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  _buildRightAlignedNumberField(
-                                    controller: _adjustedPriceController,
-                                    labelText: '보정 단가 (미입력 시 체결단가 적용)',
-                                    suffixText: currencySuffix,
-                                    allowDecimal: true,
-                                    onChanged: (_) => setState(() {}),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  TextFormField(
-                                    controller: _noteController,
-                                    decoration: const InputDecoration(
-                                      labelText: '메모 (예: 1:5 병합 반영, 무상감자 반영)',
-                                      border: OutlineInputBorder(),
-                                      filled: true,
-                                      fillColor: Colors.white,
-                                      isDense: true,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          TextFormField(
+                            controller: _noteController,
+                            decoration: const InputDecoration(
+                              labelText: '메모 (선택)',
+                              border: OutlineInputBorder(),
+                              isDense: true,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -656,12 +662,15 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
 
   Future<void> _saveTrade() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (_selectedAccountId == null || _selectedStockItemId == null) return;
+    if (_selectedAccountId == null ||
+        _selectedStockItemId == null ||
+        _selectedStockItemId!.isEmpty) {
+      AppSnackBar.showError(context, '계좌와 보유 종목을 선택해 주세요.');
+      return;
+    }
 
     final qty = _parseFormattedNumber(_quantityController.text);
     final unitPrice = _parseFormattedNumber(_unitPriceController.text);
-    final adjustedRaw = _parseFormattedNumber(_adjustedPriceController.text);
-    final adjustedPrice = adjustedRaw > 0 ? adjustedRaw : null;
 
     if (qty <= 0 || unitPrice <= 0) {
       AppSnackBar.showError(context, '수량과 단가를 0보다 크게 입력해 주세요.');
@@ -704,7 +713,7 @@ class _StockTradeDialogState extends ConsumerState<StockTradeDialog> {
         type: _tradeType,
         quantity: qty,
         unitPrice: unitPrice,
-        adjustedUnitPrice: adjustedPrice,
+        adjustedUnitPrice: null,
         note: noteText.isEmpty ? null : noteText,
       );
 

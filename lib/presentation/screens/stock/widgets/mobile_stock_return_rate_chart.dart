@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../providers/account/account_name_provider.dart';
 import '../../../../providers/account/account_provider.dart';
-import '../../../../providers/pension/monthly_pension_account_balance_provider.dart';
-import '../../../../providers/pension/monthly_pension_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_account_balance_provider.dart';
+import '../../../../providers/stock/monthly_stock_balance_provider.dart';
 
-class PensionReturnRateChart extends ConsumerStatefulWidget {
+class MobileStockReturnRateChart extends ConsumerStatefulWidget {
   final String currentMonth;
   final List<String> months;
   final List<Color> chartColors;
 
-  const PensionReturnRateChart({
+  const MobileStockReturnRateChart({
     super.key,
     required this.currentMonth,
     required this.months,
@@ -22,14 +21,24 @@ class PensionReturnRateChart extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<PensionReturnRateChart> createState() =>
-      _PensionReturnRateChartState();
+  ConsumerState<MobileStockReturnRateChart> createState() =>
+      _MobileStockReturnRateChartState();
 }
 
-class _PensionReturnRateChartState
-    extends ConsumerState<PensionReturnRateChart> {
+class _MobileStockReturnRateChartState
+    extends ConsumerState<MobileStockReturnRateChart> {
   List<LineBarSpot> _touchedSpots = [];
   Offset? _touchLocalPosition;
+
+  String _formatShortYearMonth(String yearMonth) {
+    final parts = yearMonth.split('-');
+    if (parts.length >= 2 && parts[0].length >= 2) {
+      final yy = parts[0].substring(parts[0].length - 2);
+      final mm = parts[1].padLeft(2, '0');
+      return '$yy.$mm';
+    }
+    return yearMonth;
+  }
 
   Widget _buildAccountLogo(String? logoUrl, Color fallbackColor) {
     if (logoUrl != null && logoUrl.isNotEmpty) {
@@ -37,8 +46,8 @@ class _PensionReturnRateChartState
         borderRadius: BorderRadius.circular(4),
         child: Image.network(
           logoUrl,
-          width: 20,
-          height: 20,
+          width: 16,
+          height: 16,
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) =>
               Icon(Icons.account_balance, size: 14, color: fallbackColor),
@@ -50,13 +59,11 @@ class _PensionReturnRateChartState
 
   @override
   Widget build(BuildContext context) {
-    final allBalances =
-        ref.watch(allMonthlyPensionBalancesProvider).value ?? [];
+    final allBalances = ref.watch(allMonthlyStockBalancesProvider).value ?? [];
     final currentBalances =
-        ref.watch(monthlyPensionBalanceProvider(widget.currentMonth)).value ??
-            [];
+        ref.watch(monthlyStockBalanceProvider(widget.currentMonth)).value ?? [];
     final currentAccountBalances = ref
-            .watch(monthlyPensionAccountBalanceProvider(widget.currentMonth))
+            .watch(monthlyStockAccountBalanceProvider(widget.currentMonth))
             .value ??
         [];
     final accounts = ref.watch(accountProvider).value ?? [];
@@ -71,11 +78,6 @@ class _PensionReturnRateChartState
     final sortedMonths = widget.months.reversed.toList();
     final accountNameMap = {for (var an in accountNames) an.id: an};
     final accountMap = {for (var a in accounts) a.id!: a};
-
-    final monthlyAccountBalanceMap = {
-      for (var ym in sortedMonths)
-        ym: ref.watch(monthlyPensionAccountBalanceProvider(ym)).value ?? [],
-    };
 
     final seriesAccountNames = accountIds.map((accId) {
       final matchedAcc = accountMap[accId];
@@ -92,18 +94,18 @@ class _PensionReturnRateChartState
       context,
       color: Colors.grey,
       fontWeight: FontWeight.w500,
-    );
+    ).copyWith(fontSize: 10);
 
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(14.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Wrap(
-              spacing: 16,
-              runSpacing: 8,
+              spacing: 12,
+              runSpacing: 6,
               children: accountIds.asMap().entries.map((entry) {
                 final idx = entry.key;
                 final name = seriesAccountNames[idx];
@@ -122,7 +124,7 @@ class _PensionReturnRateChartState
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     _buildAccountLogo(logoUrl, color),
                     const SizedBox(width: 4),
                     Text(
@@ -137,9 +139,9 @@ class _PensionReturnRateChartState
                 );
               }).toList(),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             SizedBox(
-              height: 260,
+              height: 240,
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final hasTooltip =
@@ -203,7 +205,7 @@ class _PensionReturnRateChartState
                             leftTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
-                                reservedSize: 45,
+                                reservedSize: 36,
                                 getTitlesWidget: (value, meta) {
                                   return Text(
                                     '${value.toInt()}%',
@@ -221,19 +223,19 @@ class _PensionReturnRateChartState
                             bottomTitles: AxisTitles(
                               sideTitles: SideTitles(
                                 showTitles: true,
-                                reservedSize: 30,
-                                interval: sortedMonths.length > 12
-                                    ? (sortedMonths.length / 6)
+                                reservedSize: 26,
+                                interval: sortedMonths.length > 6
+                                    ? (sortedMonths.length / 4)
                                         .ceil()
                                         .toDouble()
                                     : 1.0,
                                 getTitlesWidget: (val, meta) {
-                                  int idx = val.toInt();
+                                  final idx = val.toInt();
                                   if (idx >= 0 && idx < sortedMonths.length) {
                                     return Padding(
-                                      padding: const EdgeInsets.only(top: 8.0),
+                                      padding: const EdgeInsets.only(top: 6.0),
                                       child: Text(
-                                        sortedMonths[idx],
+                                        _formatShortYearMonth(sortedMonths[idx]),
                                         style: axisTextStyle.copyWith(
                                           fontWeight: FontWeight.normal,
                                         ),
@@ -259,33 +261,34 @@ class _PensionReturnRateChartState
                                     b.balanceItem.yearMonth == ym &&
                                     b.balanceItem.accountId == accId,
                               );
-                              final productBal = items.fold<double>(
+                              final totalBal = items.fold<double>(
                                 0.0,
-                                (s, item) => s + item.balanceItem.balance,
+                                (s, item) =>
+                                    s +
+                                    (item.balanceItem.quantity *
+                                        item.balanceItem.currentPrice),
                               );
-
-                              final accBalObj = monthlyAccountBalanceMap[ym]
-                                  ?.firstWhereOrNull(
-                                (ab) => ab.accountId == accId,
+                              final totalPrin = items.fold<double>(
+                                0.0,
+                                (s, item) => s + item.balanceItem.principal,
                               );
-
-                              final cashBal = accBalObj?.cashBalance ?? 0.0;
-                              final withdrawal = accBalObj?.totalWithdrawal ?? 0.0;
-                              final totalPrin =
-                                  accBalObj != null && accBalObj.principal > 0
-                                      ? accBalObj.principal
-                                      : items.fold<double>(
-                                          0.0,
-                                          (s, item) =>
-                                              s + item.balanceItem.principal,
-                                        );
-
-                              final totalBal = productBal + cashBal;
-                              final profit =
-                                  (totalBal + withdrawal) - totalPrin;
+                              final totalPayout = items.fold<double>(
+                                0.0,
+                                (s, item) => s + item.balanceItem.totalPayout,
+                              );
+                              final totalWithdrawal = items.fold<double>(
+                                0.0,
+                                (s, item) =>
+                                    s + item.balanceItem.totalWithdrawal,
+                              );
 
                               final rate = totalPrin > 0
-                                  ? (profit / totalPrin) * 100
+                                  ? (((totalBal +
+                                                  totalPayout +
+                                                  totalWithdrawal) -
+                                              totalPrin) /
+                                          totalPrin) *
+                                      100
                                   : 0.0;
                               return FlSpot(mIdx.toDouble(), rate);
                             }).toList();
@@ -313,9 +316,7 @@ class _PensionReturnRateChartState
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.grey.shade900.withValues(
-                                  alpha: 0.92,
-                                ),
+                                color: Colors.black87.withValues(alpha: 0.9),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Column(

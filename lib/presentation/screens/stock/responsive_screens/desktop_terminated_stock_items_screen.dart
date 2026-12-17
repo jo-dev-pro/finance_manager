@@ -35,17 +35,29 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
     required this.onAccountChanged,
   });
 
-  (String closedMonth, MonthlyStockBalance? record) _resolveClosedRecord(
-    StockHoldingItem hi,
-  ) {
-    for (final ym in months) {
+  (String closedMonth, MonthlyStockBalance? record, double? soldQty)
+      _resolveClosedRecord(StockHoldingItem hi) {
+    for (int i = 0; i < months.length; i++) {
+      final ym = months[i];
       final list = monthBalancesMap[ym] ?? const [];
       for (final item in list) {
         if (item.accountId == hi.accountId &&
             item.stockItemId == hi.stockItemId &&
             (item.quantity * item.currentPrice) == 0 &&
             item.monthlyWithdrawal > 0) {
-          return (ym, item);
+          double? prevQty;
+          if (i + 1 < months.length) {
+            final prevYm = months[i + 1];
+            for (final prev in monthBalancesMap[prevYm] ?? const []) {
+              if (prev.accountId == hi.accountId &&
+                  prev.stockItemId == hi.stockItemId &&
+                  prev.quantity > 0) {
+                prevQty = prev.quantity;
+                break;
+              }
+            }
+          }
+          return (ym, item, prevQty);
         }
       }
     }
@@ -55,47 +67,55 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
       for (final item in list) {
         if (item.accountId == hi.accountId &&
             item.stockItemId == hi.stockItemId) {
-          return (ym, item);
+          return (ym, item, null);
         }
       }
     }
 
-    return ('-', null);
+    return ('-', null, null);
   }
 
   @override
   Widget build(BuildContext context) {
-    final rows =
-        terminatedHoldings.map((hi) {
-          final stockName = stockNameMap[hi.stockItemId] ?? '알 수 없는 종목';
-          final acc = accountMap[hi.accountId];
-          final isForeign = acc?.isForeignCurrency ?? false;
-          final logoUrl = acc?.logoUrl;
-          final accountName =
-              acc != null
-                  ? (accountNameMap[acc.accountNameId] ?? '계좌')
-                  : '증권 계좌';
+    final rows = terminatedHoldings.map((hi) {
+      final stockName = stockNameMap[hi.stockItemId] ?? '알 수 없는 종목';
+      final acc = accountMap[hi.accountId];
+      final isForeign = acc?.isForeignCurrency ?? false;
+      final logoUrl = acc?.logoUrl;
+      final accountName =
+          acc != null ? (accountNameMap[acc.accountNameId] ?? '계좌') : '증권 계좌';
 
-          final (closedMonth, closedRecord) = _resolveClosedRecord(hi);
-          final principal = closedRecord?.principal ?? 0.0;
-          final totalWithdrawal = closedRecord?.totalWithdrawal ?? 0.0;
-          final totalPayout = closedRecord?.totalPayout ?? 0.0;
-          final profit = (totalWithdrawal + totalPayout) - principal;
-          final returnRate = principal > 0 ? (profit / principal) * 100 : 0.0;
+      final (closedMonth, closedRecord, soldQty) = _resolveClosedRecord(hi);
+      final principal = closedRecord?.principal ?? 0.0;
+      final totalWithdrawal = closedRecord?.totalWithdrawal ?? 0.0;
+      final totalPayout = closedRecord?.totalPayout ?? 0.0;
+      final profit = (totalWithdrawal + totalPayout) - principal;
+      final returnRate = principal > 0 ? (profit / principal) * 100 : 0.0;
 
-          return _TerminatedStockRowData(
-            stockName: stockName,
-            accountName: accountName,
-            logoUrl: logoUrl,
-            isForeign: isForeign,
-            closedMonth: closedMonth,
-            principal: principal,
-            totalWithdrawal: totalWithdrawal,
-            totalPayout: totalPayout,
-            profit: profit,
-            returnRate: returnRate,
-          );
-        }).toList();
+      final double? avgBuyPrice =
+          (soldQty != null && soldQty > 0 && principal > 0)
+              ? principal / soldQty
+              : null;
+      final double? avgSellPrice =
+          (soldQty != null && soldQty > 0 && totalWithdrawal > 0)
+              ? totalWithdrawal / soldQty
+              : null;
+
+      return _TerminatedStockRowData(
+        stockName: stockName,
+        accountName: accountName,
+        logoUrl: logoUrl,
+        isForeign: isForeign,
+        closedMonth: closedMonth,
+        principal: principal,
+        totalWithdrawal: totalWithdrawal,
+        totalPayout: totalPayout,
+        profit: profit,
+        returnRate: returnRate,
+        avgBuyPrice: avgBuyPrice,
+        avgSellPrice: avgSellPrice,
+      );
+    }).toList();
 
     final krwTotalProfit = rows
         .where((r) => !r.isForeign)
@@ -274,12 +294,13 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: rows.length,
-                            separatorBuilder:
-                                (_, __) => const SizedBox(height: 10),
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final row = rows[index];
-                              String formatAmt(double value) =>
-                                  row.isForeign ? value.toUSD() : value.toWon();
+                              String formatAmt(double value) => row.isForeign
+                                  ? value.toUSD()
+                                  : value.toWon();
 
                               return Container(
                                 decoration: BoxDecoration(
@@ -346,13 +367,12 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
                                               width: 18,
                                               height: 18,
                                               fit: BoxFit.cover,
-                                              errorBuilder:
-                                                  (_, __, ___) => Icon(
-                                                    Icons.account_balance,
-                                                    size: 16,
-                                                    color:
-                                                        Colors.indigo.shade600,
-                                                  ),
+                                              errorBuilder: (_, __, ___) =>
+                                                  Icon(
+                                                Icons.account_balance,
+                                                size: 16,
+                                                color: Colors.indigo.shade600,
+                                              ),
                                             ),
                                           ),
                                           const SizedBox(width: 6),
@@ -378,6 +398,18 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
                                         ),
                                       ],
                                     ),
+                                    if (row.avgBuyPrice != null ||
+                                        row.avgSellPrice != null) ...[
+                                      const SizedBox(height: 4),
+                                      JText(
+                                        '평균 매수가: ${row.avgBuyPrice != null ? formatAmt(row.avgBuyPrice!) : '-'} · 평균 매도가: ${row.avgSellPrice != null ? formatAmt(row.avgSellPrice!) : '-'}',
+                                        role: JTextRole.caption,
+                                        style: AppTextStyles.caption(
+                                          context,
+                                          color: Colors.grey.shade700,
+                                        ),
+                                      ),
+                                    ],
                                     Divider(
                                       height: 16,
                                       color: Colors.indigo.shade100,
@@ -478,6 +510,8 @@ class _TerminatedStockRowData {
   final double totalPayout;
   final double profit;
   final double returnRate;
+  final double? avgBuyPrice;
+  final double? avgSellPrice;
 
   const _TerminatedStockRowData({
     required this.stockName,
@@ -490,5 +524,7 @@ class _TerminatedStockRowData {
     required this.totalPayout,
     required this.profit,
     required this.returnRate,
+    this.avgBuyPrice,
+    this.avgSellPrice,
   });
 }
