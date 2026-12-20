@@ -75,6 +75,200 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
     return ('-', null, null);
   }
 
+  Widget _buildSummaryMetric(
+    BuildContext context, {
+    required String label,
+    required Widget valueWidget,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.caption(
+            context,
+            color: Colors.grey.shade600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        valueWidget,
+      ],
+    );
+  }
+
+  Widget _buildStockCard(BuildContext context, _TerminatedStockRowData row) {
+    String formatAmt(double value) => row.isForeign ? value.toUSD() : value.toWon();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.indigo.shade100),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  row.stockName,
+                  style: AppTextStyles.titleMedium(
+                    context,
+                    color: Colors.indigo.shade900,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.indigo.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '해지 ${row.closedMonth}',
+                  style: AppTextStyles.caption(
+                    context,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.indigo.shade900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              if (row.logoUrl != null && row.logoUrl!.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Image.network(
+                    row.logoUrl!,
+                    width: 18,
+                    height: 18,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Icon(
+                      Icons.account_balance,
+                      size: 16,
+                      color: Colors.indigo.shade600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ] else ...[
+                Icon(
+                  Icons.account_balance,
+                  size: 16,
+                  color: Colors.indigo.shade600,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  row.accountName,
+                  style: AppTextStyles.caption(
+                    context,
+                    color: Colors.indigo.shade800,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          if (row.avgBuyPrice != null || row.avgSellPrice != null) ...[
+            const SizedBox(height: 4),
+            JText(
+              '평균 매수가: ${row.avgBuyPrice != null ? formatAmt(row.avgBuyPrice!) : '-'} · 평균 매도가: ${row.avgSellPrice != null ? formatAmt(row.avgSellPrice!) : '-'}',
+              role: JTextRole.caption,
+              style: AppTextStyles.caption(
+                context,
+                color: Colors.grey.shade700,
+              ),
+              maxLines: 1,
+              overflow: true,
+            ),
+          ],
+          Divider(height: 16, color: Colors.indigo.shade100),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              JText(
+                '투자금: ${formatAmt(row.principal)}',
+                role: JTextRole.caption,
+                style: AppTextStyles.caption(context),
+              ),
+              JText(
+                '매도액: ${formatAmt(row.totalWithdrawal)}',
+                role: JTextRole.caption,
+                style: AppTextStyles.caption(context),
+              ),
+            ],
+          ),
+          if (row.totalPayout > 0) ...[
+            const SizedBox(height: 4),
+            JText(
+              '배당금: ${formatAmt(row.totalPayout)}',
+              role: JTextRole.caption,
+              style: AppTextStyles.caption(
+                context,
+                color: Colors.teal.shade700,
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '손익',
+                style: AppTextStyles.caption(
+                  context,
+                  color: Colors.grey.shade700,
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  JText(
+                    row.profit.toSignedCurrency(isForeign: row.isForeign),
+                    role: JTextRole.number,
+                    signedValue: row.profit,
+                    style: AppTextStyles.number(
+                      context,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  JText(
+                    ' (${row.returnRate.toSignedPercent()})',
+                    role: JTextRole.caption,
+                    signedValue: row.returnRate,
+                    style: AppTextStyles.caption(
+                      context,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final rows = terminatedHoldings.map((hi) {
@@ -123,6 +317,12 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
     final usdTotalProfit = rows
         .where((r) => r.isForeign)
         .fold<double>(0.0, (sum, r) => sum + r.profit);
+    final hasForeign = rows.any((r) => r.isForeign);
+
+    final rowPairs = <List<_TerminatedStockRowData>>[];
+    for (int i = 0; i < rows.length; i += 2) {
+      rowPairs.add(rows.sublist(i, (i + 2).clamp(0, rows.length)));
+    }
 
     return Scaffold(
       appBar: const DesktopAppBar(titleText: '해지 주식 종목 내역'),
@@ -170,327 +370,107 @@ class DesktopTerminatedStockItemsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 4,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const DesktopSectionTitle('해지 손익 요약'),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(18),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.indigo.shade100),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '해지 종목 수',
-                                style: AppTextStyles.caption(
-                                  context,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${rows.length}건',
-                                style: AppTextStyles.titleMedium(
-                                  context,
-                                  color: Colors.indigo.shade900,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Divider(
-                                height: 20,
-                                color: Colors.indigo.shade100,
-                              ),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    '원화 실현손익',
-                                    style: AppTextStyles.caption(
-                                      context,
-                                      color: Colors.grey.shade700,
-                                    ),
-                                  ),
-                                  JText(
-                                    krwTotalProfit.toSignedWon(),
-                                    role: JTextRole.number,
-                                    signedValue: krwTotalProfit,
-                                    style: AppTextStyles.number(
-                                      context,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (rows.any((r) => r.isForeign)) ...[
-                                const SizedBox(height: 8),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      '외화 실현손익',
-                                      style: AppTextStyles.caption(
-                                        context,
-                                        color: Colors.grey.shade700,
-                                      ),
-                                    ),
-                                    JText(
-                                      '${usdTotalProfit > 0 ? '+' : ''}${usdTotalProfit.toUSD()}',
-                                      role: JTextRole.number,
-                                      signedValue: usdTotalProfit,
-                                      style: AppTextStyles.number(
-                                        context,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ],
+              const DesktopSectionTitle('해지 손익 요약'),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.indigo.shade100),
+                ),
+                child: Wrap(
+                  spacing: 36,
+                  runSpacing: 12,
+                  children: [
+                    _buildSummaryMetric(
+                      context,
+                      label: '해지 종목 수',
+                      valueWidget: Text(
+                        '${rows.length}건',
+                        style: AppTextStyles.titleMedium(
+                          context,
+                          color: Colors.indigo.shade900,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    _buildSummaryMetric(
+                      context,
+                      label: '원화 실현손익',
+                      valueWidget: JText(
+                        krwTotalProfit.toSignedWon(),
+                        role: JTextRole.number,
+                        signedValue: krwTotalProfit,
+                        style: AppTextStyles.number(
+                          context,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    if (hasForeign)
+                      _buildSummaryMetric(
+                        context,
+                        label: '외화 실현손익',
+                        valueWidget: JText(
+                          '${usdTotalProfit > 0 ? '+' : ''}${usdTotalProfit.toUSD()}',
+                          role: JTextRole.number,
+                          signedValue: usdTotalProfit,
+                          style: AppTextStyles.number(
+                            context,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      ],
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              const DesktopSectionTitle('해지 종목 상세'),
+              if (rows.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.indigo.shade100),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '해지된 주식 종목이 없습니다.',
+                      style: AppTextStyles.body(
+                        context,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    flex: 6,
-                    child: Column(
+                )
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: rowPairs.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, rowIndex) {
+                    final pair = rowPairs[rowIndex];
+                    return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const DesktopSectionTitle('해지 종목 상세'),
-                        if (rows.isEmpty)
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(28),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.indigo.shade100),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '해지된 주식 종목이 없습니다.',
-                                style: AppTextStyles.body(
-                                  context,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                            ),
-                          )
-                        else
-                          ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: rows.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (context, index) {
-                              final row = rows[index];
-                              String formatAmt(double value) => row.isForeign
-                                  ? value.toUSD()
-                                  : value.toWon();
-
-                              return Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: Colors.indigo.shade100,
-                                  ),
-                                ),
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            row.stockName,
-                                            style: AppTextStyles.titleMedium(
-                                              context,
-                                              color: Colors.indigo.shade900,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.indigo.shade50,
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '해지 ${row.closedMonth}',
-                                            style: AppTextStyles.caption(
-                                              context,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.indigo.shade900,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        if (row.logoUrl != null &&
-                                            row.logoUrl!.isNotEmpty) ...[
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              4,
-                                            ),
-                                            child: Image.network(
-                                              row.logoUrl!,
-                                              width: 18,
-                                              height: 18,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) =>
-                                                  Icon(
-                                                Icons.account_balance,
-                                                size: 16,
-                                                color: Colors.indigo.shade600,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                        ] else ...[
-                                          Icon(
-                                            Icons.account_balance,
-                                            size: 16,
-                                            color: Colors.indigo.shade600,
-                                          ),
-                                          const SizedBox(width: 6),
-                                        ],
-                                        Expanded(
-                                          child: Text(
-                                            row.accountName,
-                                            style: AppTextStyles.caption(
-                                              context,
-                                              color: Colors.indigo.shade800,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (row.avgBuyPrice != null ||
-                                        row.avgSellPrice != null) ...[
-                                      const SizedBox(height: 4),
-                                      JText(
-                                        '평균 매수가: ${row.avgBuyPrice != null ? formatAmt(row.avgBuyPrice!) : '-'} · 평균 매도가: ${row.avgSellPrice != null ? formatAmt(row.avgSellPrice!) : '-'}',
-                                        role: JTextRole.caption,
-                                        style: AppTextStyles.caption(
-                                          context,
-                                          color: Colors.grey.shade700,
-                                        ),
-                                      ),
-                                    ],
-                                    Divider(
-                                      height: 16,
-                                      color: Colors.indigo.shade100,
-                                    ),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        JText(
-                                          '투자금: ${formatAmt(row.principal)}',
-                                          role: JTextRole.caption,
-                                          style: AppTextStyles.caption(context),
-                                        ),
-                                        JText(
-                                          '매도액: ${formatAmt(row.totalWithdrawal)}',
-                                          role: JTextRole.caption,
-                                          style: AppTextStyles.caption(context),
-                                        ),
-                                      ],
-                                    ),
-                                    if (row.totalPayout > 0) ...[
-                                      const SizedBox(height: 4),
-                                      JText(
-                                        '배당금: ${formatAmt(row.totalPayout)}',
-                                        role: JTextRole.caption,
-                                        style: AppTextStyles.caption(
-                                          context,
-                                          color: Colors.teal.shade700,
-                                        ),
-                                      ),
-                                    ],
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          '손익',
-                                          style: AppTextStyles.caption(
-                                            context,
-                                            color: Colors.grey.shade700,
-                                          ),
-                                        ),
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            JText(
-                                              row.profit.toSignedCurrency(
-                                                isForeign: row.isForeign,
-                                              ),
-                                              role: JTextRole.number,
-                                              signedValue: row.profit,
-                                              style: AppTextStyles.number(
-                                                context,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 4),
-                                            JText(
-                                              ' (${row.returnRate.toSignedPercent()})',
-                                              role: JTextRole.caption,
-                                              signedValue: row.returnRate,
-                                              style: AppTextStyles.caption(
-                                                context,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
+                        Expanded(child: _buildStockCard(context, pair[0])),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: pair.length > 1
+                              ? _buildStockCard(context, pair[1])
+                              : const SizedBox.shrink(),
+                        ),
                       ],
-                    ),
-                  ),
-                ],
-              ),
+                    );
+                  },
+                ),
             ],
           ),
         ),
