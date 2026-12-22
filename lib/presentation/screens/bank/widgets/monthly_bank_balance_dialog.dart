@@ -86,7 +86,7 @@ class _MonthlyBankBalanceDialogState
     final floatingLabelStyle = AppTextStyles.caption(
       context,
       color: Colors.indigo.shade700,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.normal,
     );
     final errorStyle = AppTextStyles.caption(
       context,
@@ -130,7 +130,7 @@ class _MonthlyBankBalanceDialogState
                 style: AppTextStyles.body(
                   context,
                   color: _isEditing ? Colors.grey.shade600 : Colors.black87,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.normal,
                 ),
                 decoration: InputDecoration(
                   labelText: '기준월 (YYYY-MM)',
@@ -252,7 +252,7 @@ class _MonthlyBankBalanceDialogState
                         ],
                         style: AppTextStyles.number(
                           context,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.normal,
                         ),
                         decoration: InputDecoration(
                           labelText:

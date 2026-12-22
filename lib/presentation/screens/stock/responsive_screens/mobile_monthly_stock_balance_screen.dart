@@ -5,8 +5,8 @@ import '../../../../core/utils/number_formatter.dart';
 import '../../../../core/utils/responsive_extension.dart';
 import '../../../../core/widgets/jtext.dart';
 import '../../../../core/widgets/main_constrainedbox.dart';
-import '../../../../core/widgets/mobile/mobile_edit_delete_button.dart';
 import '../../../../core/widgets/mobile/mobile_appbar.dart';
+import '../../../../core/widgets/mobile/mobile_edit_delete_button.dart';
 import '../../../../core/widgets/mobile/mobile_monthly_account_seletor_header.dart';
 import '../../../../core/widgets/mobile/mobile_section_title.dart';
 import '../../../../models/account/account.dart';
@@ -24,12 +24,10 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
   final Map<String?, AccountName> accountNameMap;
   final Map<String, StockItem> stockItemMap;
   final VoidCallback onAdd;
-  final VoidCallback? onAddTrade;
   final ValueChanged<String> onMonthChanged;
   final ValueChanged<String?> onAccountChanged;
   final ValueChanged<MonthlyStockBalance> onEdit;
   final void Function(MonthlyStockBalance item, String displayName) onDelete;
-  final ValueChanged<MonthlyStockBalance>? onTradeTap;
 
   const MobileMonthlyStockBalanceScreen({
     super.key,
@@ -42,12 +40,10 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
     required this.accountNameMap,
     required this.stockItemMap,
     required this.onAdd,
-    this.onAddTrade,
     required this.onMonthChanged,
     required this.onAccountChanged,
     required this.onEdit,
     required this.onDelete,
-    this.onTradeTap,
   });
 
   @override
@@ -56,13 +52,6 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
       appBar: MobileAppBar(
         titleText: '월말주식',
         actions: [
-          if (onAddTrade != null)
-            IconButton(
-              onPressed: onAddTrade,
-              icon: const Icon(Icons.price_change_outlined),
-              color: context.primaryColor,
-              tooltip: '매매단가 입력',
-            ),
           IconButton(
             onPressed: onAdd,
             icon: const Icon(Icons.playlist_add),
@@ -214,37 +203,10 @@ class MobileMonthlyStockBalanceScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (onTradeTap != null) ...[
-                                      TextButton.icon(
-                                        onPressed: () => onTradeTap!(item),
-                                        icon: const Icon(
-                                          Icons.price_change_outlined,
-                                          size: 15,
-                                        ),
-                                        label: const Text('단가'),
-                                        style: TextButton.styleFrom(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 6,
-                                            vertical: 4,
-                                          ),
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          foregroundColor:
-                                              Colors.indigo.shade700,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 2),
-                                    ],
-                                    MobileEditDeleteButtons(
-                                      onEdit: () => onEdit(item),
-                                      onDelete:
-                                          () => onDelete(item, displayName),
-                                    ),
-                                  ],
+                                MobileEditDeleteButtons(
+                                  onEdit: () => onEdit(item),
+                                  onDelete:
+                                      () => onDelete(item, displayName),
                                 ),
                               ],
                             ),

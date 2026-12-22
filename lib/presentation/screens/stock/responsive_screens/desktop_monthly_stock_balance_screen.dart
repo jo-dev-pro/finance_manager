@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/number_formatter.dart';
-import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
 import '../../../../core/widgets/desktop/desktop_appbar.dart';
+import '../../../../core/widgets/desktop/desktop_edit_delete_button.dart';
 import '../../../../core/widgets/desktop/desktop_monthly_account_seletor_header.dart';
 import '../../../../core/widgets/desktop/desktop_section_title.dart';
 import '../../../../core/widgets/jtext.dart';
@@ -23,12 +23,10 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
   final Map<String?, AccountName> accountNameMap;
   final Map<String, StockItem> stockItemMap;
   final VoidCallback onAdd;
-  final VoidCallback? onAddTrade;
   final ValueChanged<String> onMonthChanged;
   final ValueChanged<String?> onAccountChanged;
   final ValueChanged<MonthlyStockBalance> onEdit;
   final void Function(MonthlyStockBalance item, String displayName) onDelete;
-  final ValueChanged<MonthlyStockBalance>? onTradeTap;
 
   const DesktopMonthlyStockBalanceScreen({
     super.key,
@@ -41,12 +39,10 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
     required this.accountNameMap,
     required this.stockItemMap,
     required this.onAdd,
-    this.onAddTrade,
     required this.onMonthChanged,
     required this.onAccountChanged,
     required this.onEdit,
     required this.onDelete,
-    this.onTradeTap,
   });
 
   @override
@@ -68,17 +64,6 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
       appBar: DesktopAppBar(
         titleText: '월말주식',
         actions: [
-          if (onAddTrade != null) ...[
-            OutlinedButton.icon(
-              onPressed: onAddTrade,
-              icon: const Icon(Icons.price_change_outlined, size: 18),
-              label: Text(
-                '매매단가',
-                style: AppTextStyles.body(context, fontWeight: FontWeight.w600),
-              ),
-            ),
-            const SizedBox(width: 8),
-          ],
           ElevatedButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.playlist_add),
@@ -391,43 +376,13 @@ class DesktopMonthlyStockBalanceScreen extends StatelessWidget {
                                           ),
                                         ),
                                         const SizedBox(height: 8),
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            if (onTradeTap != null) ...[
-                                              TextButton.icon(
-                                                onPressed:
-                                                    () => onTradeTap!(item),
-                                                icon: const Icon(
-                                                  Icons.price_change_outlined,
-                                                  size: 15,
-                                                ),
-                                                label: const Text('단가'),
-                                                style: TextButton.styleFrom(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 4,
-                                                      ),
-                                                  minimumSize: Size.zero,
-                                                  tapTargetSize:
-                                                      MaterialTapTargetSize
-                                                          .shrinkWrap,
-                                                  foregroundColor:
-                                                      Colors.indigo.shade700,
-                                                ),
+                                        DesktopEditDeleteButtons(
+                                          onEdit: () => onEdit(item),
+                                          onDelete:
+                                              () => onDelete(
+                                                item,
+                                                displayName,
                                               ),
-                                              const SizedBox(width: 4),
-                                            ],
-                                            DesktopEditDeleteButtons(
-                                              onEdit: () => onEdit(item),
-                                              onDelete:
-                                                  () => onDelete(
-                                                    item,
-                                                    displayName,
-                                                  ),
-                                            ),
-                                          ],
                                         ),
                                       ],
                                     ),

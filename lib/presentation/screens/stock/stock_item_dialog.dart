@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/responsive_extension.dart';
-import '../../../../core/widgets/app_snackbar.dart';
-import '../../../../models/stock/stock_item.dart';
-import '../../../../providers/stock/stock_item_provider.dart';
+import '../../../core/utils/app_text_styles.dart';
+import '../../../core/utils/responsive_extension.dart';
+import '../../../core/widgets/app_snackbar.dart';
+import '../../../models/stock/stock_item.dart';
+import '../../../providers/stock/stock_item_provider.dart';
 
 class StockItemDialog extends ConsumerStatefulWidget {
   final StockItem? initialData;

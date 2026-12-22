@@ -10,7 +10,7 @@ import '../../../models/stock/stock_item.dart';
 import '../../../providers/stock/stock_item_provider.dart';
 import 'responsive_screens/desktop_stock_item_screen.dart';
 import 'responsive_screens/mobile_stock_item_screen.dart';
-import 'widgets/stock_item_dialog.dart';
+import 'stock_item_dialog.dart';
 
 class StockItemScreen extends ConsumerWidget {
   const StockItemScreen({super.key});

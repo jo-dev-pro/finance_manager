@@ -124,7 +124,7 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
     final floatingLabelStyle = AppTextStyles.caption(
       context,
       color: Colors.indigo.shade700,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.normal,
     );
     final hintStyle = AppTextStyles.body(
       context,
@@ -215,7 +215,7 @@ class _InvestmentDialogState extends ConsumerState<InvestmentDialog> {
                 ],
                 style: AppTextStyles.number(
                   context,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.normal,
                 ),
                 decoration: InputDecoration(
                   labelText: '투자금액',
