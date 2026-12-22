@@ -28,6 +28,7 @@ class MobileStockScreen extends StatelessWidget {
   final List<Color> chartColors;
   final VoidCallback onRealtimeTap;
   final VoidCallback onMonthlyStockTap;
+  final VoidCallback onTerminationInquiryTap;
   final VoidCallback onSummaryTap;
   final ValueChanged<String> onAccountTap;
 
@@ -47,6 +48,7 @@ class MobileStockScreen extends StatelessWidget {
     required this.chartColors,
     required this.onRealtimeTap,
     required this.onMonthlyStockTap,
+    required this.onTerminationInquiryTap,
     required this.onSummaryTap,
     required this.onAccountTap,
   });
@@ -61,11 +63,19 @@ class MobileStockScreen extends StatelessWidget {
             onPressed: onRealtimeTap,
             icon: const Icon(Icons.candlestick_chart),
             color: Colors.red,
+            tooltip: '실시간',
+          ),
+          IconButton(
+            onPressed: onTerminationInquiryTap,
+            icon: const Icon(Icons.history),
+            color: Colors.indigo.shade900,
+            tooltip: '해지조회',
           ),
           IconButton(
             onPressed: onMonthlyStockTap,
             icon: const Icon(Icons.calendar_month_outlined),
             color: Colors.indigo.shade600,
+            tooltip: '월말주식',
           ),
         ],
       ),

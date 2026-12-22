@@ -28,6 +28,7 @@ class DesktopStockScreen extends StatelessWidget {
   final List<Color> chartColors;
   final VoidCallback onRealtimeTap;
   final VoidCallback onMonthlyStockTap;
+  final VoidCallback onTerminationInquiryTap;
   final VoidCallback onSummaryTap;
   final ValueChanged<String> onAccountTap;
 
@@ -47,6 +48,7 @@ class DesktopStockScreen extends StatelessWidget {
     required this.chartColors,
     required this.onRealtimeTap,
     required this.onMonthlyStockTap,
+    required this.onTerminationInquiryTap,
     required this.onSummaryTap,
     required this.onAccountTap,
   });
@@ -57,11 +59,44 @@ class DesktopStockScreen extends StatelessWidget {
       appBar: DesktopAppBar(
         titleText: '주식 자산 현황',
         actions: [
-          IconButton(
+          ElevatedButton.icon(
             onPressed: onRealtimeTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red.shade600,
+              foregroundColor: Colors.white,
+            ),
             icon: const Icon(Icons.candlestick_chart),
-            color: Colors.red,
+            label: Text(
+              '실시간',
+              style: AppTextStyles.body(
+                context,
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
+          const SizedBox(width: 8),
+
+          ElevatedButton.icon(
+            onPressed: onTerminationInquiryTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.indigo.shade50,
+              foregroundColor: Colors.indigo.shade900,
+              elevation: 0,
+              side: BorderSide(color: Colors.indigo.shade200),
+            ),
+            icon: const Icon(Icons.history),
+            label: Text(
+              '해지조회',
+              style: AppTextStyles.body(
+                context,
+                color: Colors.indigo.shade900,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+
           ElevatedButton.icon(
             onPressed: onMonthlyStockTap,
             style: ElevatedButton.styleFrom(

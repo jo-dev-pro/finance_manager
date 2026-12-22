@@ -242,6 +242,8 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                     AppRoutePath.monthlyStockBalance,
                     extra: selectedMonth,
                   );
+              void onTerminationInquiryTap() =>
+                  context.push(AppRoutePath.terminatedStockItems);
 
               void onSummaryTap() {
                 ref
@@ -266,7 +268,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                 );
               }
 
-              if (context.isMobile) {
+               if (context.isMobile) {
                 return MobileStockScreen(
                   months: months,
                   currentMonth: activeCurrentMonth,
@@ -282,11 +284,12 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                   chartColors: _chartColors,
                   onRealtimeTap: onRealtimeTap,
                   onMonthlyStockTap: onMonthlyStockTap,
+                  onTerminationInquiryTap: onTerminationInquiryTap,
                   onSummaryTap: onSummaryTap,
                   onAccountTap: onAccountTap,
                 );
               }
-
+              
               return DesktopStockScreen(
                 months: months,
                 currentMonth: activeCurrentMonth,
@@ -302,6 +305,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
                 chartColors: _chartColors,
                 onRealtimeTap: onRealtimeTap,
                 onMonthlyStockTap: onMonthlyStockTap,
+                onTerminationInquiryTap: onTerminationInquiryTap,
                 onSummaryTap: onSummaryTap,
                 onAccountTap: onAccountTap,
               );
